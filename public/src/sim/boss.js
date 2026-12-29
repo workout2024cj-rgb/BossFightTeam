@@ -17,12 +17,14 @@ export function createBoss(world, x, y) {
     divaTime: 0,
     enraged: false, // below 40% health: Act II
     encore: false, // after his fake death: Act III
-    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | dead
+    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fakeDeath | encore | dead
     time: 0,
     wait: 1,
     attack: null, // { name, phase, time, windup, ... }
     lastAttack: null,
     repeats: 0,
+    attackCount: 0,
+    usedAt: {}, // attack name -> attackCount when he last used it
     chained: false, // is this the second attack of a chain?
     stunned: false,
     criticalReady: false,
@@ -40,11 +42,13 @@ function setState(boss, state, extra) {
 export function stepBoss(world, target) {
   const boss = world.boss;
   if (boss.state === 'dead') return;
+  if (boss.state === 'fakeDeath' || boss.state === 'encore') {
+    boss.time += TICK;
+    STATES[boss.state](world, boss, target);
+    return;
+  }
   if (boss.hp <= 0) {
-    setState(boss, 'dead');
-    clearHazards(world);
-    world.cats = [];
-    world.events.push({ type: 'victory', x: boss.x, y: boss.y });
+    collapse(world, boss);
     return;
   }
 
@@ -66,6 +70,7 @@ export function stepBoss(world, target) {
 
   if (!target) {
     if (boss.state !== 'taunt') setState(boss, 'taunt');
+    world.spotlight = null;
     boss.time += TICK;
     return;
   }
@@ -77,10 +82,34 @@ export function stepBoss(world, target) {
   keepInArena(boss, B.bodyRadius);
 }
 
+// The first death is an act. The second one isn't.
+function collapse(world, boss) {
+  const event = boss.encore ? 'victory' : 'fakeDeath';
+  setState(boss, boss.encore ? 'dead' : 'fakeDeath', {
+    stagger: 0, drama: 0, divaTime: 0, enraged: true, criticalReady: false, chained: false, chainNext: false,
+  });
+  clearHazards(world);
+  world.cats = [];
+  world.events.push({ type: event, x: boss.x, y: boss.y });
+}
+
 const STATES = {
+  fakeDeath(world, boss) {
+    if (boss.time < B.encore.deathTime) return;
+    setState(boss, 'encore', { encore: true });
+    world.events.push({ type: 'encore', x: boss.x, y: boss.y });
+  },
+
+  encore(world, boss, target) {
+    boss.hp = B.maxHp * B.encore.health * Math.min(1, boss.time / B.encore.bowTime);
+    if (boss.time < B.encore.bowTime) return;
+    if (target) startAttack(world, boss, target, boss.lastAttack === 'entrance' ? 'note' : 'entrance');
+    else rest(world, boss);
+  },
+
   stalk(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
-    if (reactToHeal(world, boss, target)) return;
+    if (reactToPlayer(world, boss, target)) return;
     const gap = distance(boss, target);
     if (gap > 70) walk(boss, boss.facing, B.walkSpeed * dt);
     else walk(boss, boss.facing + (Math.PI / 2) * boss.strafe, B.walkSpeed * 0.5 * dt);
@@ -90,7 +119,7 @@ const STATES = {
   // Walks into range for a Mic Swing. If the player keeps away, he does something else.
   approach(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
-    if (reactToHeal(world, boss, target)) return;
+    if (reactToPlayer(world, boss, target)) return;
     walk(boss, boss.facing, B.approachSpeed * dt);
     if (distance(boss, target) <= B.attacks.mic.startRange) startAttack(world, boss, target, 'mic');
     else if (boss.time >= B.approachTime) chooseAttack(world, boss, target, ['mic']);
@@ -140,10 +169,10 @@ function walk(boss, angle, step) {
   boss.y += Math.sin(angle) * step;
 }
 
-// Decides once per heal, on its first tick.
-function reactToHeal(world, boss, target) {
-  if (target.state !== 'heal' || target.stateTicks !== 1) return false;
-  if (random(world) >= B.healPunishChance) return false;
+// Healing is an opening and bowing is an insult. Decides once for each, on its first tick.
+function reactToPlayer(world, boss, target) {
+  const chance = { heal: B.healPunishChance, bow: B.bowPunishChance }[target.state];
+  if (!chance || target.stateTicks !== 1 || random(world) >= chance) return false;
   const ranged = boss.lastAttack === 'entrance' ? 'note' : 'entrance';
   startAttack(world, boss, target, distance(boss, target) < B.closeRange ? 'mic' : ranged);
   return true;
@@ -160,6 +189,17 @@ function pickAttack(world, boss, target, exclude = []) {
   // Big attacks never repeat. The swing may, once.
   if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;
+  // Leftovers have to be rolled through or walked away from, so nothing may ask for a
+  // parry or for standing in one place until they are gone.
+  if (world.rings.some((ring) => ring.radius < distance(ring, target) + 20) || world.sandbags.length) {
+    delete weights.mic;
+    delete weights.monologue;
+  }
+  for (const name of Object.keys(weights)) {
+    const age = name in boss.usedAt ? boss.attackCount - boss.usedAt[name] + 1 : Infinity;
+    if (name === 'monologue' && age <= B.attacks.monologue.minGap) delete weights.monologue;
+    else weights[name] *= Math.min(B.freshness.max, age * B.freshness.perAttack) * (boss.encore && B.encore.weights[name] || 1);
+  }
   return pickWeighted(world, weights);
 }
 
@@ -173,11 +213,13 @@ function startAttack(world, boss, target, name) {
   setState(boss, 'attack');
   boss.repeats = name === boss.lastAttack ? boss.repeats + 1 : 1;
   boss.lastAttack = name;
-  boss.attack = { name, time: 0, ...ATTACKS[name].start(world, boss, target) };
+  boss.usedAt[name] = ++boss.attackCount;
+  boss.attack = { name, time: 0, ...ATTACKS[name].start(world, boss, target, bossSpeed(boss)) };
   world.events.push({ type: 'attack', name, x: boss.x, y: boss.y, color: B.attacks[name].color });
 }
 
 function clearHazards(world) {
   world.rings = [];
   world.sandbags = [];
+  world.spotlight = null;
 }

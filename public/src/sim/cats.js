@@ -36,6 +36,8 @@ export function stepCats(world, target) {
   // One pounce at a time, and none while a red attack needs the player's roll.
   const redAttack = world.rings.length > 0 || world.sandbags.length > 0 ||
     (boss.attack && CONFIG.boss.attacks[boss.attack.name].color === 'red');
+  // A cat caught mid-aim by a red attack stands down: understudies never upstage the star.
+  if (redAttack) for (const cat of cats) if (cat.state === 'aim') Object.assign(cat, { state: 'circle', time: 0 });
   const busy = cats.some((c) => c.state === 'aim' || c.state === 'leap');
   if (target && cats.length && !busy && !redAttack) {
     world.pounceIn -= TICK;
@@ -86,7 +88,7 @@ function stepCat(world, cat, target) {
     const parried = hitPlayers(world, cat, { kind: 'circle', x: cat.x, y: cat.y, radius: C.halfWidth }, { damage: C.damage, parryable: true });
     if (parried.length) {
       addStagger(world, CONFIG.boss.stagger.catParry);
-      killCat(world, cat);
+      killCat(world, cat, parried[0]);
     } else if (cat.left <= 0) {
       cat.state = 'rest';
       cat.time = 0;

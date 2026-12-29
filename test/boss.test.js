@@ -1,36 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../public/src/config.js';
-import { createWorld, step } from '../public/src/sim/world.js';
 import { bossSpeed } from '../public/src/sim/boss.js';
 import { depth, distance, touches } from '../public/src/sim/geometry.js';
-import { createBot } from './bot.js';
+import { fight, setup } from './setup.js';
 
 const B = CONFIG.boss;
-
-// A fight where the boss stands still at (240, 120) unless told to attack.
-function setup({ attack, x = 240, y = 160, seed = 3 } = {}) {
-  const world = createWorld(['p1'], { boss: true, seed });
-  const p = world.players[0];
-  const b = world.boss;
-  Object.assign(b, { x: 240, y: 120, wait: attack ? 0 : 1e9 });
-  Object.assign(p, { x, y });
-  world.cheats.nextAttack = attack ?? null;
-  const seen = [];
-  const run = (ticks, input = {}) => {
-    for (let i = 0; i < ticks; i++) {
-      const message = typeof input === 'function' ? input(world) : input;
-      step(world, { p1: { aim: { x: b.x, y: b.y }, ...message } });
-      seen.push(...world.events);
-    }
-  };
-  const until = (check, input, limit = 1200) => {
-    for (let i = 0; i < limit; i++) { if (check()) return i; run(1, input); }
-    assert.fail('never happened');
-  };
-  const count = (type) => seen.filter((e) => e.type === type).length;
-  return { world, p, b, run, until, seen, count };
-}
 
 test('light combo does 25, 25, 40 and costs 15 stamina each', () => {
   const { b, p, run, seen } = setup({ y: 145 });
@@ -110,10 +85,11 @@ test('red attacks cannot be parried but can be rolled through', () => {
   }
 });
 
-test('charge: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5 s', () => {
+test('grand entrance: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5 s', () => {
   const s = setup({ attack: 'entrance', x: 420, y: 120 });
   s.until(() => s.b.attack?.locked);
-  assert.ok(s.b.attack.time >= 0.6 && s.b.attack.time < 0.64);
+  const early = s.b.attack.windup - s.b.attack.time;
+  assert.ok(early > 0.26 && early <= 0.3, `${early}`);
   const { angle, left } = s.b.attack;
   const end = s.b.x + Math.cos(angle) * left;
   s.p.y = 200; // steps out of the way
@@ -184,25 +160,13 @@ test('markers and hits agree on every shape', () => {
   }
 });
 
-function fight(skill, seed, onTick) {
-  let state = seed * 7919;
-  const rand = () => { state = (state * 16807 + 11) % 2147483647; return state / 2147483647; };
-  const world = createWorld(['p1'], { boss: true, seed });
-  const bot = createBot(skill, rand);
-  while (!world.outcome && world.tick < 60 * 600) {
-    step(world, { p1: bot(world) });
-    onTick?.(world);
-  }
-  return world;
-}
-
 test('full fights: a near-perfect player wins, a careless one never does', () => {
   let wins = 0;
   for (let seed = 1; seed <= 20; seed++) {
     if (fight(0.98, seed).outcome === 'win') wins++;
     assert.equal(fight(0.3, seed).outcome, 'lose');
   }
-  assert.ok(wins >= 12, `${wins} of 20`);
+  assert.ok(wins >= 16, `${wins} of 20`);
 });
 
 test('never repeats a big attack, and the same seed replays the same fight', () => {
@@ -212,4 +176,3 @@ test('never repeats a big attack, and the same seed replays the same fight', () 
   const b = fight(0.95, 5);
   assert.deepEqual([a.tick, a.boss.hp, a.players[0].hp], [b.tick, b.boss.hp, b.players[0].hp]);
 });
-export { fight };
