@@ -8,7 +8,7 @@
 
 import { CONFIG } from '../config.js';
 
-export const ACTIONS = ['light', 'heavy', 'parry', 'roll', 'heal'];
+export const ACTIONS = ['light', 'heavy', 'parry', 'roll', 'heal', 'bow'];
 
 const num = (value, min, max, fallback) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;

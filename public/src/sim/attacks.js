@@ -1,12 +1,13 @@
-// Cameron's five attacks. Each has `start`, which returns its state, and `step`, which
+// Cameron's six attacks. Each has `start`, which returns its state, and `step`, which
 // runs once per tick and returns { recover, stunned } when the attack is over.
 // `dt` is already sped up when he is enraged or in diva mode.
 
 import { CONFIG, TICK } from '../config.js';
-import { hitPlayers } from './combat.js';
+import { bonkBoss, hitPlayers } from './combat.js';
 import { spawnCats } from './cats.js';
-import { angleDiff, angleTo, clamp, distance, keepInArena, wallDistance } from './geometry.js';
+import { angleDiff, angleTo, clamp, distance, wallDistance } from './geometry.js';
 import { between, random } from './random.js';
+import { createSpotlight, driftSpotlight, hurtOutsideLight } from './spotlight.js';
 
 const B = CONFIG.boss;
 const A = B.attacks;
@@ -16,6 +17,10 @@ export const micArc = (boss) =>
 
 export const entranceLane = (boss) =>
   ({ kind: 'lane', x: boss.x, y: boss.y, angle: boss.attack.angle, length: boss.attack.left, halfWidth: A.entrance.halfWidth });
+
+// Sometimes he holds the moment. The marker stays up, so watch it rather than count.
+const dramaticWindup = (world, { windup, dramaticWindup: long, pauseChance }) =>
+  (random(world) < pauseChance ? long : windup);
 
 export const ATTACKS = {
   mic: {
@@ -67,10 +72,10 @@ export const ATTACKS = {
   },
 
   note: {
-    start: () => ({ phase: 'windup', windup: A.note.windup }),
+    start: (world) => ({ phase: 'windup', windup: dramaticWindup(world, A.note) }),
     step(world, boss) {
       const a = boss.attack;
-      if (a.phase === 'windup' && a.time >= A.note.windup) {
+      if (a.phase === 'windup' && a.time >= a.windup) {
         spawnRing(world, boss);
         if (!boss.enraged) return { recover: A.note.punish };
         Object.assign(a, { phase: 'second', time: 0, gap: between(world, A.note.secondRingGap) });
@@ -82,7 +87,7 @@ export const ATTACKS = {
   },
 
   entrance: {
-    start: () => ({ phase: 'windup', windup: A.entrance.windup, angle: 0, left: 0, done: [] }),
+    start: (world) => ({ phase: 'windup', windup: dramaticWindup(world, A.entrance), angle: 0, left: 0, done: [] }),
     step(world, boss, target, dt) {
       const a = boss.attack;
       if (a.phase === 'windup') {
@@ -92,9 +97,9 @@ export const ATTACKS = {
           const wall = wallDistance(boss, a.angle, A.entrance.halfWidth);
           a.left = Math.min(wanted, wall);
           a.hitsWall = wall <= wanted;
-          a.locked = a.time >= A.entrance.windup - A.entrance.lock;
+          a.locked = a.time >= a.windup - A.entrance.lock;
         }
-        if (a.time < A.entrance.windup) return;
+        if (a.time < a.windup) return;
         a.phase = 'active';
         world.events.push({ type: 'entranceLaunch' });
       }
@@ -126,6 +131,39 @@ export const ATTACKS = {
         dropSandbags(world);
         world.events.push({ type: 'sandbagDrop', x: boss.x, y: boss.y });
       }
+    },
+  },
+
+  monologue: {
+    start(world, boss, target, speed) {
+      world.spotlight = createSpotlight(world, boss, speed);
+      return { phase: 'windup', windup: world.spotlight.windup, offence: 0 };
+    },
+    step(world, boss, target, dt) {
+      const a = boss.attack;
+      const light = world.spotlight;
+      light.time += dt;
+      if (a.phase === 'windup') {
+        if (distance(boss, light) > A.monologue.stageDistance) {
+          const angle = angleTo(boss, light);
+          boss.x += Math.cos(angle) * A.monologue.strideSpeed * dt;
+          boss.y += Math.sin(angle) * A.monologue.strideSpeed * dt;
+        }
+        if (a.time >= a.windup) Object.assign(a, { phase: 'active', time: 0 });
+        return;
+      }
+      if (a.offence >= A.monologue.interruptDamage) {
+        world.spotlight = null;
+        world.events.push({ type: 'monologueInterrupted', x: boss.x, y: boss.y });
+        return { recover: A.monologue.interruptStun, stunned: true };
+      }
+      if (a.time >= A.monologue.duration) {
+        world.spotlight = null;
+        world.events.push({ type: 'monologueFinished', x: boss.x, y: boss.y });
+        return { recover: A.monologue.punish };
+      }
+      driftSpotlight(world, boss);
+      hurtOutsideLight(world);
     },
   },
 };
@@ -166,6 +204,7 @@ export function stepHazards(world) {
     bag.time += TICK;
     if (bag.time < A.sandbags.warning) continue;
     hitPlayers(world, bag, bag, { damage: A.sandbags.damage, parryable: false });
+    bonkBoss(world, bag);
     world.events.push({ type: 'sandbagLand', x: bag.x, y: bag.y });
   }
   world.sandbags = world.sandbags.filter((bag) => bag.time < A.sandbags.warning);

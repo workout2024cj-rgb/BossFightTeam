@@ -1,5 +1,6 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
-import { swordHits } from './combat.js';
+import { addDrama, isOffstage, offend, swordHits } from './combat.js';
+import { addHype } from './crowd.js';
 import { distance, keepInArena } from './geometry.js';
 
 const C = CONFIG.player;
@@ -20,13 +21,15 @@ export function createPlayer(id, x, y) {
     ticksSinceSpend: REGEN_DELAY_TICKS,
     heals: C.heal.charges,
     hype: 0, // how much the crowd loves this player
-    state: 'move', // move | roll | light | charge | heavy | parry | heal | hurt | dead
+    state: 'move', // move | roll | light | charge | heavy | parry | heal | bow | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },
     swing: null, // the sword attack in progress
     combo: 0, // which light attack comes next
     comboTicks: 0, // time left to continue the combo
     safeTicks: 0, // invincible while above 0
+    darkTime: 0, // seconds spent outside the spotlight, see spotlight.js
+    bowCooldown: 0, // ticks until a bow can pay again
     buffer: null, // { action, ticksLeft, refused }
   };
 }
@@ -56,6 +59,7 @@ export function stepPlayer(world, p, input) {
   act(world, p);
 
   if (p.safeTicks > 0) p.safeTicks--;
+  if (p.bowCooldown > 0) p.bowCooldown--;
   if (p.comboTicks > 0 && --p.comboTicks === 0) p.combo = 0;
   if (p.ticksSinceSpend > REGEN_DELAY_TICKS && p.state !== 'dead') {
     p.stamina = Math.min(C.stamina.max, p.stamina + C.stamina.regenPerSecond * TICK);
@@ -77,6 +81,7 @@ function finishState(p, input) {
     case 'parry': if (t >= toTicks(C.parry.window + C.parry.missRecovery)) setState(p, 'move'); break;
     case 'hurt': if (t >= toTicks(C.hurt.flinch)) setState(p, 'move'); break;
     case 'heal': if (t >= toTicks(C.heal.duration)) setState(p, 'move'); break;
+    case 'bow': if (t >= toTicks(C.bow.duration)) setState(p, 'move'); break;
     case 'charge':
       if (!input.hold.heavy || t >= toTicks(C.heavy.maxHold)) releaseHeavy(p);
       break;
@@ -125,6 +130,7 @@ function tryAction(world, p, input) {
       const index = p.combo;
       startSwing(p, 'light', C.light.hits[index], C.light.hits[index].damage);
       p.swing.index = index;
+      p.swing.finisher = index === C.light.hits.length - 1;
       p.combo = (index + 1) % C.light.hits.length;
       p.comboTicks = p.combo ? p.swing.endTicks + toTicks(C.light.comboMemory) : 0;
       emit('swing', { index });
@@ -148,6 +154,11 @@ function tryAction(world, p, input) {
         setState(p, 'heal');
         emit('healStart');
       }
+      break;
+    case 'bow':
+      p.combo = 0;
+      setState(p, 'bow');
+      emit('bow');
       break;
   }
   p.buffer = null;
@@ -199,6 +210,18 @@ function act(world, p) {
     p.hp = Math.min(C.maxHp, p.hp + C.heal.amount);
     world.events.push({ type: 'healed', player: p.id, x: p.x, y: p.y });
   }
+  if (p.state === 'bow' && t === toTicks(C.bow.duration)) finishBow(world, p);
+}
+
+// Only pays with Cameron there to be insulted by it.
+function finishBow(world, p) {
+  const { boss } = world;
+  if (!boss || isOffstage(boss) || p.bowCooldown > 0 || distance(p, boss) > C.bow.reach) return;
+  p.bowCooldown = toTicks(C.bow.cooldown);
+  addDrama(world, C.bow.drama);
+  offend(world, p, CONFIG.boss.attacks.monologue.bowOffence);
+  addHype(world, p, CONFIG.crowd.bow);
+  world.events.push({ type: 'bowPaid', player: p.id, x: p.x, y: p.y, hype: CONFIG.crowd.bow });
 }
 
 function rollDirection(p, { move }) {
