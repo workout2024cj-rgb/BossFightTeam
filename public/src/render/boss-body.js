@@ -86,11 +86,12 @@ function drawChain(ctx, y) {
 }
 
 const NECKWEAR = {
-  1(ctx, top, { clock = 0 }) {
+  1(ctx, top, { clock = 0, back }) {
     const end = sway(clock, 1, 1);
     rect(ctx, -9, top - 2, 19, 6, OUTLINE);
     rect(ctx, -8, top - 1, 17, 4, '#2f9f97');
     for (const x of [-6, -1, 4]) rect(ctx, x, top - 1, 2, 4, '#efe3bf');
+    if (back) return;
     rect(ctx, -8, top + 2, 6, 15, OUTLINE);
     for (let i = 0; i < 14; i++) rect(ctx, -7 + (i > 8 ? end : 0), top + 2 + i, 4, 1, i % 5 > 2 ? '#efe3bf' : '#2f9f97');
     for (const x of [-7, -5]) rect(ctx, x + end, top + 16, 1, 2, '#efe3bf');

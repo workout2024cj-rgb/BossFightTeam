@@ -50,38 +50,45 @@ function swordAngle(p) {
 // Folds in half, sword swept out behind and free hand twirling towards the crowd
 function drawBow(ctx, x, y, p) {
   const side = Math.cos(p.facing) < 0 ? -1 : 1;
-  const down = Math.min(1, p.stateTicks / 9);
+  const down = Math.round(Math.min(1, p.stateTicks / 9) * 3) / 3;
   const box = (dx, dy, w, h, color) => rect(ctx, side > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, color);
   drawSword(ctx, x - side * 5, y - 9, side > 0 ? Math.PI + 0.55 * down : -0.55 * down);
 
-  box(-6, -2, 6, 6, OUTLINE);
-  box(-5, -2, 4, 5, '#3d4563');
-  box(3, -2, 7, 6, OUTLINE); // front foot forward
-  box(4, -2, 5, 5, '#3d4563');
+  const step = Math.round(down * 2);
+  // Legs, the front one stretched out
+  box(-6, -4, 5, 8, OUTLINE);
+  box(-5, -4, 3, 7, '#3d4563');
+  box(2 + step, -4, 6, 8, OUTLINE);
+  box(3 + step, -4, 3, 7, '#3d4563');
+  box(3 + step, 1, 4, 2, '#5b6785');
 
-  const lean = Math.round(down * 5);
-  box(-6, -11 + Math.round(down * 2), 13 + lean, 10, OUTLINE);
-  box(-5, -10 + Math.round(down * 2), 11 + lean, 8, '#8f2c3b'); // the cape falls over his back
-  box(-5, -10 + Math.round(down * 2), 11 + lean, 2, '#b23a48');
+  // Hips, then the back sloping down to the head, all under the cape
+  const lean = Math.round(down * 4);
+  box(-6, -12, 12, 9, OUTLINE);
+  box(-3 + lean, -14 + lean, 11, 9, OUTLINE);
+  box(-5, -11, 10, 7, '#8f2c3b');
+  box(-2 + lean, -13 + lean, 9, 7, '#8f2c3b');
+  box(-5, -11, 6, 2, '#b23a48');
+  box(-2 + lean, -13 + lean, 9, 2, '#b23a48');
 
   const hx = 1 + Math.round(down * 9);
-  const hy = -19 + Math.round(down * 11);
+  const hy = -20 + Math.round(down * 9);
   box(hx - 1, hy, 10, 10, OUTLINE);
   box(hx, hy + 1, 8, 8, '#8390b0');
   box(hx + 1, hy + 1, 6, 2, '#c3cde4');
   box(hx + 4, hy + 6, 4, 2, OUTLINE);
   box(hx + 5, hy + 6, 1, 1, '#ffd36b');
   const plume = Math.round(Math.sin(p.stateTicks * 0.4) * 1.5);
-  box(hx + 8, hy - 1, 5, 3, OUTLINE);
-  box(hx + 7, hy, 5 + plume, 1, '#d5525f');
+  box(hx + 7, hy - 1, 6, 3, OUTLINE);
+  box(hx + 6, hy, 6 + plume, 1, '#d5525f');
 
   const twirl = p.stateTicks * 0.45;
-  const handX = x + side * (15 + Math.round(Math.cos(twirl) * 3));
-  const handY = y - 14 + Math.round(Math.sin(twirl) * 3);
+  const handX = x + side * (20 + Math.round(Math.cos(twirl) * 3));
+  const handY = y - 15 + Math.round(Math.sin(twirl) * 3);
   disc(ctx, handX, handY, 2, OUTLINE);
   disc(ctx, handX, handY, 1, '#c3cde4');
   for (let i = 1; i < 4; i++) {
-    rect(ctx, x + side * 15 + Math.round(Math.cos(twirl - i * 0.8) * (3 + i)), y - 14 + Math.round(Math.sin(twirl - i * 0.8) * (3 + i)), 1, 1, '#ffe08a');
+    rect(ctx, x + side * 20 + Math.round(Math.cos(twirl - i * 0.8) * (3 + i)), y - 15 + Math.round(Math.sin(twirl - i * 0.8) * (3 + i)), 1, 1, '#ffe08a');
   }
 }
 

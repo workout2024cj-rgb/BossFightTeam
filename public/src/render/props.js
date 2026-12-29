@@ -88,22 +88,29 @@ export function drawTwinkle(ctx, x, y, size, color) {
   rect(ctx, x, y - size, 1, size * 2 + 1, color);
 }
 
+const SANDBAG = [
+  '.....oo.oo......',
+  '....olcocdo.....',
+  '.....olcdo......',
+  '.....ottto......',
+  '....oolcdoo.....',
+  '..oollccccdoo...',
+  '.ollccccccccdo..',
+  '.olcccccctccdo..',
+  'ollccccctttccdo.',
+  'olccccccctcccdo.',
+  'olccccccccccddo.',
+  'olcccccccccdddo.',
+  '.oddccccdddddo..',
+  '..ooooooooooo...',
+];
+
 // Canvas sack on its rope. (x, y) is the middle of its base.
-export function drawSandbag(ctx, x, y) {
-  for (let i = 0; i < 46; i++) {
-    if (y - 14 - i < 0) break;
-    ctx.globalAlpha = 1 - i / 46;
+export function drawSandbag(ctx, x, y, rope = 46) {
+  for (let i = 0; i < rope; i++) {
+    ctx.globalAlpha = 1 - i / rope;
     rect(ctx, x + Math.round(Math.sin(i * 0.25)), y - 14 - i, 1, 1, i % 3 ? '#d8b77a' : '#8a6840');
   }
   ctx.globalAlpha = 1;
-  rect(ctx, x - 3, y - 15, 6, 6, OUTLINE);
-  rect(ctx, x - 2, y - 14, 4, 4, '#d8c49a');
-  rect(ctx, x - 7, y - 9, 14, 11, OUTLINE);
-  rect(ctx, x - 6, y - 10, 12, 13, OUTLINE);
-  rect(ctx, x - 6, y - 8, 12, 9, '#c4ad80');
-  rect(ctx, x - 5, y - 9, 10, 11, '#c4ad80');
-  rect(ctx, x - 5, y - 9, 3, 9, '#e6d6b0');
-  rect(ctx, x - 3, y - 11, 6, 2, '#8a5a34');
-  rect(ctx, x + 1, y - 5, 3, 1, '#8a6840'); // a patch
-  rect(ctx, x + 2, y - 6, 1, 3, '#8a6840');
+  drawGrid(ctx, SANDBAG, { o: OUTLINE, c: '#c4ad80', l: '#e6d6b0', d: '#9a8258', t: '#8a4a34' }, x - 8, y - 14);
 }

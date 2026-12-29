@@ -36,6 +36,7 @@ export function createAudience() {
     x: i * 14 + ((i * 5) % 4), role: SPECIAL[i], low: (i * 7) % 3, beat: (i * 37) % 11,
     coat: COATS[(i * 5) % COATS.length], hair: HAIR[(i * 7) % HAIR.length], skin: SKIN[(i * 3) % SKIN.length], style: (i * 3) % 4,
   }));
+  seats.sort((a, b) => Boolean(a.role) - Boolean(b.role)); // nobody sits in front of the good ones
   let mood = null;
   let left = 0;
   let scores = null;

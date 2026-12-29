@@ -1,10 +1,11 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
 import { isInvincible } from '../sim/combat.js';
+import { distance } from '../sim/geometry.js';
 import { createAudience } from './audience.js';
-import { drawBoss } from './boss-view.js';
+import { BONK_TIME, drawBoss, drawRope } from './boss-view.js';
 import { drawCat } from './cat-view.js';
 import { drawDebug } from './debug.js';
-import { createEffects } from './effects.js';
+import { createEffects, isBonk } from './effects.js';
 import { createHud } from './hud.js';
 import { createMarkers } from './markers.js';
 import { createSpriteStage, makeCanvas, rect } from './pixels.js';
@@ -38,13 +39,13 @@ export function createRenderer(canvas, localId) {
   const room = buildRoom();
   const markers = createMarkers();
   const stage = createSpriteStage(192, 96, 120);
-  const bossStage = createSpriteStage(288, 144, 244); // tall enough for a rope from the ceiling
   let views;
   let effects;
   let hud;
   let audience;
   let clock = 0; // animation time; stands still during hit-stop
   let bossFlash = 0;
+  let bonk = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
 
   function reset() {
@@ -53,6 +54,7 @@ export function createRenderer(canvas, localId) {
     hud = createHud(localId);
     audience = createAudience();
     bossFlash = 0;
+    bonk = 0;
     telegraph = 0;
   }
   reset();
@@ -71,6 +73,7 @@ export function createRenderer(canvas, localId) {
   function stepViews(world) {
     for (const p of world.players) {
       const view = viewOf(p.id, p);
+      view.burn = Math.max(0, (view.burn ?? 0) - TICK);
       const speed = Math.hypot(p.vx, p.vy);
       const walking = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
       view.walkCycle = walking && speed > 5 ? view.walkCycle + speed * TICK * 0.16 : 0;
@@ -109,7 +112,8 @@ export function createRenderer(canvas, localId) {
     if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
-    bossStage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock), { glow, flash });
+    drawRope(ctx, boss, x, y, clock);
+    stage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock, bonk), { glow, flash });
   }
 
   function drawFight(ctx, world, alpha) {
@@ -138,13 +142,15 @@ export function createRenderer(canvas, localId) {
         const flash = body.state === 'aim' && Math.floor(clock * 14) % 2 === 0;
         stage(ctx, x, y, (art) => drawCat(art, body, clock), { glow: flash ? '#ff9a28' : null });
       } else {
-        drawPlayer(ctx, body, x, y, view.walkCycle);
+        drawPlayer(ctx, body, x, y, view, inTheDark(world, body));
       }
     }
 
     // Cameron is tall enough to cover a player behind him, so they show through.
-    for (const p of world.players) {
-      const boss = world.boss;
+    // Not while he is performing his death: nobody can be hurt, and nobody upstages him.
+    const boss = world.boss;
+    const harmless = ['fakeDeath', 'encore', 'dead'].includes(boss.state);
+    for (const p of harmless ? [] : world.players) {
       if (p.state === 'dead' || boss.y <= p.y || boss.y - p.y > 56 || Math.abs(boss.x - p.x) > 26) continue;
       const view = viewOf(p.id, p);
       const x = Math.round(view.x + (p.x - view.x) * alpha);
@@ -164,6 +170,9 @@ export function createRenderer(canvas, localId) {
     effects.draw(ctx);
   }
 
+  const inTheDark = ({ spotlight }, p) =>
+    spotlight && spotlight.time >= spotlight.windup && distance(p, spotlight) > spotlight.radius;
+
   // He has asked for his own lighting. Cool and pale, so it never looks like a hazard.
   function drawDeathLight(ctx, boss) {
     const fade = Math.min(1, boss.time * 2);
@@ -178,7 +187,7 @@ export function createRenderer(canvas, localId) {
     }
   }
 
-  function drawPlayer(ctx, p, x, y, walkCycle) {
+  function drawPlayer(ctx, p, x, y, { walkCycle, burn }, dark) {
     if (p.state === 'dead') return drawWarrior(ctx, x, y, p, 0, clock);
     // Blinks while protected after a hit
     if (p.safeTicks > 0 && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
@@ -188,7 +197,8 @@ export function createRenderer(canvas, localId) {
       drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p));
     } else {
       stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
-        flash: p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
+        flash: burn > 0 ? '#ff3048' : p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
+        glow: dark && Math.floor(clock * 10) % 2 ? '#ff8a8a' : null,
       });
     }
     ctx.globalAlpha = 1;
@@ -208,12 +218,15 @@ export function createRenderer(canvas, localId) {
         hud.handle(event);
         audience.handle(event);
         if (event.type === 'bossHit') bossFlash = 0.09;
+        if (isBonk(event)) bonk = BONK_TIME;
+        if (event.type === 'outOfLight' && views.has(event.player)) views.get(event.player).burn = 0.12;
         if (event.type === 'attack') telegraph = 0.25;
       }
       effects.step();
       hud.step(world);
       audience.step();
       bossFlash = Math.max(0, bossFlash - TICK);
+      bonk = Math.max(0, bonk - TICK);
       telegraph = Math.max(0, telegraph - TICK);
       if (world.freezeTicks > 0) return;
       clock += TICK;

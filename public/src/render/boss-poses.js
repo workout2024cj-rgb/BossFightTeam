@@ -6,10 +6,11 @@
 //   front(ctx), behind(ctx)                      props drawn over and under him
 
 import { CONFIG } from '../config.js';
-import { limb, pixelLine, rect } from './pixels.js';
-import { drawMic, drawRose, drawSkull, drawTreats, drawTwinkle } from './props.js';
+import { OUTLINE, limb, pixelLine, rect } from './pixels.js';
+import { drawMic, drawRose, drawSandbag, drawSkull, drawTreats, drawTwinkle } from './props.js';
 import { drawChairBack, drawChairSeat } from './throne.js';
 
+export const BONK_TIME = 0.6; // seconds he stays squashed by his own sandbag
 const TWO_PI = Math.PI * 2;
 const MIC = CONFIG.boss.attacks.mic;
 
@@ -40,13 +41,48 @@ function dizzyStars(ctx, clock, y) {
   }
 }
 
+function sweat(ctx, clock) {
+  for (let i = 0; i < 4; i++) {
+    const fly = (clock * 2.4 + i / 4) % 1;
+    const side = i % 2 ? 1 : -1;
+    rect(ctx, side * Math.round(11 + fly * 8), Math.round(-40 - i * 2 - Math.sin(fly * 3) * 6), 2, 3, '#8fd8ff');
+  }
+}
+
+// The bag that got him slides off over one shoulder.
+function bonked(pose, left, clock) {
+  const slide = (BONK_TIME - left) / BONK_TIME;
+  const { front } = pose;
+  return {
+    ...pose, face: 'dizzy', lift: Math.round(5 * (1 - slide)), back: false,
+    front(ctx) {
+      front?.(ctx);
+      drawSandbag(ctx, Math.round(slide * slide * 26), Math.round(-45 + slide * slide * 42), 0);
+      dizzyStars(ctx, clock, -50);
+    },
+  };
+}
+
+const ropePull = (attack, clock) =>
+  (attack.phase === 'windup' ? 0.15 * Math.sin(clock * 9) : Math.max(0, Math.sin(clock * TWO_PI * 2)));
+
+// The sandbag rope, up to the ceiling. Not part of the sprite, so it never flashes with him.
+export function drawRope(ctx, { attack }, x, y, clock) {
+  if (attack?.name !== 'sandbags') return;
+  const slack = Math.round(ropePull(attack, clock) * 26);
+  rect(ctx, x + 5, 0, 4, y - 4, OUTLINE);
+  for (let ry = 0; ry < y - 5; ry++) rect(ctx, x + 6, ry, 2, 1, (ry - slack) & 2 ? '#d8b77a' : '#9c7a48');
+  rect(ctx, x + 4, y - 6, 6, 5, OUTLINE);
+  rect(ctx, x + 5, y - 5, 4, 3, '#d8b77a');
+}
+
 const BELTING = { left: [-17, -30], right: [3, -20], face: 'belt', back: false, head: [0, -2] };
 
 // Each over-the-top attitude of the Monologue. `skull` is the hand that holds it.
 const ATTITUDES = [
   { left: [-5, -20], right: [22, -32], skull: 'right', look: 1, face: 'shout', lean: 1 },
   { left: [-5, -40], right: [16, -18], skull: 'right', look: 0, face: 'swoon', lean: -3, head: [-2, 1] },
-  { left: [-19, -40], right: [13, -50], skull: 'right', look: 0, face: 'shout', lift: -1 },
+  { left: [-19, -40], right: [20, -41], skull: 'right', look: 0, face: 'shout', lift: -1 },
   { left: [-6, -24], right: [10, -33], skull: 'right', look: 1, face: 'swoon', lean: 2, head: [2, 1] },
   { left: [-22, -32], right: [5, -20], skull: 'left', look: -1, face: 'gasp', lean: -2 },
 ];
@@ -54,7 +90,8 @@ const ATTITUDES = [
 const ATTACK_POSES = {
   mic({ attack }, clock) {
     const [mx, my] = micSpot(attack, clock).map(Math.round);
-    const hand = [Math.round(Math.max(-14, Math.min(16, mx * 0.35))), Math.round(my < -30 ? -42 : -22 + my * 0.2)];
+    // The arm stays on his right while the mic is up, clear of his face.
+    const hand = [Math.round(Math.max(my < -30 ? 13 : -14, Math.min(16, mx * 0.35))), Math.round(my < -30 ? -42 : -22 + my * 0.2)];
     return {
       right: hand,
       face: attack.phase === 'active' ? 'shout' : 'smirk',
@@ -102,19 +139,13 @@ const ATTACK_POSES = {
 
   // Hangs his whole weight on the rope.
   sandbags({ attack }, clock) {
-    const pull = attack.phase === 'windup' ? 0.15 * Math.sin(clock * 9) : Math.max(0, Math.sin(clock * TWO_PI * 2));
+    const pull = ropePull(attack, clock);
     const grip = Math.round(-48 + pull * 26);
     return {
-      left: [6, grip + 7], right: [8, grip], back: false, look: 0, lean: -2,
+      left: [7, Math.max(-27, grip + 7)], right: [9, grip], back: false, look: 0, lean: -2,
       face: attack.phase === 'windup' ? 'gasp' : 'shout', head: [0, -1],
       hop: pull > 0.5 ? 0 : Math.round((0.5 - pull) * 8),
       shake: attack.phase === 'windup' ? tremble(clock) : 0,
-      behind(ctx) {
-        rect(ctx, 5, -240, 4, 236, '#14101c');
-        for (let y = -240; y < -5; y++) rect(ctx, 6, y, 2, 1, (y - grip) & 2 ? '#d8b77a' : '#9c7a48');
-        rect(ctx, 4, -6, 6, 5, '#14101c');
-        rect(ctx, 5, -5, 4, 3, '#d8b77a');
-      },
     };
   },
 
@@ -126,9 +157,14 @@ const ATTACK_POSES = {
     const attitude = ATTITUDES[Math.max(0, beat) % ATTITUDES.length];
     const [hx, hy] = attitude[attitude.skull];
     const lean = attitude.lean ?? 0;
+    const flustered = (attack.offence ?? 0) / CONFIG.boss.attacks.monologue.interruptDamage;
     return {
       ...attitude, back: false,
-      front: (ctx) => drawSkull(ctx, hx + lean, hy + (attitude.lift ?? 0) - 1, Math.sin(clock * 16) > 0.2),
+      ...(flustered > 0.3 && { face: flustered > 0.65 ? 'cry' : 'gasp', shake: tremble(clock, 40 + flustered * 50) }),
+      front(ctx) {
+        drawSkull(ctx, hx + lean, hy + (attitude.lift ?? 0) - 1, Math.sin(clock * 16) > 0.2);
+        if (flustered > 0.3) sweat(ctx, clock);
+      },
     };
   },
 };
@@ -229,15 +265,15 @@ function stunned(boss, clock) {
       ctx.translate(15, 0);
       drawChairBack(ctx, 0, 0, false);
       drawChairSeat(ctx, 0, 0);
-      pixelLine(ctx, -6, -36, 0.9, 0, 18, 1, '#14101c'); // cracked right through
+      pixelLine(ctx, -6, -36, 0.9, 0, 18, 1, OUTLINE); // cracked right through
       ctx.restore();
     },
   };
 }
 
-export function bossPose(boss, walkCycle, clock) {
+export function bossPose(boss, walkCycle, clock, bonk = 0) {
   const chosen = ATTACK_POSES[boss.attack?.name] ?? STATE_POSES[boss.state] ?? STATE_POSES.stalk;
-  return {
+  const pose = {
     act: boss.encore ? 3 : boss.enraged ? 2 : 1,
     clock,
     lift: Math.sin(clock * 3) > 0.3 ? 1 : 0, // breathing
@@ -247,4 +283,5 @@ export function bossPose(boss, walkCycle, clock) {
     face: 'smirk',
     ...chosen(boss, clock),
   };
+  return bonk > 0 ? bonked(pose, bonk, clock) : pose;
 }

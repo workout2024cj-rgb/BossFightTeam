@@ -14,6 +14,9 @@ const NOTE_COLORS = ['#ffe9c9', '#ff9dcf', '#ffd36b'];
 const PIT = 256; // the height the crowd throws from
 const THROWN = { tomato: drawTomato, cup: drawCup };
 
+// His own sandbag landed on him. No sword hits this softly.
+export const isBonk = (e) => e.type === 'bossHit' && e.damage === CONFIG.boss.attacks.sandbags.bonkDamage;
+
 export function createEffects() {
   let particles = [];
   let numbers = [];
@@ -50,9 +53,12 @@ export function createEffects() {
     popper(6, 190, count, -0.75);
     popper(width - 6, 190, count, -Math.PI + 0.75);
   };
+  // To both sides, so they never cover his open mouth
   const singNotes = (x, y, count) => {
-    for (let i = 0; i < count; i++) {
-      notes.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: -25 - Math.random() * 40, age: 0, life: 0.8 + Math.random() * 0.6, phase: i, color: NOTE_COLORS[i % 3] });
+    const first = Math.random() < 0.5 ? 0 : 1;
+    for (let i = first; i < count + first; i++) {
+      const side = i % 2 ? 1 : -1;
+      notes.push({ x: x + side * 14, y, vx: side * (10 + Math.random() * 30), vy: -25 - Math.random() * 40, age: 0, life: 0.8 + Math.random() * 0.6, phase: i, color: NOTE_COLORS[i % 3] });
     }
   };
   const glitter = (x, y, count) => {
@@ -78,6 +84,12 @@ export function createEffects() {
 
   const HANDLERS = {
     bossHit(e) {
+      if (isBonk(e)) {
+        burst(e.x, e.y - 26, 14, ['#ffd36b', '#ffffff', '#e6d6b0'], { speed: 130, life: 0.5, size: 2 });
+        number(e.x, e.y - 54, 'Bonk!', '#ffd36b', 2);
+        kick(S.heavy);
+        return;
+      }
       burst(e.x, e.y, e.critical ? 40 : e.heavy ? 20 : 9, ['#ffffff', '#ffd36b', '#ff9a28', '#e5484d'],
         { angle: e.angle, spread: 1.8, speed: e.critical ? 240 : e.heavy ? 180 : 130, size: e.heavy ? 2 : 1 });
       number(e.x, e.y - 22, e.damage, e.critical ? '#ffd36b' : '#ffffff', e.heavy ? 2 : 1);
