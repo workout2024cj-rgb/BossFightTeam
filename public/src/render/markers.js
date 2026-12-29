@@ -6,7 +6,8 @@ import { pounceLane } from '../sim/cats.js';
 import { angleDiff, depth } from '../sim/geometry.js';
 import { swingShape } from '../sim/player.js';
 import { swingProgress, swingSide } from './player-view.js';
-import { makeCanvas } from './pixels.js';
+import { makeCanvas, rect } from './pixels.js';
+import { drawNote } from './props.js';
 
 const { width, height } = CONFIG.screen;
 const { left, top, right, bottom } = CONFIG.arena;
@@ -14,6 +15,9 @@ const A = CONFIG.boss.attacks;
 const ORANGE = [255, 154, 40];
 const RED = [255, 48, 72];
 const WHITE = [255, 255, 255];
+const LIGHT = [255, 246, 214];
+const NIGHT = [12, 6, 30];
+const BLOOD = [96, 4, 22];
 
 export function createMarkers() {
   const { canvas, ctx } = makeCanvas(width, height);
@@ -45,6 +49,39 @@ export function createMarkers() {
     used = true;
   }
 
+  // Only pixels near the edge need the exact test; the rest of the stage is plainly outside.
+  function eachPixelOutside(s, visit) {
+    const [x1, y1, x2, y2] = bounds(s);
+    for (let y = top; y < bottom; y++) {
+      const rowNear = y >= y1 - 1 && y <= y2 + 1;
+      for (let x = left; x < right; x++) {
+        if (rowNear && x >= x1 - 1 && x <= x2 + 1 && depth(s, x + 0.5, y + 0.5) >= 0) continue;
+        visit(x, y);
+      }
+    }
+    used = true;
+  }
+
+  // The Monologue: inside the light is safe, everywhere else is the attack.
+  function spotlight({ x, y, radius, time, windup }, clock) {
+    const pool = { kind: 'circle', x, y, radius };
+    const active = time >= windup;
+    const fade = Math.min(1, time / 0.3);
+    const drift = Math.floor(clock * 14);
+    eachPixelOutside(pool, (px, py) => {
+      if (!active) return put(px, py, NIGHT, 0.58 * fade);
+      const stripe = (px + py + drift) % 16 < 3;
+      put(px, py, stripe ? RED : BLOOD, stripe ? 0.5 : 0.68);
+    });
+    if (active) eachPixel({ kind: 'ring', x, y, radius: radius + 1.5, thickness: 3 }, (px, py) => put(px, py, RED, 0.95));
+    else {
+      // Closes in on the pool; when it arrives, the dark starts to hurt.
+      const closing = { kind: 'ring', x, y, radius: radius + 2 + (1 - time / windup) * 80, thickness: 3 };
+      eachPixel(closing, (px, py) => put(px, py, RED, 0.85 * fade));
+    }
+    eachPixel(pool, (px, py, d) => put(px, py, LIGHT, d * radius > radius - 2 ? 0.95 : 0.3 - d * 0.1));
+  }
+
   // Outline plus a fill that grows from the attacker. When it reaches the edge, it hits.
   function area(s, color, progress) {
     eachPixel(s, (x, y, d) => {
@@ -62,6 +99,7 @@ export function createMarkers() {
       used = false;
       const { boss } = world;
       const a = boss?.attack;
+      if (world.spotlight) spotlight(world.spotlight, clock);
       if (a?.name === 'mic') area(micArc(boss), ORANGE, a.phase === 'active' ? 1 : a.time / a.windup);
       if (a?.name === 'entrance') area(entranceLane(boss), RED, a.phase === 'active' ? 1 : a.time / a.windup);
       if (a?.name === 'note') {
@@ -78,10 +116,14 @@ export function createMarkers() {
         if (cat.state === 'aim' && cat.length) area(pounceLane(cat), ORANGE, cat.time / CONFIG.cat.aim);
       }
       for (const ring of world.rings) {
+        // A sound wave: bright edges with a wobbling line between them
         eachPixel(ring, (x, y) => {
-          const off = Math.abs(Math.hypot(x + 0.5 - ring.x, y + 0.5 - ring.y) - ring.radius) / (ring.thickness / 2);
-          const foam = off > 0.7 || ((x * 7 + y * 13) % 11 === 0);
-          put(x, y, foam ? [255, 190, 190] : RED, foam ? 0.95 : 0.7);
+          const dx = x + 0.5 - ring.x;
+          const dy = y + 0.5 - ring.y;
+          const off = (Math.hypot(dx, dy) - ring.radius) / (ring.thickness / 2);
+          const wobble = Math.sin(Math.atan2(dy, dx) * 24 + clock * 20) * 0.5;
+          const bright = Math.abs(off) > 0.72 || Math.abs(off - wobble) < 0.16;
+          put(x, y, bright ? [255, 190, 190] : RED, bright ? 0.95 : 0.7);
         });
       }
       for (const p of world.players) if (p.state === 'light' || p.state === 'heavy') slash(p);
@@ -89,8 +131,36 @@ export function createMarkers() {
         ctx.putImageData(image, 0, 0);
         target.drawImage(canvas, 0, 0);
       }
+      for (const ring of world.rings) rideNotes(target, ring);
+      if (world.spotlight) dimHouse(target, world.spotlight);
     },
   };
+
+  // Notes surf along the middle of the wave and fit inside its thickness.
+  function rideNotes(target, ring) {
+    const count = Math.max(4, Math.round(ring.radius / 9));
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + 0.3;
+      const x = Math.round(ring.x + Math.cos(angle) * ring.radius);
+      const y = Math.round(ring.y + Math.sin(angle) * ring.radius);
+      if (x > left + 4 && x < right - 4 && y > top + 4 && y < bottom - 4) drawNote(target, x, y, '#ffffff', '#7a0f22');
+    }
+  }
+
+  // House lights down, with the beam showing against the backdrop
+  function dimHouse(target, light) {
+    const fade = Math.min(1, light.time / 0.3);
+    const dark = `rgba(8,4,20,${0.6 * fade})`;
+    rect(target, 0, 0, width, top, dark);
+    rect(target, 0, top, left, height - top, dark);
+    rect(target, right, top, width - right, height - top, dark);
+    const lampX = 240 + (light.x - 240) * 0.3;
+    for (let y = 0; y < top; y++) {
+      const t = y / light.y;
+      const half = Math.round(4 + (light.radius - 4) * t);
+      rect(target, Math.round(lampX + (light.x - lampX) * t) - half, y, half * 2, 1, `rgba(255,240,196,${0.2 * fade})`);
+    }
+  }
 
   // The trail behind the player's sword
   function slash(p) {

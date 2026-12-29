@@ -1,5 +1,6 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
 import { isInvincible } from '../sim/combat.js';
+import { createAudience } from './audience.js';
 import { drawBoss } from './boss-view.js';
 import { drawCat } from './cat-view.js';
 import { drawDebug } from './debug.js';
@@ -7,8 +8,10 @@ import { createEffects } from './effects.js';
 import { createHud } from './hud.js';
 import { createMarkers } from './markers.js';
 import { createSpriteStage, makeCanvas, rect } from './pixels.js';
+import { drawSandbag } from './props.js';
 import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
 import { buildRoom } from './room.js';
+import { drawFlyingRoses, drawLandedRoses } from './roses.js';
 import { drawScreen } from './screens.js';
 
 const { width, height } = CONFIG.screen;
@@ -31,13 +34,15 @@ export function fitCanvas(canvas) {
 export function createRenderer(canvas, localId) {
   const screen = canvas.getContext('2d', { alpha: false });
   screen.imageSmoothingEnabled = false;
-  const scene = makeCanvas(width, height); // the room, which can shake under the HUD
+  const scene = makeCanvas(width, height); // the theatre, which can shake under the HUD
   const room = buildRoom();
   const markers = createMarkers();
   const stage = createSpriteStage(192, 96, 120);
+  const bossStage = createSpriteStage(288, 144, 244); // tall enough for a rope from the ceiling
   let views;
   let effects;
   let hud;
+  let audience;
   let clock = 0; // animation time; stands still during hit-stop
   let bossFlash = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
@@ -46,6 +51,7 @@ export function createRenderer(canvas, localId) {
     views = new Map();
     effects = createEffects();
     hud = createHud(localId);
+    audience = createAudience();
     bossFlash = 0;
     telegraph = 0;
   }
@@ -77,22 +83,33 @@ export function createRenderer(canvas, localId) {
     const view = viewOf('boss', boss);
     const moved = Math.hypot(boss.x - view.x, boss.y - view.y);
     view.walkCycle = moved > 0.1 ? view.walkCycle + moved * 0.2 : 0;
-    if (boss.divaTime > 0 && Math.random() < 0.5) {
-      effects.burst(boss.x + (Math.random() - 0.5) * 26, boss.y - Math.random() * 30, 1, ['#d9a6ff', '#8d5cff', '#ffffff'], { angle: -Math.PI / 2, spread: 0.4, speed: 60, life: 0.6 });
+    trailEffects(boss);
+  }
+
+  // Whatever he gives off just by being himself
+  function trailEffects(boss) {
+    const { attack } = boss;
+    if (boss.divaTime > 0 && Math.random() < 0.3) effects.glitter(boss.x, boss.y, 1);
+    if (boss.state === 'kneel') {
+      for (const side of [-1, 1]) {
+        effects.burst(boss.x + side * 6, boss.y - 28, 1, ['#8fd8ff', '#e4f6ff', '#5cc8ff'], { angle: side > 0 ? -0.9 : Math.PI + 0.9, spread: 0.5, speed: 90, gravity: 260, life: 0.7 });
+      }
     }
-    if (boss.attack?.name === 'entrance' && boss.attack.phase === 'active') {
-      effects.burst(boss.x, boss.y + 3, 2, ['#8a7a78', '#cfc8e6'], { speed: 50, life: 0.4, size: 2 });
+    const belting = attack?.name === 'note' && (attack.phase === 'second' || attack.time > attack.windup * 0.72);
+    if (belting && Math.random() < 0.25) effects.singNotes(boss.x, boss.y - 38, 1);
+    if (attack?.name === 'entrance' && attack.phase === 'active') {
+      effects.burst(boss.x, boss.y + 3, 2, ['#8a7a78', '#ffe08a'], { speed: 50, life: 0.4, size: 2 });
     }
   }
 
   function drawBossSprite(ctx, boss, x, y, walkCycle) {
-    const color = boss.attack && CONFIG.boss.attacks[boss.attack.name].color;
+    const color = boss.attack && (CONFIG.boss.attacks[boss.attack.name]?.color ?? 'red');
     const windingUp = boss.attack && boss.attack.phase !== 'active';
     let glow = null;
     if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
-    stage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock), { glow, flash });
+    bossStage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock), { glow, flash });
   }
 
   function drawFight(ctx, world, alpha) {
@@ -105,6 +122,8 @@ export function createRenderer(canvas, localId) {
       }
     }
     ctx.globalAlpha = 1;
+    if (world.boss?.state === 'fakeDeath') drawDeathLight(ctx, world.boss);
+    drawLandedRoses(ctx, world, clock);
 
     // Whatever stands lower on the screen is in front
     for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
@@ -136,16 +155,27 @@ export function createRenderer(canvas, localId) {
       ctx.globalAlpha = 1;
     }
 
-    // Sandbags on their way down
     for (const bag of world.sandbags) {
       const left = 1 - bag.time / CONFIG.boss.attacks.sandbags.warning;
-      const y = Math.round(bag.y - left * 170);
-      rect(ctx, bag.x - 5, y - 6, 10, 10, '#14101c');
-      rect(ctx, bag.x - 4, y - 5, 8, 8, '#e8e6f0');
-      rect(ctx, bag.x - 4, y + 1, 8, 2, '#a9a4bd');
-      rect(ctx, bag.x - 2, y - 3, 4, 2, '#ff5c8a');
+      drawSandbag(ctx, Math.round(bag.x), Math.round(bag.y - left * 170));
     }
+    drawFlyingRoses(ctx, world);
+    audience.draw(ctx, clock, world);
     effects.draw(ctx);
+  }
+
+  // He has asked for his own lighting. Cool and pale, so it never looks like a hazard.
+  function drawDeathLight(ctx, boss) {
+    const fade = Math.min(1, boss.time * 2);
+    const cx = Math.round(boss.x);
+    const cy = Math.round(boss.y) - 4;
+    for (let y = 0; y < CONFIG.arena.bottom; y++) {
+      const inside = 1 - ((y - cy) / 26) ** 2;
+      const half = inside > 0 ? Math.round(Math.sqrt(inside) * 46) : 0;
+      rect(ctx, 0, y, cx - half, 1, `rgba(8,6,26,${0.55 * fade})`);
+      rect(ctx, cx + half, y, width - cx - half, 1, `rgba(8,6,26,${0.55 * fade})`);
+      if (half) rect(ctx, cx - half, y, half * 2, 1, `rgba(214,232,255,${0.2 * fade})`);
+    }
   }
 
   function drawPlayer(ctx, p, x, y, walkCycle) {
@@ -176,11 +206,13 @@ export function createRenderer(canvas, localId) {
       for (const event of world.events) {
         effects.handle(event);
         hud.handle(event);
+        audience.handle(event);
         if (event.type === 'bossHit') bossFlash = 0.09;
         if (event.type === 'attack') telegraph = 0.25;
       }
       effects.step();
       hud.step(world);
+      audience.step();
       bossFlash = Math.max(0, bossFlash - TICK);
       telegraph = Math.max(0, telegraph - TICK);
       if (world.freezeTicks > 0) return;
@@ -192,6 +224,7 @@ export function createRenderer(canvas, localId) {
     draw(world, alpha, ui) {
       if (ui.mode === 'title' || ui.mode === 'intro') {
         screen.drawImage(room, 0, 0);
+        audience.draw(screen, performance.now() / 1000);
       } else {
         drawFight(scene.ctx, world, alpha);
         const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
