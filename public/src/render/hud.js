@@ -13,7 +13,6 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
   rect(ctx, x, y, filled, 1, shine);
 }
 
-const C_HYPE_MAX = CONFIG.player.hype?.max ?? 100;
 const BANNERS = {
   encore: { text: 'Encore!', color: '#ff4f9a', life: 1.7, big: true },
   ovation: { text: 'Ovation!', color: '#ff9fcb', life: 1.1 },
@@ -52,8 +51,8 @@ export function createHud(localId) {
     draw(ctx, world) {
       const player = world.players.find((p) => p.id === localId);
       const C = CONFIG.player;
-      const cheering = player.hype >= C_HYPE_MAX * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
-      bar(ctx, 8, 246, 110, 3, (player.hype ?? 0) / C_HYPE_MAX, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
+      const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
+      bar(ctx, 8, 246, 110, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
       drawText(ctx, 'Crowd', 125, 244, '#ff9fcb');
       bar(ctx, 8, 253, 110, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail });
       const flashing = staminaFlash > 0 && Math.floor(staminaFlash * 20) % 2 === 0;
