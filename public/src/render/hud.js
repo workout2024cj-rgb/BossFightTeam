@@ -52,8 +52,9 @@ export function createHud(localId) {
       const player = world.players.find((p) => p.id === localId);
       const C = CONFIG.player;
       const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
+      rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the front row
       bar(ctx, 8, 246, 110, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
-      drawText(ctx, 'Crowd', 125, 244, '#ff9fcb');
+      drawText(ctx, 'Crowd', 125, 246, '#ff9fcb');
       bar(ctx, 8, 253, 110, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail });
       const flashing = staminaFlash > 0 && Math.floor(staminaFlash * 20) % 2 === 0;
       bar(ctx, 8, 263, 110, 4, player.stamina / C.stamina.max, '#4fae5a', '#8fe08a', { back: flashing ? '#e8e2f5' : undefined });
@@ -78,7 +79,7 @@ export function createHud(localId) {
     // Only big while nobody can be hurt; during the fight it must not hide an attack.
     const size = show.big ? 5 : 2;
     const scale = show.time < 0.06 ? size + 1 : size;
-    const y = show.big ? 110 : 44;
+    const y = !show.big ? 44 : boss.y > 175 ? 54 : 200; // clear of his performance and his speech bubble
     const x = CONFIG.screen.width / 2;
     drawText(ctx, show.text, x + Math.ceil(size / 2), y + Math.ceil(size / 2), OUTLINE, { scale, align: 'center' });
     drawText(ctx, show.text, x, y, show.color, { scale, align: 'center' });
@@ -95,7 +96,7 @@ export function createHud(localId) {
   function drawBossBars(ctx, boss) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
-    drawPortrait(ctx, 114, 4, portraitFace(boss));
+    drawPortrait(ctx, 114, 4, portraitFace(boss), boss.encore ? 3 : boss.enraged ? 2 : 1);
 
     const x = 158;
     const w = 220;

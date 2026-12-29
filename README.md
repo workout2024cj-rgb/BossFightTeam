@@ -1,6 +1,6 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. Plain JavaScript, HTML5 canvas, no dependencies.
+A very hard, souls-like, top-down 2D boss fight against a theater kid who thinks it is his one-man show. Plain JavaScript, HTML5 canvas, no dependencies.
 
 ```bash
 npm start
@@ -19,6 +19,8 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `public/src/render/` | Draws the simulation's state at 480x270 |
 | `public/src/audio/` | Voice clips and generated sound effects |
 | `public/src/main.js` | Connects them, runs the clock and switches screens |
+| `public/src/lines.js` | Everything Cameron and the critics say in writing |
+| `docs/game-state.md` | What the simulation tells the drawing, sound and menus |
 | `test/bot.js` | A bot that plays whole fights, used to check the difficulty |
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
@@ -35,7 +37,7 @@ Press backtick during the fight. It shows hitboxes and enables these keys:
 | Key | Effect |
 |---|---|
 | I | Invincibility on or off |
-| 1 to 5 | Choose Cameron's next attack |
+| 1 to 6 | Choose Cameron's next attack |
 | 9 | Drop him to 40% health |
 
 ## Deploy to Render

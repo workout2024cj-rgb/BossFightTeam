@@ -68,7 +68,9 @@ export function createBubbles() {
       const { boss } = world;
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
-      const lying = boss.state === 'dead' || boss.state === 'fakeDeath';
+      // He spends the first half of his fake death on his feet, and sits up again for a moment
+      const upright = boss.time < 2.9 || (boss.time > 3.4 && boss.time < 3.95);
+      const lying = boss.state === 'dead' || (boss.state === 'fakeDeath' && !upright);
       let x = Math.round(boss.x - w / 2);
       let y = Math.round(boss.y - (lying ? 30 : 56) - h);
       const beside = y < HUD_BOTTOM;
