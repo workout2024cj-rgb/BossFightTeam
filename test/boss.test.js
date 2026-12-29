@@ -62,7 +62,7 @@ test('heal gives 40 after a second; a hit cancels it and the charge is lost', ()
   assert.equal(a.p.hp, 90);
   assert.equal(a.p.heals, 2);
 
-  const c = setup({ attack: 'swing' });
+  const c = setup({ attack: 'mic' });
   c.p.hp = 50;
   c.until(() => c.b.attack?.time > 0.2);
   c.run(1, { press: ['heal'] });
@@ -71,26 +71,26 @@ test('heal gives 40 after a second; a hit cancels it and the charge is lost', ()
   assert.equal(c.p.heals, 2);
 });
 
-test('parry: +35 stagger, -10 aura, no damage; too early fails', () => {
-  const s = setup({ attack: 'swing' });
-  s.b.aura = 50;
-  s.until(() => s.b.attack?.name === 'swing' && s.b.attack.time > 0.43);
+test('parry: +35 stagger, -10 drama, no damage; too early fails', () => {
+  const s = setup({ attack: 'mic' });
+  s.b.drama = 50;
+  s.until(() => s.b.attack?.name === 'mic' && s.b.attack.time > 0.43);
   s.run(1, { press: ['parry'] });
   s.until(() => s.count('parry') > 0, {}, 12);
   assert.equal(s.p.hp, 100);
   assert.equal(s.b.stagger, 35);
-  assert.equal(s.b.aura, 40);
+  assert.equal(s.b.drama, 40);
 
-  const early = setup({ attack: 'swing' });
+  const early = setup({ attack: 'mic' });
   early.until(() => early.b.attack?.time > 0.2);
   early.run(1, { press: ['parry'] });
   early.until(() => early.count('hurt') > 0);
   assert.equal(early.p.hp, 80);
-  assert.equal(early.b.aura, 15);
+  assert.equal(early.b.drama, 15);
 });
 
 test('double-tapping parry does not waste a success', () => {
-  const s = setup({ attack: 'swing' });
+  const s = setup({ attack: 'mic' });
   s.until(() => s.b.attack?.time > 0.43);
   s.run(1, { press: ['parry'] });
   s.run(2);
@@ -102,7 +102,7 @@ test('double-tapping parry does not waste a success', () => {
 
 test('red attacks cannot be parried but can be rolled through', () => {
   for (const [press, hp] of [['parry', 70], ['roll', 100]]) {
-    const s = setup({ attack: 'drink', y: 220 });
+    const s = setup({ attack: 'note', y: 220 });
     s.until(() => s.world.rings[0]?.radius > 82);
     s.run(1, { press: [press], move: { x: 0, y: press === 'roll' ? -1 : 0 } });
     s.run(40);
@@ -111,7 +111,7 @@ test('red attacks cannot be parried but can be rolled through', () => {
 });
 
 test('charge: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5 s', () => {
-  const s = setup({ attack: 'charge', x: 420, y: 120 });
+  const s = setup({ attack: 'entrance', x: 420, y: 120 });
   s.until(() => s.b.attack?.locked);
   assert.ok(s.b.attack.time >= 0.6 && s.b.attack.time < 0.64);
   const { angle, left } = s.b.attack;
@@ -124,14 +124,14 @@ test('charge: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5
   assert.equal(s.count('wallSlam'), 1);
 });
 
-test('rage quit always leaves room to stand between circles', () => {
-  const s = setup({ attack: 'rage' });
+test('sandbags always leaves room to stand between circles', () => {
+  const s = setup({ attack: 'sandbags' });
   s.world.cheats.invincible = true;
   let most = 0;
   s.until(() => s.b.state === 'recover', () => {
-    const { keys } = s.world;
-    most = Math.max(most, keys.length);
-    for (const k of keys) for (const o of keys) if (k !== o) assert.ok(distance(k, o) >= 30 + 14);
+    const { sandbags } = s.world;
+    most = Math.max(most, sandbags.length);
+    for (const k of sandbags) for (const o of sandbags) if (k !== o) assert.ok(distance(k, o) >= 30 + 14);
     return {};
   });
   assert.ok(most >= 9);
@@ -160,17 +160,17 @@ test('full stagger: kneels 3 s, first heavy is a 150 critical, only once', () =>
   assert.deepEqual(s.seen.filter((e) => e.type === 'bossHit').map((e) => e.damage), [150, 60]);
 });
 
-test('aura farming at 100: 20% faster for 8 s; enraged adds 15%', () => {
-  const s = setup({ attack: 'swing' });
-  s.b.aura = 90;
-  s.until(() => s.count('auraFarming') > 0);
+test('diva mode at 100: 20% faster for 8 s; enraged adds 15%', () => {
+  const s = setup({ attack: 'mic' });
+  s.b.drama = 90;
+  s.until(() => s.count('divaMode') > 0);
   assert.equal(bossSpeed(s.b), 1.2);
   s.b.enraged = true;
   assert.ok(Math.abs(bossSpeed(s.b) - 1.38) < 1e-9);
   const freezes = s.world.freezeTicks;
   s.world.cheats.invincible = true;
   s.run(8 * 60 + freezes + 2);
-  assert.equal(s.b.farmingTime, 0);
+  assert.equal(s.b.divaTime, 0);
 });
 
 test('markers and hits agree on every shape', () => {
@@ -208,7 +208,7 @@ test('full fights: a near-perfect player wins, a careless one never does', () =>
 test('never repeats a big attack, and the same seed replays the same fight', () => {
   const names = [];
   const a = fight(0.95, 5, (w) => { for (const e of w.events) if (e.type === 'attack') names.push(e.name); });
-  for (let i = 1; i < names.length; i++) assert.ok(names[i] === 'swing' || names[i] !== names[i - 1]);
+  for (let i = 1; i < names.length; i++) assert.ok(names[i] === 'mic' || names[i] !== names[i - 1]);
   const b = fight(0.95, 5);
   assert.deepEqual([a.tick, a.boss.hp, a.players[0].hp], [b.tick, b.boss.hp, b.players[0].hp]);
 });

@@ -54,7 +54,7 @@ export function createHud(localId) {
 
   function drawBossBars(ctx, boss) {
     const B = CONFIG.boss;
-    const farming = boss.farmingTime > 0;
+    const farming = boss.divaTime > 0;
     const down = boss.state === 'kneel' || boss.stunned || boss.state === 'dead';
     drawPortrait(ctx, 114, 4, down ? 'staggered' : tauntTime > 0 || farming || boss.state === 'taunt' ? 'taunting' : 'normal');
 
@@ -68,7 +68,7 @@ export function createHud(localId) {
     const blink = critical && Math.floor(critGlow * 8) % 2 === 0;
     bar(ctx, x, 24, w - 46, 4, critical ? 1 : boss.stagger / B.stagger.max, blink ? '#ffffff' : '#e0a92e', '#ffe08a');
     drawText(ctx, critical ? 'Heavy now!' : 'Stagger', x + w - 42, 23, critical ? '#ffffff' : '#e0a92e');
-    bar(ctx, x, 33, w - 46, 4, boss.aura / B.aura.max, farming ? '#d9a6ff' : '#8d5cff', '#e3c9ff');
-    drawText(ctx, farming ? 'Farming' : 'Aura', x + w - 42, 32, '#b58cff');
+    bar(ctx, x, 33, w - 46, 4, boss.drama / B.drama.max, farming ? '#d9a6ff' : '#8d5cff', '#e3c9ff');
+    drawText(ctx, farming ? 'Diva mode' : 'Drama', x + w - 42, 32, '#b58cff');
   }
 }

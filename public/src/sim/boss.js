@@ -13,9 +13,10 @@ export function createBoss(world, x, y) {
     hp: B.maxHp,
     stagger: 0,
     sinceHit: 0,
-    aura: 0,
-    farmingTime: 0,
-    enraged: false,
+    drama: 0,
+    divaTime: 0,
+    enraged: false, // below 40% health: Act II
+    encore: false, // after his fake death: Act III
     state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | dead
     time: 0,
     wait: 1,
@@ -30,7 +31,7 @@ export function createBoss(world, x, y) {
 }
 
 export const bossSpeed = (boss) =>
-  (boss.farmingTime > 0 ? B.aura.farmingSpeed : 1) * (boss.enraged ? B.enragedSpeed : 1);
+  (boss.divaTime > 0 ? B.drama.divaSpeed : 1) * (boss.enraged ? B.enragedSpeed : 1);
 
 function setState(boss, state, extra) {
   Object.assign(boss, { state, time: 0, attack: null, stunned: false }, extra);
@@ -51,9 +52,9 @@ export function stepBoss(world, target) {
     boss.enraged = true;
     world.events.push({ type: 'enraged' });
   }
-  if (boss.farmingTime > 0) {
-    boss.farmingTime = Math.max(0, boss.farmingTime - TICK);
-    boss.aura = (boss.farmingTime / B.aura.farmingTime) * B.aura.max;
+  if (boss.divaTime > 0) {
+    boss.divaTime = Math.max(0, boss.divaTime - TICK);
+    boss.drama = (boss.divaTime / B.drama.divaTime) * B.drama.max;
   }
   if (boss.stagger >= B.stagger.max) {
     setState(boss, 'kneel', { criticalReady: true, stagger: 0, chained: false });
@@ -86,13 +87,13 @@ const STATES = {
     if (boss.time >= boss.wait) chooseAttack(world, boss, target);
   },
 
-  // Walks into range for a Controller Swing. If the player keeps away, he does something else.
+  // Walks into range for a Mic Swing. If the player keeps away, he does something else.
   approach(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
     if (reactToHeal(world, boss, target)) return;
     walk(boss, boss.facing, B.approachSpeed * dt);
-    if (distance(boss, target) <= B.attacks.swing.startRange) startAttack(world, boss, target, 'swing');
-    else if (boss.time >= B.approachTime) chooseAttack(world, boss, target, ['swing']);
+    if (distance(boss, target) <= B.attacks.mic.startRange) startAttack(world, boss, target, 'mic');
+    else if (boss.time >= B.approachTime) chooseAttack(world, boss, target, ['mic']);
   },
 
   attack(world, boss, target, dt) {
@@ -115,8 +116,8 @@ const STATES = {
     if (boss.time < boss.wait) return;
     if (boss.chainNext) {
       boss.chainNext = false;
-      const far = distance(boss, target) > B.attacks.swing.startRange + 20;
-      startAttack(world, boss, target, pickAttack(world, boss, target, far ? ['swing'] : []));
+      const far = distance(boss, target) > B.attacks.mic.startRange + 20;
+      startAttack(world, boss, target, pickAttack(world, boss, target, far ? ['mic'] : []));
     } else {
       rest(world, boss);
     }
@@ -143,8 +144,8 @@ function walk(boss, angle, step) {
 function reactToHeal(world, boss, target) {
   if (target.state !== 'heal' || target.stateTicks !== 1) return false;
   if (random(world) >= B.healPunishChance) return false;
-  const ranged = boss.lastAttack === 'charge' ? 'drink' : 'charge';
-  startAttack(world, boss, target, distance(boss, target) < B.closeRange ? 'swing' : ranged);
+  const ranged = boss.lastAttack === 'entrance' ? 'note' : 'entrance';
+  startAttack(world, boss, target, distance(boss, target) < B.closeRange ? 'mic' : ranged);
   return true;
 }
 
@@ -157,14 +158,14 @@ function pickAttack(world, boss, target, exclude = []) {
   const weights = { ...(distance(boss, target) < B.closeRange ? B.weights.close : B.weights.far) };
   for (const name of exclude) delete weights[name];
   // Big attacks never repeat. The swing may, once.
-  if (boss.lastAttack !== 'swing' || boss.repeats >= 2) delete weights[boss.lastAttack];
+  if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;
   return pickWeighted(world, weights);
 }
 
 function chooseAttack(world, boss, target, exclude) {
   const name = pickAttack(world, boss, target, exclude);
-  if (name === 'swing' && distance(boss, target) > B.attacks.swing.startRange) setState(boss, 'approach');
+  if (name === 'mic' && distance(boss, target) > B.attacks.mic.startRange) setState(boss, 'approach');
   else startAttack(world, boss, target, name);
 }
 
@@ -178,5 +179,5 @@ function startAttack(world, boss, target, name) {
 
 function clearHazards(world) {
   world.rings = [];
-  world.keys = [];
+  world.sandbags = [];
 }

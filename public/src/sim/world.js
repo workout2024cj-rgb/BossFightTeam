@@ -20,7 +20,9 @@ export function createWorld(playerIds, { boss = false, seed = 1 } = {}) {
     cats: [],
     pounceIn: 0,
     rings: [],
-    keys: [],
+    sandbags: [],
+    spotlight: null, // the safe circle during a Monologue
+    roses: [], // thrown by the crowd, picked up by players
     outcome: null, // 'win' | 'lose'
     cheats: { invincible: false, nextAttack: null },
     events: [], // what happened during the last tick, for rendering and audio

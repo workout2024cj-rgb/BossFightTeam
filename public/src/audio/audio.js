@@ -99,7 +99,7 @@ export function createAudio(settings) {
       speak(e.name);
       if (e.color === 'orange') tone(740, 990, 0.14, 0.1);
       else { tone(330, 220, 0.18, 0.13, 'sawtooth'); tone(330, 220, 0.18, 0.13, 'sawtooth', 0.2); }
-      if (e.name === 'drink') { hiss(5000, 2500, 0.4, 0.3, 'highpass', 0.25); tone(1800, 900, 0.04, 0.25, 'square', 0.22); }
+      if (e.name === 'note') { hiss(5000, 2500, 0.4, 0.3, 'highpass', 0.25); tone(1800, 900, 0.04, 0.25, 'square', 0.22); }
     },
     swing: () => hiss(900, 2600, 0.13, 0.35),
     heavySwing: () => { hiss(500, 1900, 0.24, 0.6); tone(150, 70, 0.2, 0.2, 'triangle'); },
@@ -123,16 +123,16 @@ export function createAudio(settings) {
     healStart: () => [0, 0.2, 0.4, 0.6].forEach((d) => tone(330, 520, 0.09, 0.14, 'sine', d)),
     healed: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.22, 0.14, 'triangle', i * 0.07)),
     bossSwing: () => hiss(700, 3200, 0.16, 0.7),
-    chargeLaunch: () => { tone(90, 260, 0.5, 0.35, 'sawtooth'); hiss(300, 900, 0.5, 0.5); },
+    entranceLaunch: () => { tone(90, 260, 0.5, 0.35, 'sawtooth'); hiss(300, 900, 0.5, 0.5); },
     wallSlam: () => { tone(95, 28, 0.6, 0.9, 'sine'); hiss(1400, 120, 0.45, 0.9, 'lowpass'); },
     ring: () => { hiss(3500, 700, 0.6, 0.6, 'highpass'); tone(140, 45, 0.4, 0.5, 'sine'); },
-    keyboardSmash: () => [0, 0.03, 0.05].forEach((d) => hiss(2200, 1400, 0.05, 0.5, 'bandpass', d)),
+    sandbagDrop: () => [0, 0.03, 0.05].forEach((d) => hiss(2200, 1400, 0.05, 0.5, 'bandpass', d)),
     catSpawn: () => tone(620 + Math.random() * 200, 950, 0.2, 0.08, 'sawtooth'),
     catAim: () => tone(900, 1050, 0.1, 0.1),
     catLeap: () => tone(700, 1250, 0.18, 0.13, 'sawtooth'),
     catDeath: () => { tone(1100, 320, 0.25, 0.16, 'sawtooth'); hiss(2500, 700, 0.1, 0.3); },
     staggered: () => { tone(520, 65, 0.7, 0.5, 'triangle'); hiss(3000, 200, 0.5, 0.6); },
-    auraFarming: () => [220, 277, 330, 440].forEach((f, i) => tone(f, f * 1.01, 0.7, 0.13, 'sawtooth', i * 0.06)),
+    divaMode: () => [220, 277, 330, 440].forEach((f, i) => tone(f, f * 1.01, 0.7, 0.13, 'sawtooth', i * 0.06)),
     enraged: () => { tone(60, 130, 0.9, 0.6, 'sawtooth'); hiss(200, 1500, 0.9, 0.4); },
     victory: () => { tone(70, 26, 1.4, 0.9, 'sine'); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.6, 0.18, 'triangle', 0.7 + i * 0.13)); },
     introSpin: () => hiss(250, 700, 1.6, 0.35),
@@ -147,7 +147,7 @@ export function createAudio(settings) {
       if (!ac || settings.volume === 0) return;
       const played = new Set(); // nine keys landing at once are one sound, not nine
       for (const event of events) {
-        if (event.type === 'keyLand' && !played.has('keyLand')) hiss(1700, 500, 0.09, 0.45);
+        if (event.type === 'sandbagLand' && !played.has('sandbagLand')) hiss(1700, 500, 0.09, 0.45);
         if (!played.has(event.type)) SOUNDS[event.type]?.(event);
         played.add(event.type);
       }

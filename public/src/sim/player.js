@@ -19,6 +19,7 @@ export function createPlayer(id, x, y) {
     stamina: C.stamina.max,
     ticksSinceSpend: REGEN_DELAY_TICKS,
     heals: C.heal.charges,
+    hype: 0, // how much the crowd loves this player
     state: 'move', // move | roll | light | charge | heavy | parry | heal | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },

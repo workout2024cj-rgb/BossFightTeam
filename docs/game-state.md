@@ -1,0 +1,58 @@
+# Game state: what the simulation tells everyone else
+
+Rendering, sound and menus only read this. They never change it. Rules live in `public/src/sim/`.
+
+**Setting:** a school theatre stage, with a live audience along the front edge. The boss is
+Drama King Cameron, a theatre kid who treats the fight as his one-man show.
+
+## Boss (`world.boss`)
+
+`state`: `stalk | approach | attack | recover | kneel | taunt | fakeDeath | encore | dead`
+
+- `enraged`: Act II, below 40% health (costume change). `encore`: Act III, after the fake death.
+- `drama` 0 to 100 and `divaTime` (seconds left of Diva Mode).
+- `fakeDeath`: health hit 0 for the first time. He dies very slowly and very badly. Can't be hurt. `time` counts up.
+- `encore`: he springs up and bows, still invulnerable, then fights on with some health back.
+- `attack`: `{ name, phase, time, windup, ... }` or null.
+
+| `attack.name` | Label | Colour | Phases and extra fields |
+|---|---|---|---|
+| `mic` | Mic Swing | orange | `windup`, `active`; `angle`, `index` (which swing), `hits` |
+| `bingus` | Bingus | orange | `windup`. Hairless cats in ruffs, his understudies |
+| `note` | The High Note | red | `windup`, `second` (Act II and later; `gap`). Shockwaves are `world.rings` |
+| `entrance` | Grand Entrance | red | `windup`, `active`; `angle`, `left`, `locked`. Rides a wheeled throne |
+| `sandbags` | Sandbags | red | `windup`, `active`. He yanks a rope; bags are `world.sandbags` |
+| `monologue` | The Monologue | red | `windup`, `active`. Safe spot is `world.spotlight` |
+
+## World
+
+- `cats`, `rings`, `sandbags` (`{ x, y, radius, time }`): see `sim/attacks.js` and `sim/cats.js`.
+- `spotlight`: null or `{ x, y, radius, time, windup, duration }`. Exists for the whole Monologue. The light
+  drifts; standing outside it during `active` hurts. Everything outside it is the danger zone.
+- `roses`: `[{ id, x, y, time, life }]`. Lands at `time` 0.5, can be picked up from then, gone at `life`.
+
+## Player additions
+
+- `hype` 0 to 100. Full means a standing ovation: the crowd throws roses.
+- New action `bow` (E key), new state `bow`. Leaves you open; pays in hype when done near Cameron.
+
+## Events (`world.events`, one tick only)
+
+Existing: `attack {name,color}`, `bossSwing`, `entranceLaunch`, `wallSlam`, `ring`, `sandbagDrop`, `sandbagLand`,
+`catSpawn`, `catAim`, `catLeap`, `catDeath`, `bossHit {damage,heavy,critical}`, `parry`, `lastMomentDodge`,
+`hurt`, `death`, `staggered`, `divaMode`, `enraged`, `victory`, and the player's own (`roll`, `swing`,
+`heavySwing`, `chargeStart`, `fullyCharged`, `parryStart`, `healStart`, `healed`, `noStamina`).
+
+New, all with `x`, `y`:
+
+| Event | When |
+|---|---|
+| `monologueInterrupted` | The player did enough damage mid-speech. He is stunned and offended |
+| `monologueFinished` | He got to the end |
+| `fakeDeath`, `encore` | See above |
+| `bow` / `bowPaid {hype}` | The player starts a bow / it succeeded near Cameron |
+| `ovation` | Hype filled up |
+| `roseLand`, `rosePickup {heal}` | |
+| `outOfLight` | A player took damage outside the spotlight |
+
+Placeholder values may be missing while a feature is being built, so readers must cope with `null` and empty arrays.

@@ -1,7 +1,7 @@
 // Floor markers. Each pixel is tested with the same geometry the hits use.
 
 import { CONFIG } from '../config.js';
-import { chargeLane, swingArc } from '../sim/attacks.js';
+import { entranceLane, micArc } from '../sim/attacks.js';
 import { pounceLane } from '../sim/cats.js';
 import { angleDiff, depth } from '../sim/geometry.js';
 import { swingShape } from '../sim/player.js';
@@ -62,18 +62,18 @@ export function createMarkers() {
       used = false;
       const { boss } = world;
       const a = boss?.attack;
-      if (a?.name === 'swing') area(swingArc(boss), ORANGE, a.phase === 'active' ? 1 : a.time / a.windup);
-      if (a?.name === 'charge') area(chargeLane(boss), RED, a.phase === 'active' ? 1 : a.time / a.windup);
-      if (a?.name === 'drink') {
+      if (a?.name === 'mic') area(micArc(boss), ORANGE, a.phase === 'active' ? 1 : a.time / a.windup);
+      if (a?.name === 'entrance') area(entranceLane(boss), RED, a.phase === 'active' ? 1 : a.time / a.windup);
+      if (a?.name === 'note') {
         // Ripples across the whole room: nowhere is out of reach.
         for (let i = 0; i < 4; i++) {
-          const radius = ((clock * 90 + i * 60) % 240) + A.drink.startRadius;
+          const radius = ((clock * 90 + i * 60) % 240) + A.note.startRadius;
           eachPixel({ kind: 'ring', x: boss.x, y: boss.y, radius, thickness: 2 }, (x, y) => put(x, y, RED, 0.4 * (1 - radius / 260)));
         }
         const progress = a.phase === 'second' ? a.time / a.gap : a.time / a.windup;
-        area({ kind: 'circle', x: boss.x, y: boss.y, radius: A.drink.startRadius + A.drink.thickness / 2 }, RED, progress);
+        area({ kind: 'circle', x: boss.x, y: boss.y, radius: A.note.startRadius + A.note.thickness / 2 }, RED, progress);
       }
-      for (const key of world.keys) area(key, RED, key.time / A.rage.warning);
+      for (const bag of world.sandbags) area(bag, RED, bag.time / A.sandbags.warning);
       for (const cat of world.cats) {
         if (cat.state === 'aim' && cat.length) area(pounceLane(cat), ORANGE, cat.time / CONFIG.cat.aim);
       }

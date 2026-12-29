@@ -77,10 +77,10 @@ export function createRenderer(canvas, localId) {
     const view = viewOf('boss', boss);
     const moved = Math.hypot(boss.x - view.x, boss.y - view.y);
     view.walkCycle = moved > 0.1 ? view.walkCycle + moved * 0.2 : 0;
-    if (boss.farmingTime > 0 && Math.random() < 0.5) {
+    if (boss.divaTime > 0 && Math.random() < 0.5) {
       effects.burst(boss.x + (Math.random() - 0.5) * 26, boss.y - Math.random() * 30, 1, ['#d9a6ff', '#8d5cff', '#ffffff'], { angle: -Math.PI / 2, spread: 0.4, speed: 60, life: 0.6 });
     }
-    if (boss.attack?.name === 'charge' && boss.attack.phase === 'active') {
+    if (boss.attack?.name === 'entrance' && boss.attack.phase === 'active') {
       effects.burst(boss.x, boss.y + 3, 2, ['#8a7a78', '#cfc8e6'], { speed: 50, life: 0.4, size: 2 });
     }
   }
@@ -90,7 +90,7 @@ export function createRenderer(canvas, localId) {
     const windingUp = boss.attack && boss.attack.phase !== 'active';
     let glow = null;
     if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
-    else if (boss.farmingTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
+    else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
     stage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock), { glow, flash });
   }
@@ -136,14 +136,14 @@ export function createRenderer(canvas, localId) {
       ctx.globalAlpha = 1;
     }
 
-    // Keys on their way down
-    for (const key of world.keys) {
-      const left = 1 - key.time / CONFIG.boss.attacks.rage.warning;
-      const y = Math.round(key.y - left * 170);
-      rect(ctx, key.x - 5, y - 6, 10, 10, '#14101c');
-      rect(ctx, key.x - 4, y - 5, 8, 8, '#e8e6f0');
-      rect(ctx, key.x - 4, y + 1, 8, 2, '#a9a4bd');
-      rect(ctx, key.x - 2, y - 3, 4, 2, '#ff5c8a');
+    // Sandbags on their way down
+    for (const bag of world.sandbags) {
+      const left = 1 - bag.time / CONFIG.boss.attacks.sandbags.warning;
+      const y = Math.round(bag.y - left * 170);
+      rect(ctx, bag.x - 5, y - 6, 10, 10, '#14101c');
+      rect(ctx, bag.x - 4, y - 5, 8, 8, '#e8e6f0');
+      rect(ctx, bag.x - 4, y + 1, 8, 2, '#a9a4bd');
+      rect(ctx, bag.x - 2, y - 3, 4, 2, '#ff5c8a');
     }
     effects.draw(ctx);
   }

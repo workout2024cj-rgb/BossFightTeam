@@ -1,7 +1,7 @@
 // A simple player for full-fight tests. `skill` is the chance that it reacts to an attack.
 import { CONFIG } from '../public/src/config.js';
 import { bossSpeed } from '../public/src/sim/boss.js';
-import { swingArc } from '../public/src/sim/attacks.js';
+import { micArc } from '../public/src/sim/attacks.js';
 import { angleTo, distance, touches } from '../public/src/sim/geometry.js';
 
 const A = CONFIG.boss.attacks;
@@ -15,7 +15,7 @@ function escape(world, p) {
     const angle = (i / 16) * Math.PI * 2;
     const spot = { x: p.x + Math.cos(angle) * 24, y: p.y + Math.sin(angle) * 24 };
     const room = Math.min(spot.x - left + 10, right - spot.x + 10, spot.y - top + 10, bottom - spot.y + 10,
-      distance(spot, world.boss), ...world.keys.map((k) => distance(spot, k)));
+      distance(spot, world.boss), ...world.sandbags.map((k) => distance(spot, k)));
     if (room > bestRoom) [best, bestRoom] = [angle, room];
   }
   return best;
@@ -39,7 +39,7 @@ export function createBot(skill, rand) {
     const gap = distance(p, b);
     const toBoss = angleTo(p, b);
 
-    if (a?.name === 'swing' && a.phase === 'windup' && touches(swingArc(b), p.x, p.y, 6)) {
+    if (a?.name === 'mic' && a.phase === 'windup' && touches(micArc(b), p.x, p.y, 6)) {
       const left = (a.windup - a.time) / bossSpeed(b);
       if (left < 0.07 && a.parried !== a.index && reacts(a, `swing${a.index}`)) { a.parried = a.index; return act('parry'); }
       if (left < 0.4) return input;
@@ -49,25 +49,25 @@ export function createBot(skill, rand) {
       if (cat.state === 'leap' && distance(p, cat) < 32 && distance(p, cat) > 18 && reacts(cat, 'leap')) return act('parry');
     }
     for (const ring of world.rings) {
-      const until = (Math.hypot(p.x - ring.x, p.y - ring.y) - ring.radius) / A.drink.ringSpeed;
+      const until = (Math.hypot(p.x - ring.x, p.y - ring.y) - ring.radius) / A.note.ringSpeed;
       if (until > 0 && until < 0.1 && reacts(ring)) { go(angleTo(p, ring)); return act('roll'); }
     }
-    if (a?.name === 'charge') {
+    if (a?.name === 'entrance') {
       const side = Math.sign(Math.sin(angleTo(b, p) - a.angle)) || 1;
       go(a.angle + (Math.PI / 2) * side);
       if (a.locked && a.phase === 'windup' && !a.rolled && reacts(a)) { a.rolled = true; return act('roll'); }
       return input;
     }
-    const close = a?.name === 'drink' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
+    const close = a?.name === 'note' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
     if (close && gap < 40 && !a.rolled && reacts(a)) { a.rolled = true; go(toBoss); return act('roll'); }
-    const key = world.keys.find((k) => distance(p, k) < k.radius + 8);
-    if (key && reacts(key)) { go(escape(world, p)); return input; }
+    const bag = world.sandbags.find((k) => distance(p, k) < k.radius + 8);
+    if (bag && reacts(bag)) { go(escape(world, p)); return input; }
     if (world.rings.length && p.state === 'move') return input;
 
     if (p.hp <= 45 && p.heals && (b.state === 'recover' && b.wait - b.time > 0.9 || b.state === 'kneel' && b.time > 1)) return act('heal');
 
     const open = b.state === 'kneel' || a?.name === 'bingus' || (b.state === 'recover' && b.wait - b.time > 0.3) ||
-      (a?.name === 'rage' && a.phase === 'active');
+      (a?.name === 'sandbags' && a.phase === 'active');
     if (gap > 40) go(toBoss, open || gap > 75 ? 1 : 0);
     if (open && gap < 46 && p.state !== 'charge') {
       if (b.state === 'kneel' && b.criticalReady && p.stamina >= 30) { holdHeavy = 2; return act('heavy'); }

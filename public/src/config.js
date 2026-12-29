@@ -31,7 +31,7 @@ export const CONFIG = {
       cost: 25,
       duration: 0.45,
       invincible: 0.3, // from the start of the roll
-      lastMoment: 0.15, // dodging a hit this soon after pressing roll drains his aura
+      lastMoment: 0.15, // dodging a hit this soon after pressing roll drains his drama
       distance: 78,
       startSpeedFactor: 1.5, // 1.5 = begins 50% above the average speed, ends 50% below
       neutralDirection: 'away', // roll with no movement keys: 'away' from or 'toward' the cursor
@@ -76,7 +76,7 @@ export const CONFIG = {
   },
 
   boss: {
-    name: 'Chud Cameron',
+    name: 'Drama King Cameron',
     maxHp: 1500,
     bodyRadius: 11, // the player can't walk through this, but can roll through
     hurtRadius: 14, // what the sword has to touch
@@ -102,25 +102,25 @@ export const CONFIG = {
       criticalDamage: 150,
     },
 
-    aura: {
+    drama: {
       max: 100,
       onHit: 15,
       onParry: -10,
       onLastMomentDodge: -10,
-      farmingTime: 8,
-      farmingSpeed: 1.2,
+      divaTime: 8,
+      divaSpeed: 1.2,
     },
 
     // How likely each attack is by distance to the player.
     closeRange: 85,
     weights: {
-      close: { swing: 6, drink: 2, rage: 1.5, bingus: 1.2, charge: 1.2 },
-      far: { swing: 2, drink: 2, rage: 2, bingus: 3, charge: 4 },
+      close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2 },
+      far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4 },
     },
 
     attacks: {
-      swing: {
-        label: 'Controller Swing', color: 'orange',
+      mic: {
+        label: 'Mic Swing', color: 'orange',
         windup: 0.5, nextWindup: 0.42, delayedWindup: 0.9, delayChance: 0.5, threeHitChance: 0.6,
         active: 0.08, damage: 20, range: 64, halfAngle: 1.2,
         lock: 0.14, // stops turning this long before the hit
@@ -130,20 +130,20 @@ export const CONFIG = {
         label: 'Bingus', color: 'orange',
         windup: 1.0, cats: 3, punish: 0.5, // together the 1.5 s summoning window
       },
-      drink: {
-        label: 'The Drink', color: 'red',
+      note: {
+        label: 'The High Note', color: 'red',
         windup: 1.2, damage: 30, ringSpeed: 165, thickness: 10, startRadius: 12,
         secondRingGap: [0.55, 0.95], punish: 1.0,
       },
-      charge: {
-        label: 'Gaming Chair Charge', color: 'red',
+      entrance: {
+        label: 'Grand Entrance', color: 'red',
         windup: 0.9, lock: 0.3, damage: 35, speed: 330, halfWidth: 14,
         minLength: 170, overshoot: 50, // how far past the player he rolls
         wallStun: 2.5, punish: 0.6,
       },
-      rage: {
-        label: 'Rage Quit', color: 'red',
-        windup: 1.0, duration: 3, waveEvery: 0.5, keysPerWave: 9, damage: 12,
+      sandbags: {
+        label: 'Sandbags', color: 'red',
+        windup: 1.0, duration: 3, waveEvery: 0.5, perWave: 9, damage: 12,
         radius: 15, warning: 0.85, gap: 14, // clear floor between two circles
         punish: 1.2,
       },
@@ -184,11 +184,11 @@ export const CONFIG = {
 
   // Voice clip for each attack. It starts with the wind-up.
   voice: {
-    swing: 'chud_clip_1.mp3',
+    mic: 'chud_clip_1.mp3',
     bingus: 'chud_clip_2.mp3',
-    drink: 'chud_clip_3.mp3',
-    charge: 'chud_clip_4.mp3',
-    rage: 'chud_clip_5.mp3',
+    note: 'chud_clip_3.mp3',
+    entrance: 'chud_clip_4.mp3',
+    sandbags: 'chud_clip_5.mp3',
   },
 
   settings: { volume: 7, shake: 10 }, // defaults, 0 to 10

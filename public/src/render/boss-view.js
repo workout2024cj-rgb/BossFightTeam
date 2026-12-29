@@ -205,17 +205,17 @@ const TWO_PI = Math.PI * 2;
 // Where the controller is at the end of its cord, relative to the floor point.
 function controllerSpot(boss, clock) {
   const a = boss.attack;
-  const reach = CONFIG.boss.attacks.swing.range - 6;
+  const reach = CONFIG.boss.attacks.mic.range - 6;
   const side = a.index % 2 ? -1 : 1;
   if (a.phase === 'active') {
-    const progress = Math.min(1, a.time / CONFIG.boss.attacks.swing.active);
-    const angle = a.angle + side * CONFIG.boss.attacks.swing.halfAngle * (progress * 2 - 1);
+    const progress = Math.min(1, a.time / CONFIG.boss.attacks.mic.active);
+    const angle = a.angle + side * CONFIG.boss.attacks.mic.halfAngle * (progress * 2 - 1);
     return [Math.cos(angle) * reach, Math.sin(angle) * reach - 8 * (1 - progress)];
   }
   // Whirls overhead, then pulls back right before the hit.
   const left = a.windup - a.time;
   if (left < 0.16) {
-    const angle = a.angle - side * CONFIG.boss.attacks.swing.halfAngle * 1.3;
+    const angle = a.angle - side * CONFIG.boss.attacks.mic.halfAngle * 1.3;
     return [Math.cos(angle) * 26, Math.sin(angle) * 22 - 26];
   }
   const spin = clock * TWO_PI * 2.6;
@@ -245,7 +245,7 @@ export function drawBoss(ctx, boss, walkCycle, clock) {
   let front = () => {}; // drawn over the body
   let chair = false;
 
-  if (name === 'swing') {
+  if (name === 'mic') {
     const [cx, cy] = controllerSpot(boss, clock);
     pose.right = [Math.round(Math.max(-14, Math.min(16, cx * 0.35))), Math.round(cy < -30 ? -42 : -22 + cy * 0.2)];
     front = () => {
@@ -258,7 +258,7 @@ export function drawBoss(ctx, boss, walkCycle, clock) {
     pose.right = [14, -42 - wave];
     pose.face = 'shout';
     pose.back = false;
-  } else if (name === 'drink') {
+  } else if (name === 'note') {
     const raised = attack.phase !== 'windup' || time > 0.45;
     pose.right = raised ? [5, -31] : [6, -20];
     pose.left = raised ? pose.left : [2, -20];
@@ -269,14 +269,14 @@ export function drawBoss(ctx, boss, walkCycle, clock) {
         for (let i = 0; i < 4; i++) rect(ctx, 4 + Math.round(Math.sin(clock * 50 + i * 2) * 4), -28 - i * 2, 1, 1, '#d8ffe9');
       }
     };
-  } else if (name === 'charge') {
+  } else if (name === 'entrance') {
     chair = true;
     pose.back = false;
     pose.face = 'shout';
     pose.left = [-13, -14];
     pose.right = [13, -14];
     if (attack.phase === 'windup') pose.shake = Math.round(Math.sin(clock * 70));
-  } else if (name === 'rage') {
+  } else if (name === 'sandbags') {
     const smash = attack.phase === 'windup' ? 0 : Math.max(0, Math.sin(clock * TWO_PI * 4));
     const y = Math.round(-50 + smash * 34);
     pose.left = [-9, y + 2];

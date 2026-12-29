@@ -34,7 +34,7 @@ export const pounceLane = (cat) =>
 export function stepCats(world, target) {
   const { cats, boss } = world;
   // One pounce at a time, and none while a red attack needs the player's roll.
-  const redAttack = world.rings.length > 0 || world.keys.length > 0 ||
+  const redAttack = world.rings.length > 0 || world.sandbags.length > 0 ||
     (boss.attack && CONFIG.boss.attacks[boss.attack.name].color === 'red');
   const busy = cats.some((c) => c.state === 'aim' || c.state === 'leap');
   if (target && cats.length && !busy && !redAttack) {

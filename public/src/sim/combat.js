@@ -16,13 +16,13 @@ export function freeze(world, seconds) {
   world.freezeTicks = Math.max(world.freezeTicks, toTicks(seconds));
 }
 
-export function addAura(world, amount) {
+export function addDrama(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.farmingTime > 0 || boss.state === 'dead') return;
-  boss.aura = clamp(boss.aura + amount, 0, B.aura.max);
-  if (boss.aura >= B.aura.max) {
-    boss.farmingTime = B.aura.farmingTime;
-    world.events.push({ type: 'auraFarming' });
+  if (!boss || boss.divaTime > 0 || boss.state === 'dead') return;
+  boss.drama = clamp(boss.drama + amount, 0, B.drama.max);
+  if (boss.drama >= B.drama.max) {
+    boss.divaTime = B.drama.divaTime;
+    world.events.push({ type: 'divaMode' });
   }
 }
 
@@ -51,13 +51,13 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       if (p.buffer?.action === 'parry') p.buffer = null; // a double tap must not waste the success
       p.facing = angleTo(p, from);
       addStagger(world, staggerOnParry);
-      addAura(world, B.aura.onParry);
+      addDrama(world, B.drama.onParry);
       freeze(world, CONFIG.hitStop.parry);
       world.events.push({ type: 'parry', player: p.id, x: p.x, y: p.y, angle: p.facing });
       parried.push(p);
     } else if (isInvincible(p)) {
       if (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.lastMoment)) {
-        addAura(world, B.aura.onLastMomentDodge);
+        addDrama(world, B.drama.onLastMomentDodge);
         world.events.push({ type: 'lastMomentDodge', player: p.id, x: p.x, y: p.y });
       }
     } else {
@@ -77,7 +77,7 @@ function hurtPlayer(world, p, damage, from) {
   p.vy = Math.sin(away) * P.hurt.knockback;
   p.state = p.hp > 0 ? 'hurt' : 'dead';
   p.safeTicks = toTicks(P.hurt.flinch + P.hurt.invincible);
-  addAura(world, B.aura.onHit);
+  addDrama(world, B.drama.onHit);
   freeze(world, CONFIG.hitStop.hurt);
   world.events.push({ type: p.hp > 0 ? 'hurt' : 'death', player: p.id, x: p.x, y: p.y, damage });
 }

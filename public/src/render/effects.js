@@ -55,7 +55,7 @@ export function createEffects() {
       wave(e.x, e.y, 46, '#ffffff', 0.3);
       kick(S.wall);
     },
-    keyLand(e) {
+    sandbagLand(e) {
       burst(e.x, e.y, 7, ['#ff5c8a', '#ffb45c', '#8fe08a', '#5cc8ff', '#e8e6f0'], { speed: 90, angle: -Math.PI / 2, spread: 2.6, gravity: 260, life: 0.45, size: 2 });
       kick(S.key);
     },
@@ -67,7 +67,7 @@ export function createEffects() {
     roll(e) { burst(e.x, e.y + 3, 5, ['#8a7a78', '#6d5e5e'], { speed: 40 }); },
     staggered(e) { wave(e.x, e.y - 20, 70, '#ffd36b', 0.4); kick(S.critical); },
     victory(e) { burst(e.x, e.y - 20, 80, ['#ffd36b', '#ffffff', '#a978ff', '#ff5c8a'], { speed: 260, life: 1.2, size: 2 }); kick(10); },
-    auraFarming() { kick(S.heavy); },
+    divaMode() { kick(S.heavy); },
   };
 
   return {
