@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../public/src/config.js';
 import { createWorld, step } from '../public/src/sim/world.js';
-import { isInvincible } from '../public/src/sim/player.js';
+import { isInvincible } from '../public/src/sim/combat.js';
 
 const setup = () => {
   const world = createWorld(['p1']);

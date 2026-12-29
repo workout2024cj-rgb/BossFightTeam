@@ -1,9 +1,15 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
-import { isInvincible } from '../sim/player.js';
-import { buildRoom } from './room.js';
-import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
-import { drawHud, drawOverlay } from './hud.js';
+import { isInvincible } from '../sim/combat.js';
+import { drawBoss } from './boss-view.js';
+import { drawCat } from './cat-view.js';
 import { drawDebug } from './debug.js';
+import { createEffects } from './effects.js';
+import { createHud } from './hud.js';
+import { createMarkers } from './markers.js';
+import { createSpriteStage, makeCanvas, rect } from './pixels.js';
+import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
+import { buildRoom } from './room.js';
+import { drawScreen } from './screens.js';
 
 const { width, height } = CONFIG.screen;
 
@@ -23,65 +29,178 @@ export function fitCanvas(canvas) {
 }
 
 export function createRenderer(canvas, localId) {
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const screen = canvas.getContext('2d', { alpha: false });
+  screen.imageSmoothingEnabled = false;
+  const scene = makeCanvas(width, height); // the room, which can shake under the HUD
   const room = buildRoom();
-  const views = new Map(); // drawing-only state per player
-  let staminaFlash = 0;
+  const markers = createMarkers();
+  const stage = createSpriteStage(192, 96, 120);
+  let views;
+  let effects;
+  let hud;
+  let clock = 0; // animation time; stands still during hit-stop
+  let bossFlash = 0;
+  let telegraph = 0; // time left of the coloured flash at the start of a wind-up
 
-  const viewOf = (p) => {
-    if (!views.has(p.id)) views.set(p.id, { x: p.x, y: p.y, walkCycle: 0, trail: [] });
-    return views.get(p.id);
+  function reset() {
+    views = new Map();
+    effects = createEffects();
+    hud = createHud(localId);
+    bossFlash = 0;
+    telegraph = 0;
+  }
+  reset();
+
+  // Drawing-only state for anything that moves
+  const viewOf = (id, body) => {
+    if (!views.has(id)) views.set(id, { x: body.x, y: body.y, walkCycle: 0, trail: [] });
+    return views.get(id);
   };
+  const bodies = (world) => [
+    ...world.players.map((p) => [p.id, p]),
+    ...(world.boss ? [['boss', world.boss]] : []),
+    ...world.cats.map((c) => [`cat${c.id}`, c]),
+  ];
+
+  function stepViews(world) {
+    for (const p of world.players) {
+      const view = viewOf(p.id, p);
+      const speed = Math.hypot(p.vx, p.vy);
+      const walking = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
+      view.walkCycle = walking && speed > 5 ? view.walkCycle + speed * TICK * 0.16 : 0;
+      if (p.state === 'roll' && isInvincible(p) && p.stateTicks % 3 === 0) view.trail.push({ x: p.x, y: p.y, age: 0 });
+      for (const ghost of view.trail) ghost.age++;
+      view.trail = view.trail.filter((g) => g.age < 14).slice(-CONFIG.render.afterimages);
+    }
+    const { boss } = world;
+    if (!boss) return;
+    const view = viewOf('boss', boss);
+    const moved = Math.hypot(boss.x - view.x, boss.y - view.y);
+    view.walkCycle = moved > 0.1 ? view.walkCycle + moved * 0.2 : 0;
+    if (boss.farmingTime > 0 && Math.random() < 0.5) {
+      effects.burst(boss.x + (Math.random() - 0.5) * 26, boss.y - Math.random() * 30, 1, ['#d9a6ff', '#8d5cff', '#ffffff'], { angle: -Math.PI / 2, spread: 0.4, speed: 60, life: 0.6 });
+    }
+    if (boss.attack?.name === 'charge' && boss.attack.phase === 'active') {
+      effects.burst(boss.x, boss.y + 3, 2, ['#8a7a78', '#cfc8e6'], { speed: 50, life: 0.4, size: 2 });
+    }
+  }
+
+  function drawBossSprite(ctx, boss, x, y, walkCycle) {
+    const color = boss.attack && CONFIG.boss.attacks[boss.attack.name].color;
+    const windingUp = boss.attack && boss.attack.phase !== 'active';
+    let glow = null;
+    if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
+    else if (boss.farmingTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
+    const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
+    stage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock), { glow, flash });
+  }
+
+  function drawFight(ctx, world, alpha) {
+    ctx.drawImage(room, 0, 0);
+    markers.drawFloor(ctx, world, clock);
+    for (const p of world.players) {
+      for (const ghost of viewOf(p.id, p).trail) {
+        ctx.globalAlpha = 0.4 * (1 - ghost.age / 14);
+        drawRollBall(ctx, Math.round(ghost.x), Math.round(ghost.y), 0, true);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Whatever stands lower on the screen is in front
+    for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
+      const view = viewOf(id, body);
+      const x = Math.round(view.x + (body.x - view.x) * alpha);
+      const y = Math.round(view.y + (body.y - view.y) * alpha);
+      if (body === world.boss) {
+        drawShadow(ctx, x, y, 13);
+        drawBossSprite(ctx, body, x, y, view.walkCycle);
+      } else if (world.cats.includes(body)) {
+        drawShadow(ctx, x, y, 5);
+        const flash = body.state === 'aim' && Math.floor(clock * 14) % 2 === 0;
+        stage(ctx, x, y, (art) => drawCat(art, body, clock), { glow: flash ? '#ff9a28' : null });
+      } else {
+        drawPlayer(ctx, body, x, y, view.walkCycle);
+      }
+    }
+
+    // Cameron is tall enough to cover a player behind him, so they show through.
+    for (const p of world.players) {
+      const boss = world.boss;
+      if (p.state === 'dead' || boss.y <= p.y || boss.y - p.y > 56 || Math.abs(boss.x - p.x) > 26) continue;
+      const view = viewOf(p.id, p);
+      const x = Math.round(view.x + (p.x - view.x) * alpha);
+      const y = Math.round(view.y + (p.y - view.y) * alpha);
+      ctx.globalAlpha = 0.55;
+      if (p.state === 'roll') drawRollBall(ctx, x, y, 0, isInvincible(p));
+      else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock), { glow: '#ffffff' });
+      ctx.globalAlpha = 1;
+    }
+
+    // Keys on their way down
+    for (const key of world.keys) {
+      const left = 1 - key.time / CONFIG.boss.attacks.rage.warning;
+      const y = Math.round(key.y - left * 170);
+      rect(ctx, key.x - 5, y - 6, 10, 10, '#14101c');
+      rect(ctx, key.x - 4, y - 5, 8, 8, '#e8e6f0');
+      rect(ctx, key.x - 4, y + 1, 8, 2, '#a9a4bd');
+      rect(ctx, key.x - 2, y - 3, 4, 2, '#ff5c8a');
+    }
+    effects.draw(ctx);
+  }
+
+  function drawPlayer(ctx, p, x, y, walkCycle) {
+    if (p.state === 'dead') return drawWarrior(ctx, x, y, p, 0, clock);
+    // Blinks while protected after a hit
+    if (p.safeTicks > 0 && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
+    drawShadow(ctx, x, y);
+    if (p.state === 'roll') {
+      const turn = (p.stateTicks / toTicks(CONFIG.player.roll.duration)) * Math.PI * 4;
+      drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p));
+    } else {
+      stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
+        flash: p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
+      });
+    }
+    ctx.globalAlpha = 1;
+  }
 
   return {
+    reset,
+
     // Remembers where things were, so drawing can blend between two ticks.
     beforeStep(world) {
-      for (const p of world.players) Object.assign(viewOf(p), { x: p.x, y: p.y });
+      for (const [id, body] of bodies(world)) Object.assign(viewOf(id, body), { x: body.x, y: body.y });
     },
 
     afterStep(world) {
-      staminaFlash = Math.max(0, staminaFlash - TICK);
       for (const event of world.events) {
-        if (event.type === 'noStamina' && event.player === localId) staminaFlash = CONFIG.render.staminaFlash;
+        effects.handle(event);
+        hud.handle(event);
+        if (event.type === 'bossHit') bossFlash = 0.09;
+        if (event.type === 'attack') telegraph = 0.25;
       }
-      for (const p of world.players) {
-        const view = viewOf(p);
-        const speed = Math.hypot(p.vx, p.vy);
-        view.walkCycle = p.state === 'move' && speed > 5 ? view.walkCycle + speed * TICK * 0.16 : 0;
-        if (isInvincible(p) && p.stateTicks % 3 === 0) view.trail.push({ x: p.x, y: p.y, age: 0 });
-        for (const ghost of view.trail) ghost.age++;
-        view.trail = view.trail.filter((g) => g.age < 14).slice(-CONFIG.render.afterimages);
-      }
+      effects.step();
+      hud.step(world);
+      bossFlash = Math.max(0, bossFlash - TICK);
+      telegraph = Math.max(0, telegraph - TICK);
+      if (world.freezeTicks > 0) return;
+      clock += TICK;
+      stepViews(world);
     },
 
-    draw(world, { alpha, mode, debug, fps }) {
-      ctx.drawImage(room, 0, 0);
-
-      for (const p of world.players) {
-        for (const ghost of viewOf(p).trail) {
-          ctx.globalAlpha = 0.4 * (1 - ghost.age / 14);
-          drawRollBall(ctx, Math.round(ghost.x), Math.round(ghost.y), 0, true);
-        }
+    // `ui` is { mode, modeTime, debug, fps, pointer, settings, stats }
+    draw(world, alpha, ui) {
+      if (ui.mode === 'title' || ui.mode === 'intro') {
+        screen.drawImage(room, 0, 0);
+      } else {
+        drawFight(scene.ctx, world, alpha);
+        const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
+        rect(screen, 0, 0, width, height, '#110e1a');
+        screen.drawImage(scene.canvas, dx, dy);
+        hud.draw(screen, world);
+        if (ui.debug) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
       }
-      ctx.globalAlpha = 1;
-
-      for (const p of [...world.players].sort((a, b) => a.y - b.y)) {
-        const view = viewOf(p);
-        const x = Math.round(view.x + (p.x - view.x) * alpha);
-        const y = Math.round(view.y + (p.y - view.y) * alpha);
-        drawShadow(ctx, x, y);
-        if (p.state === 'roll') {
-          const turn = (p.stateTicks / toTicks(CONFIG.player.roll.duration)) * Math.PI * 4;
-          drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p));
-        } else {
-          drawWarrior(ctx, x, y, p.facing, view.walkCycle);
-        }
-      }
-
-      const local = world.players.find((p) => p.id === localId);
-      drawHud(ctx, local, staminaFlash);
-      if (debug) drawDebug(ctx, world, local, fps);
-      if (mode !== 'playing') drawOverlay(ctx, mode);
+      drawScreen(screen, ui);
     },
   };
 }

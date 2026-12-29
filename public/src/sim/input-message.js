@@ -3,11 +3,12 @@
 //
 //   move:  { x, y }  direction, each -1..1
 //   aim:   { x, y }  point in the arena the player is looking at
-//   press: [action]  actions pressed since the last message
+//   press: [action]  actions pressed since the last message, oldest first
+//   hold:  { heavy } is the heavy attack button held down
 
 import { CONFIG } from '../config.js';
 
-export const ACTIONS = ['roll'];
+export const ACTIONS = ['light', 'heavy', 'parry', 'roll', 'heal'];
 
 const num = (value, min, max, fallback) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -24,6 +25,7 @@ export function cleanInput(message) {
   return {
     move,
     aim: hasAim ? { x: num(message.aim.x, 0, width), y: num(message.aim.y, 0, height) } : null,
-    press: Array.isArray(message?.press) ? ACTIONS.filter((a) => message.press.includes(a)) : [],
+    press: Array.isArray(message?.press) ? message.press.filter((a) => ACTIONS.includes(a)).slice(0, 8) : [],
+    hold: { heavy: message?.hold?.heavy === true },
   };
 }

@@ -1,8 +1,9 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
+import { swordHits } from './combat.js';
+import { distance, keepInArena } from './geometry.js';
 
 const C = CONFIG.player;
 const ROLL_TICKS = toTicks(C.roll.duration);
-const ROLL_INVINCIBLE_TICKS = toTicks(C.roll.invincible);
 const REGEN_DELAY_TICKS = toTicks(C.stamina.regenDelay);
 const BUFFER_TICKS = toTicks(CONFIG.input.buffer);
 
@@ -17,36 +18,45 @@ export function createPlayer(id, x, y) {
     hp: C.maxHp,
     stamina: C.stamina.max,
     ticksSinceSpend: REGEN_DELAY_TICKS,
-    state: 'move', // 'move' | 'roll'
+    heals: C.heal.charges,
+    state: 'move', // move | roll | light | charge | heavy | parry | heal | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },
+    swing: null, // the sword attack in progress
+    combo: 0, // which light attack comes next
+    comboTicks: 0, // time left to continue the combo
+    safeTicks: 0, // invincible while above 0
     buffer: null, // { action, ticksLeft, refused }
   };
 }
 
-// Checked after a tick has run, so it covers exactly the roll's first 0.3 s.
-export const isInvincible = (p) => p.state === 'roll' && p.stateTicks <= ROLL_INVINCIBLE_TICKS;
+export const swingShape = (p) =>
+  ({ kind: 'arc', x: p.x, y: p.y, range: p.swing.range, angle: p.facing, halfAngle: p.swing.halfAngle });
 
-export function stepPlayer(p, input, emit) {
-  if (p.state === 'roll' && p.stateTicks >= ROLL_TICKS) setState(p, 'move');
+// The newest press replaces an older one that is still waiting.
+export function bufferPresses(p, input) {
+  for (const action of input.press) p.buffer = { action, ticksLeft: BUFFER_TICKS, refused: false };
+}
 
-  // The newest press replaces an older one that is still waiting.
-  for (const action of input.press) {
-    p.buffer = { action, ticksLeft: BUFFER_TICKS, refused: false };
-  }
+export function stepPlayer(world, p, input) {
+  finishState(p, input);
+  bufferPresses(p, input);
+  if (p.buffer && canStart(p, p.buffer.action)) tryAction(world, p, input);
 
-  if (p.state === 'move') {
-    if (input.aim) p.facing = Math.atan2(input.aim.y - p.y, input.aim.x - p.x);
-    if (p.buffer) tryAction(p, input, emit);
+  const aiming = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
+  if (aiming && input.aim && distance(p, input.aim) > 1) {
+    p.facing = Math.atan2(input.aim.y - p.y, input.aim.x - p.x);
   }
 
   p.ticksSinceSpend++;
-  if (p.state === 'roll') moveRoll(p);
-  else moveWalk(p, input);
+  move(p, input);
   p.stateTicks++;
-  keepInArena(p);
+  keepInArena(p, C.bodyRadius);
+  act(world, p);
 
-  if (p.ticksSinceSpend > REGEN_DELAY_TICKS) {
+  if (p.safeTicks > 0) p.safeTicks--;
+  if (p.comboTicks > 0 && --p.comboTicks === 0) p.combo = 0;
+  if (p.ticksSinceSpend > REGEN_DELAY_TICKS && p.state !== 'dead') {
     p.stamina = Math.min(C.stamina.max, p.stamina + C.stamina.regenPerSecond * TICK);
   }
   if (p.buffer && --p.buffer.ticksLeft < 0) p.buffer = null;
@@ -57,26 +67,137 @@ function setState(p, state) {
   p.stateTicks = 0;
 }
 
-function tryAction(p, input, emit) {
-  if (p.buffer.action === 'roll') {
-    if (!spendStamina(p, C.roll.cost, emit)) return;
-    p.rollDir = rollDirection(p, input);
-    setState(p, 'roll');
-    emit({ type: 'roll', player: p.id });
+function finishState(p, input) {
+  const t = p.stateTicks;
+  switch (p.state) {
+    case 'roll': if (t >= ROLL_TICKS) setState(p, 'move'); break;
+    case 'light':
+    case 'heavy': if (t >= p.swing.endTicks) setState(p, 'move'); break;
+    case 'parry': if (t >= toTicks(C.parry.window + C.parry.missRecovery)) setState(p, 'move'); break;
+    case 'hurt': if (t >= toTicks(C.hurt.flinch)) setState(p, 'move'); break;
+    case 'heal': if (t >= toTicks(C.heal.duration)) setState(p, 'move'); break;
+    case 'charge':
+      if (!input.hold.heavy || t >= toTicks(C.heavy.maxHold)) releaseHeavy(p);
+      break;
+  }
+}
+
+function canStart(p, action) {
+  if (p.state === 'move') return true;
+  if (p.state === 'charge') return action === 'roll' || action === 'parry';
+  if (p.state === 'light' || p.state === 'heavy') {
+    if (p.stateTicks < p.swing.cancelTicks) return false;
+    return action === 'roll' || action === 'parry' || (action === 'light' && p.state === 'light' && p.combo > 0);
+  }
+  return false;
+}
+
+function tryAction(world, p, input) {
+  const emit = (type, extra) => world.events.push({ type, player: p.id, x: p.x, y: p.y, ...extra });
+  const pay = (cost) => {
+    if (p.stamina >= cost) {
+      p.stamina -= cost;
+      p.ticksSinceSpend = 0;
+      return true;
+    }
+    // Stays buffered in case enough regenerates in time, but complains only once.
+    if (!p.buffer.refused) emit('noStamina');
+    p.buffer.refused = true;
+    return false;
+  };
+  const face = () => {
+    if (input.aim) p.facing = Math.atan2(input.aim.y - p.y, input.aim.x - p.x);
+  };
+
+  switch (p.buffer.action) {
+    case 'roll':
+      if (!pay(C.roll.cost)) return;
+      face();
+      p.rollDir = rollDirection(p, input);
+      p.combo = 0;
+      setState(p, 'roll');
+      emit('roll');
+      break;
+    case 'light': {
+      if (!pay(C.light.cost)) return;
+      face();
+      const index = p.combo;
+      startSwing(p, 'light', C.light.hits[index], C.light.hits[index].damage);
+      p.swing.index = index;
+      p.combo = (index + 1) % C.light.hits.length;
+      p.comboTicks = p.combo ? p.swing.endTicks + toTicks(C.light.comboMemory) : 0;
+      emit('swing', { index });
+      break;
+    }
+    case 'heavy':
+      if (!pay(C.heavy.cost)) return;
+      p.combo = 0;
+      setState(p, 'charge');
+      emit('chargeStart');
+      break;
+    case 'parry':
+      if (!pay(C.parry.cost)) return;
+      p.combo = 0;
+      setState(p, 'parry');
+      emit('parryStart');
+      break;
+    case 'heal':
+      if (p.heals > 0 && p.hp < C.maxHp) {
+        p.heals--;
+        setState(p, 'heal');
+        emit('healStart');
+      }
+      break;
   }
   p.buffer = null;
 }
 
-function spendStamina(p, cost, emit) {
-  if (p.stamina < cost) {
-    // Stays buffered in case enough regenerates in time, but complains only once.
-    if (!p.buffer.refused) emit({ type: 'noStamina', player: p.id });
-    p.buffer.refused = true;
-    return false;
+// A quick tap is held for a tick or two, which should still count as uncharged.
+const TAP_TICKS = 6;
+export const chargeFraction = (p) =>
+  Math.min(1, Math.max(0, p.stateTicks - TAP_TICKS) / (toTicks(C.heavy.chargeTime) - TAP_TICKS));
+
+function releaseHeavy(p) {
+  const charge = chargeFraction(p);
+  startSwing(p, 'heavy', C.heavy, Math.round(C.heavy.damage + (C.heavy.chargedDamage - C.heavy.damage) * charge));
+  p.swing.heavy = true;
+}
+
+function startSwing(p, state, move, damage) {
+  const windupTicks = toTicks(move.windup);
+  const activeEnd = windupTicks + toTicks(move.active);
+  setState(p, state);
+  p.swing = {
+    damage,
+    heavy: false,
+    index: 0,
+    range: move.range,
+    halfAngle: move.halfAngle,
+    lunge: move.lunge,
+    windupTicks,
+    activeEnd,
+    cancelTicks: activeEnd + toTicks(move.cancelAfter),
+    endTicks: activeEnd + toTicks(move.recovery),
+    done: [],
+  };
+}
+
+// Effects that happen part-way through a state.
+function act(world, p) {
+  const t = p.stateTicks;
+  if (p.state === 'light' || p.state === 'heavy') {
+    if (t === p.swing.windupTicks + 1 && p.state === 'heavy') {
+      world.events.push({ type: 'heavySwing', player: p.id });
+    }
+    if (t > p.swing.windupTicks && t <= p.swing.activeEnd) swordHits(world, p, p.swing, swingShape(p));
   }
-  p.stamina -= cost;
-  p.ticksSinceSpend = 0;
-  return true;
+  if (p.state === 'charge' && t === toTicks(C.heavy.chargeTime)) {
+    world.events.push({ type: 'fullyCharged', player: p.id, x: p.x, y: p.y });
+  }
+  if (p.state === 'heal' && t === toTicks(C.heal.duration)) {
+    p.hp = Math.min(C.maxHp, p.hp + C.heal.amount);
+    world.events.push({ type: 'healed', player: p.id, x: p.x, y: p.y });
+  }
 }
 
 function rollDirection(p, { move }) {
@@ -84,6 +205,30 @@ function rollDirection(p, { move }) {
   if (length > 0) return { x: move.x / length, y: move.y / length };
   const sign = C.roll.neutralDirection === 'toward' ? 1 : -1;
   return { x: Math.cos(p.facing) * sign, y: Math.sin(p.facing) * sign };
+}
+
+const STILL = { x: 0, y: 0 };
+
+function move(p, input) {
+  switch (p.state) {
+    case 'roll': moveRoll(p); break;
+    case 'move': walk(p, input.move, 1); break;
+    case 'charge': walk(p, input.move, C.heavy.chargeWalk); break;
+    case 'heal': walk(p, input.move, C.heal.walk); break;
+    case 'hurt':
+    case 'dead': walk(p, STILL, 1, 700); break;
+    case 'light':
+    case 'heavy': {
+      const lunging = p.stateTicks < p.swing.activeEnd;
+      const speed = lunging ? p.swing.lunge : 0;
+      p.vx = Math.cos(p.facing) * speed;
+      p.vy = Math.sin(p.facing) * speed;
+      break;
+    }
+    default: walk(p, STILL, 1);
+  }
+  p.x += p.vx * TICK;
+  p.y += p.vy * TICK;
 }
 
 // Fast at the start, slow at the end. The factors average to 1, so the
@@ -95,26 +240,14 @@ function moveRoll(p) {
   const speed = (C.roll.distance / (ROLL_TICKS * TICK)) * factor;
   p.vx = p.rollDir.x * speed;
   p.vy = p.rollDir.y * speed;
-  p.x += p.vx * TICK;
-  p.y += p.vy * TICK;
 }
 
-function moveWalk(p, { move }) {
-  const targetX = move.x * C.walkSpeed;
-  const targetY = move.y * C.walkSpeed;
-  const dx = targetX - p.vx;
-  const dy = targetY - p.vy;
+function walk(p, dir, speedFactor, deceleration = C.deceleration) {
+  const dx = dir.x * C.walkSpeed * speedFactor - p.vx;
+  const dy = dir.y * C.walkSpeed * speedFactor - p.vy;
   const gap = Math.hypot(dx, dy);
-  const rate = move.x || move.y ? C.acceleration : C.deceleration;
+  const rate = dir.x || dir.y ? C.acceleration : deceleration;
   const change = gap > 0 ? Math.min(1, (rate * TICK) / gap) : 0;
   p.vx += dx * change;
   p.vy += dy * change;
-  p.x += p.vx * TICK;
-  p.y += p.vy * TICK;
-}
-
-function keepInArena(p) {
-  const { left, top, right, bottom } = CONFIG.arena;
-  p.x = Math.min(right - C.bodyRadius, Math.max(left + C.bodyRadius, p.x));
-  p.y = Math.min(bottom - C.bodyRadius, Math.max(top + C.bodyRadius, p.y));
 }

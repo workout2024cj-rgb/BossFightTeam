@@ -1,5 +1,5 @@
 // Every tunable number lives here. Times are in seconds, distances in pixels
-// of the 480x270 internal screen, angles in radians.
+// of the 480x270 internal screen, angles in radians, speeds in pixels per second.
 
 export const CONFIG = {
   sim: {
@@ -7,18 +7,10 @@ export const CONFIG = {
     maxCatchUp: 0.1, // after a long stall, simulate at most this much at once
   },
 
-  screen: {
-    width: 480,
-    height: 270,
-  },
+  screen: { width: 480, height: 270 },
 
   // The walkable floor. Everything outside it is wall.
-  arena: {
-    left: 16,
-    top: 48,
-    right: 464,
-    bottom: 244,
-  },
+  arena: { left: 16, top: 64, right: 464, bottom: 244 },
 
   input: {
     buffer: 0.15, // a press made during an animation is remembered this long
@@ -27,32 +19,179 @@ export const CONFIG = {
   player: {
     maxHp: 100,
     bodyRadius: 6, // collides with walls
-    hurtRadius: 5, // what attacks have to touch
+    hurtRadius: 4, // what attacks have to touch
 
     walkSpeed: 92,
     acceleration: 1400,
     deceleration: 1800,
 
-    stamina: {
-      max: 100,
-      regenPerSecond: 35,
-      regenDelay: 0.6, // time without spending before it regenerates
-    },
+    stamina: { max: 100, regenPerSecond: 35, regenDelay: 0.6 },
 
     roll: {
       cost: 25,
       duration: 0.45,
       invincible: 0.3, // from the start of the roll
+      lastMoment: 0.15, // dodging a hit this soon after pressing roll drains his aura
       distance: 78,
       startSpeedFactor: 1.5, // 1.5 = begins 50% above the average speed, ends 50% below
       neutralDirection: 'away', // roll with no movement keys: 'away' from or 'toward' the cursor
     },
+
+    // cancelAfter: how far into the recovery a roll, a parry or the next combo hit may start
+    light: {
+      cost: 15,
+      comboMemory: 0.35, // time after a hit in which the next click continues the combo
+      hits: [
+        { damage: 25, windup: 0.1, active: 0.07, recovery: 0.24, cancelAfter: 0.08, range: 36, halfAngle: 1.15, lunge: 60 },
+        { damage: 25, windup: 0.09, active: 0.07, recovery: 0.26, cancelAfter: 0.08, range: 36, halfAngle: 1.15, lunge: 60 },
+        { damage: 40, windup: 0.17, active: 0.08, recovery: 0.42, cancelAfter: 0.2, range: 42, halfAngle: 1.4, lunge: 110 },
+      ],
+    },
+    heavy: {
+      cost: 30,
+      damage: 60,
+      chargedDamage: 100,
+      chargeTime: 0.85,
+      maxHold: 1.6, // swings by itself after this
+      windup: 0.16,
+      active: 0.09,
+      recovery: 0.46,
+      cancelAfter: 0.24,
+      range: 44,
+      halfAngle: 1.25,
+      lunge: 130,
+      chargeWalk: 0.35, // walking speed while charging, as a fraction
+    },
+
+    parry: {
+      cost: 10,
+      window: 0.15,
+      missRecovery: 0.4,
+      safeAfter: 0.2, // invincible after a success, so two things can't punish one parry
+    },
+
+    heal: { charges: 3, amount: 40, duration: 1.0, walk: 0.35 },
+
+    hurt: { flinch: 0.25, invincible: 0.5, knockback: 190 },
   },
+
+  boss: {
+    name: 'Chud Cameron',
+    maxHp: 1500,
+    bodyRadius: 11, // the player can't walk through this, but can roll through
+    hurtRadius: 14, // what the sword has to touch
+    walkSpeed: 46,
+    approachSpeed: 84,
+    approachTime: 1.6,
+    pause: [0.45, 1.1], // random wait between attacks
+    healPunishChance: 0.65,
+
+    enragedBelow: 0.4, // fraction of health
+    enragedSpeed: 1.15,
+    chainPause: 0.3, // gap between two chained attacks when enraged
+
+    stagger: {
+      max: 100,
+      light: 4,
+      heavy: 12,
+      parry: 35,
+      catParry: 12,
+      drainDelay: 2,
+      drainPerSecond: 4,
+      duration: 3,
+      criticalDamage: 150,
+    },
+
+    aura: {
+      max: 100,
+      onHit: 15,
+      onParry: -10,
+      onLastMomentDodge: -10,
+      farmingTime: 8,
+      farmingSpeed: 1.2,
+    },
+
+    // How likely each attack is by distance to the player.
+    closeRange: 85,
+    weights: {
+      close: { swing: 6, drink: 2, rage: 1.5, bingus: 1.2, charge: 1.2 },
+      far: { swing: 2, drink: 2, rage: 2, bingus: 3, charge: 4 },
+    },
+
+    attacks: {
+      swing: {
+        label: 'Controller Swing', color: 'orange',
+        windup: 0.5, nextWindup: 0.42, delayedWindup: 0.9, delayChance: 0.5, threeHitChance: 0.6,
+        active: 0.08, damage: 20, range: 64, halfAngle: 1.2,
+        lock: 0.14, // stops turning this long before the hit
+        turnSpeed: 7, stepSpeed: 70, startRange: 60, punish: 0.8,
+      },
+      bingus: {
+        label: 'Bingus', color: 'orange',
+        windup: 1.0, cats: 3, punish: 0.5, // together the 1.5 s summoning window
+      },
+      drink: {
+        label: 'The Drink', color: 'red',
+        windup: 1.2, damage: 30, ringSpeed: 165, thickness: 10, startRadius: 12,
+        secondRingGap: [0.55, 0.95], punish: 1.0,
+      },
+      charge: {
+        label: 'Gaming Chair Charge', color: 'red',
+        windup: 0.9, lock: 0.3, damage: 35, speed: 330, halfWidth: 14,
+        minLength: 170, overshoot: 50, // how far past the player he rolls
+        wallStun: 2.5, punish: 0.6,
+      },
+      rage: {
+        label: 'Rage Quit', color: 'red',
+        windup: 1.0, duration: 3, waveEvery: 0.5, keysPerWave: 9, damage: 12,
+        radius: 15, warning: 0.85, gap: 14, // clear floor between two circles
+        punish: 1.2,
+      },
+    },
+  },
+
+  cat: {
+    damage: 15,
+    maxAlive: 3,
+    hurtRadius: 9,
+    orbit: 62,
+    speed: 82,
+    spawnGrace: 0.6,
+    pounceEvery: [0.7, 1.4],
+    aim: 0.6,
+    lock: 0.2,
+    leapSpeed: 290,
+    leapLength: 82,
+    halfWidth: 7,
+    rest: 0.8,
+  },
+
+  hitStop: { light: 0.06, heavy: 0.12, parry: 0.12, hurt: 0.08 },
+
+  shake: { light: 1.5, heavy: 4, parry: 4, hurt: 5, wall: 7, critical: 8, key: 1, decayPerSecond: 16 },
 
   render: {
     staminaFlash: 0.3, // bar flash when there isn't enough stamina
     afterimages: 5,
   },
+
+  screens: {
+    intro: 3.4,
+    deathDelay: 0.7,
+    victoryDelay: 1.6,
+    teaserDelay: 2.4, // after the victory screen appears
+  },
+
+  // Voice clip for each attack. It starts with the wind-up.
+  voice: {
+    swing: 'chud_clip_1.mp3',
+    bingus: 'chud_clip_2.mp3',
+    drink: 'chud_clip_3.mp3',
+    charge: 'chud_clip_4.mp3',
+    rage: 'chud_clip_5.mp3',
+  },
+
+  settings: { volume: 7, shake: 10 }, // defaults, 0 to 10
 };
 
 export const TICK = 1 / CONFIG.sim.tickRate;

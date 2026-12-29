@@ -17,7 +17,27 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `public/src/sim/` | Game rules at a fixed 60 Hz. No DOM or canvas, so it also runs in Node |
 | `public/src/input/` | Turns keyboard and mouse into input messages for the simulation |
 | `public/src/render/` | Draws the simulation's state at 480x270 |
-| `public/src/main.js` | Connects the three and runs the clock |
+| `public/src/audio/` | Voice clips and generated sound effects |
+| `public/src/main.js` | Connects them, runs the clock and switches screens |
+| `test/bot.js` | A bot that plays whole fights, used to check the difficulty |
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
 Nothing in `sim/` reads the keyboard, the clock or the screen.
+
+## Voice clips
+
+They live in `public/assets/voice/`. `CONFIG.voice` in `config.js` says which clip goes with which attack.
+
+## Debug mode
+
+Press backtick during the fight. It shows hitboxes and enables these keys:
+
+| Key | Effect |
+|---|---|
+| I | Invincibility on or off |
+| 1 to 5 | Choose Cameron's next attack |
+| 9 | Drop him to 40% health |
+
+## Deploy to Render
+
+`render.yaml` holds the settings. In Render, choose New, then Blueprint, and pick this repository.
