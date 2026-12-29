@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+
+# Private reference material (photo, raw voice recordings): never commit or serve.
+/reference/
+*.caf
+*.heic
