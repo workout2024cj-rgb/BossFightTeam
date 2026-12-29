@@ -49,6 +49,7 @@ function startFight() {
   stats.attempts++;
   accumulator = 0;
   audio.stopVoice();
+  audio.restartMusic();
   renderer.reset();
   setMode('fight');
 }
@@ -60,7 +61,11 @@ const ACTIONS = {
     if (mode === 'won') stats.attempts = 0;
     startFight();
   },
-  title: () => { audio.stopVoice(); setMode('title'); },
+  title() {
+    audio.stopVoice();
+    world = newWorld();
+    setMode('title');
+  },
 };
 
 // The death and victory screens fade in, and their buttons with them.
@@ -118,6 +123,13 @@ function tick() {
   }
 }
 
+function musicMood() {
+  const { state, attack } = world.boss;
+  if (mode === 'title') return 'fight';
+  if (mode !== 'fight' || state === 'fakeDeath' || state === 'encore') return 'silent';
+  return attack?.name === 'monologue' ? 'speech' : 'fight';
+}
+
 function frame(now) {
   const elapsed = Math.max(0, (now - lastTime) / 1000);
   lastTime = now;
@@ -139,6 +151,7 @@ function frame(now) {
     }
     if (modeTime > CONFIG.screens.intro) startFight();
   }
+  audio.updateMusic(musicMood(), world.boss.encore ? 3 : world.boss.enraged ? 2 : 1);
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, debug, fps, pointer: input.pointer, settings, stats,
   });

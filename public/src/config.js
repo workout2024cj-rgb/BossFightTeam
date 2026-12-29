@@ -191,7 +191,7 @@ export const CONFIG = {
     sandbags: 'chud_clip_5.mp3',
   },
 
-  settings: { volume: 7, shake: 10 }, // defaults, 0 to 10
+  settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10
 };
 
 export const TICK = 1 / CONFIG.sim.tickRate;
