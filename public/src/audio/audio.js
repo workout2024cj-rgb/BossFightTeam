@@ -1,12 +1,15 @@
 // Sound: Cameron's recorded lines, and effects generated on the spot.
 
 import { CONFIG } from '../config.js';
+import { createMusic } from './music.js';
 
 const VOICE_DIR = new URL('../../assets/voice/', import.meta.url);
 
 export function createAudio(settings) {
   let ac = null;
   let master;
+  let band; // volume of the music alone
+  let music;
   let noise;
   let voicePlaying = null;
   const clips = {};
@@ -26,6 +29,9 @@ export function createAudio(settings) {
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    band = ac.createGain();
+    band.connect(master);
+    music = createMusic(ac, band);
     applyVolume();
     for (const file of new Set(Object.values(CONFIG.voice))) loadClip(file);
   }
@@ -41,7 +47,9 @@ export function createAudio(settings) {
   }
 
   function applyVolume() {
-    if (ac) master.gain.value = (settings.volume / 10) ** 1.5;
+    if (!ac) return;
+    master.gain.value = (settings.volume / 10) ** 1.5;
+    band.gain.value = (settings.music / 10) ** 1.5 * 1.6;
   }
 
   function envelope(gain, at, length) {
@@ -77,6 +85,26 @@ export function createAudio(settings) {
     source.stop(at + length);
   }
 
+  // A crowd is many short claps at once
+  function applause(length, gain) {
+    for (let t = 0; t < length; t += 0.035) {
+      hiss(1100 + Math.random() * 1500, 900, 0.03, gain * (0.4 + Math.random() * 0.6) * (1 - t / length / 1.4), 'bandpass', t + Math.random() * 0.03);
+    }
+  }
+  const voices = (from, to, length, gain, count = 6, delay = 0) => {
+    for (let i = 0; i < count; i++) {
+      const k = 0.7 + Math.random() * 0.8;
+      tone(from * k, to * k, length * (0.8 + Math.random() * 0.4), gain / count, 'sawtooth', delay + Math.random() * 0.08);
+    }
+  };
+  const gasp = () => { hiss(900, 2600, 0.35, 0.35); voices(260, 420, 0.3, 0.25); };
+  const boo = () => voices(190, 130, 0.9, 0.5, 8);
+  const laugh = () => [0, 0.13, 0.26, 0.39, 0.52].forEach((d) => voices(330, 250, 0.09, 0.4, 6, d));
+  const sadTrombone = () => [233, 220, 208, 196].forEach((f, i) => tone(f, i === 3 ? f * 0.9 : f * 0.99, i === 3 ? 0.9 : 0.26, 0.2, 'sawtooth', i * 0.28));
+  const sting = () => [[196, 0], [185, 0.22], [147, 0.44]].forEach(([f, d], i) => {
+    for (const k of [1, 1.19, 0.5]) tone(f * k, f * k * 0.99, i === 2 ? 1.1 : 0.2, 0.14, 'sawtooth', d);
+  });
+
   // One line at a time: a new one is skipped while another is still playing.
   function speak(attack) {
     if (voicePlaying) return;
@@ -96,10 +124,11 @@ export function createAudio(settings) {
 
   const SOUNDS = {
     attack(e) {
+      if (e.name === 'monologue') { gasp(); sting(); return; }
       speak(e.name);
       if (e.color === 'orange') tone(740, 990, 0.14, 0.1);
       else { tone(330, 220, 0.18, 0.13, 'sawtooth'); tone(330, 220, 0.18, 0.13, 'sawtooth', 0.2); }
-      if (e.name === 'note') { hiss(5000, 2500, 0.4, 0.3, 'highpass', 0.25); tone(1800, 900, 0.04, 0.25, 'square', 0.22); }
+      if (e.name === 'entrance') [392, 392, 523].forEach((f, i) => tone(f, f, 0.16, 0.12, 'sawtooth', 0.3 + i * 0.14));
     },
     swing: () => hiss(900, 2600, 0.13, 0.35),
     heavySwing: () => { hiss(500, 1900, 0.24, 0.6); tone(150, 70, 0.2, 0.2, 'triangle'); },
@@ -107,7 +136,7 @@ export function createAudio(settings) {
     bossHit(e) {
       tone(e.heavy ? 150 : 210, 50, e.heavy ? 0.26 : 0.13, 0.5, 'triangle');
       hiss(e.heavy ? 1800 : 2600, 400, e.heavy ? 0.2 : 0.1, 0.5);
-      if (e.critical) { tone(70, 32, 0.7, 0.8, 'sine'); hiss(4000, 300, 0.5, 0.5); }
+      if (e.critical) { tone(70, 32, 0.7, 0.8, 'sine'); hiss(4000, 300, 0.5, 0.5); gasp(); }
     },
     parryStart: () => hiss(3000, 5000, 0.05, 0.12),
     parry() {
@@ -119,22 +148,33 @@ export function createAudio(settings) {
     roll: () => hiss(420, 180, 0.24, 0.45, 'lowpass'),
     noStamina: () => tone(130, 95, 0.12, 0.14),
     hurt: () => { tone(230, 60, 0.24, 0.45, 'sawtooth'); hiss(1000, 250, 0.16, 0.6); },
-    death: () => { tone(300, 40, 1.1, 0.5, 'sawtooth'); hiss(900, 100, 0.8, 0.6, 'lowpass'); tone(58, 30, 1.6, 0.7, 'sine', 0.1); },
+    death: () => { tone(300, 40, 1.1, 0.5, 'sawtooth'); hiss(900, 100, 0.8, 0.6, 'lowpass'); tone(58, 30, 1.6, 0.7, 'sine', 0.1); sadTrombone(); },
     healStart: () => [0, 0.2, 0.4, 0.6].forEach((d) => tone(330, 520, 0.09, 0.14, 'sine', d)),
     healed: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.22, 0.14, 'triangle', i * 0.07)),
     bossSwing: () => hiss(700, 3200, 0.16, 0.7),
     entranceLaunch: () => { tone(90, 260, 0.5, 0.35, 'sawtooth'); hiss(300, 900, 0.5, 0.5); },
-    wallSlam: () => { tone(95, 28, 0.6, 0.9, 'sine'); hiss(1400, 120, 0.45, 0.9, 'lowpass'); },
-    ring: () => { hiss(3500, 700, 0.6, 0.6, 'highpass'); tone(140, 45, 0.4, 0.5, 'sine'); },
-    sandbagDrop: () => [0, 0.03, 0.05].forEach((d) => hiss(2200, 1400, 0.05, 0.5, 'bandpass', d)),
+    wallSlam: () => { tone(95, 28, 0.6, 0.9, 'sine'); hiss(1400, 120, 0.45, 0.9, 'lowpass'); laugh(); },
+    // The note itself, wobbling, and slightly flat
+    ring: () => { for (let i = 0; i < 8; i++) tone(i % 2 ? 1010 : 1075, i % 2 ? 1075 : 1010, 0.13, 0.13, 'sawtooth', i * 0.09); tone(140, 45, 0.4, 0.5, 'sine'); },
+    sandbagDrop: () => { hiss(1800, 900, 0.12, 0.35); tone(900, 420, 0.35, 0.06, 'sine'); },
     catSpawn: () => tone(620 + Math.random() * 200, 950, 0.2, 0.08, 'sawtooth'),
     catAim: () => tone(900, 1050, 0.1, 0.1),
     catLeap: () => tone(700, 1250, 0.18, 0.13, 'sawtooth'),
     catDeath: () => { tone(1100, 320, 0.25, 0.16, 'sawtooth'); hiss(2500, 700, 0.1, 0.3); },
-    staggered: () => { tone(520, 65, 0.7, 0.5, 'triangle'); hiss(3000, 200, 0.5, 0.6); },
+    staggered: () => { tone(520, 65, 0.7, 0.5, 'triangle'); hiss(3000, 200, 0.5, 0.6); laugh(); },
     divaMode: () => [220, 277, 330, 440].forEach((f, i) => tone(f, f * 1.01, 0.7, 0.13, 'sawtooth', i * 0.06)),
     enraged: () => { tone(60, 130, 0.9, 0.6, 'sawtooth'); hiss(200, 1500, 0.9, 0.4); },
-    victory: () => { tone(70, 26, 1.4, 0.9, 'sine'); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.6, 0.18, 'triangle', 0.7 + i * 0.13)); },
+    victory: () => { tone(70, 26, 1.4, 0.9, 'sine'); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.6, 0.18, 'triangle', 0.7 + i * 0.13)); applause(2.8, 0.5); },
+    monologueInterrupted: () => { tone(420, 90, 0.35, 0.35, 'sawtooth'); hiss(4000, 300, 0.3, 0.5); laugh(); },
+    monologueFinished: () => applause(0.8, 0.2),
+    outOfLight: boo,
+    fakeDeath: () => { gasp(); sadTrombone(); },
+    encore: () => { sting(); applause(1.6, 0.4); },
+    bow: () => tone(520, 390, 0.4, 0.1, 'triangle'),
+    bowPaid: () => { applause(1, 0.45); laugh(); },
+    ovation: () => { applause(2, 0.6); [523, 659, 784].forEach((f, i) => tone(f, f, 0.4, 0.14, 'triangle', i * 0.08)); },
+    roseLand: () => tone(700, 500, 0.06, 0.08, 'sine'),
+    rosePickup: () => [784, 1047].forEach((f, i) => tone(f, f, 0.14, 0.14, 'triangle', i * 0.06)),
     introSpin: () => hiss(250, 700, 1.6, 0.35),
     nameCard: () => { tone(80, 30, 0.9, 0.9, 'sine'); hiss(2000, 150, 0.5, 0.6, 'lowpass'); },
     click: () => tone(520, 700, 0.06, 0.12),
@@ -145,13 +185,17 @@ export function createAudio(settings) {
     applyVolume,
     play(events) {
       if (!ac || settings.volume === 0) return;
-      const played = new Set(); // nine keys landing at once are one sound, not nine
+      const played = new Set(); // nine sandbags landing at once are one sound, not nine
       for (const event of events) {
-        if (event.type === 'sandbagLand' && !played.has('sandbagLand')) hiss(1700, 500, 0.09, 0.45);
+        if (event.type === 'sandbagLand' && !played.has('sandbagLand')) { hiss(500, 120, 0.12, 0.6, 'lowpass'); tone(110, 50, 0.1, 0.35, 'sine'); }
         if (!played.has(event.type)) SOUNDS[event.type]?.(event);
         played.add(event.type);
       }
     },
+    updateMusic(mood, act) {
+      if (ac && settings.volume > 0 && settings.music > 0) music.update(mood, act);
+    },
+    restartMusic() { music?.restart(); },
     stopVoice() {
       voicePlaying?.stop();
       voicePlaying = null;

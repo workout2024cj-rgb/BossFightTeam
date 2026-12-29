@@ -1,10 +1,15 @@
 // Every hit in the game goes through here.
 
 import { CONFIG, toTicks } from '../config.js';
+import { addHype } from './crowd.js';
 import { angleTo, clamp, touches } from './geometry.js';
 
 const P = CONFIG.player;
 const B = CONFIG.boss;
+const H = CONFIG.crowd;
+
+// Dead, pretending to be dead, or bowing about it.
+export const isOffstage = (boss) => ['dead', 'fakeDeath', 'encore'].includes(boss.state);
 
 export const isInvincible = (p) =>
   p.state === 'dead' || p.safeTicks > 0 ||
@@ -18,7 +23,7 @@ export function freeze(world, seconds) {
 
 export function addDrama(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.divaTime > 0 || boss.state === 'dead') return;
+  if (!boss || boss.divaTime > 0 || isOffstage(boss)) return;
   boss.drama = clamp(boss.drama + amount, 0, B.drama.max);
   if (boss.drama >= B.drama.max) {
     boss.divaTime = B.drama.divaTime;
@@ -28,7 +33,7 @@ export function addDrama(world, amount) {
 
 export function addStagger(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.state === 'kneel' || boss.state === 'dead') return;
+  if (!boss || boss.state === 'kneel' || isOffstage(boss)) return;
   boss.sinceHit = 0;
   boss.stagger = Math.min(B.stagger.max, boss.stagger + amount);
 }
@@ -52,12 +57,14 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       p.facing = angleTo(p, from);
       addStagger(world, staggerOnParry);
       addDrama(world, B.drama.onParry);
+      addHype(world, p, H.parry);
       freeze(world, CONFIG.hitStop.parry);
       world.events.push({ type: 'parry', player: p.id, x: p.x, y: p.y, angle: p.facing });
       parried.push(p);
     } else if (isInvincible(p)) {
       if (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.lastMoment)) {
         addDrama(world, B.drama.onLastMomentDodge);
+        addHype(world, p, H.lastMomentDodge);
         world.events.push({ type: 'lastMomentDodge', player: p.id, x: p.x, y: p.y });
       }
     } else {
@@ -78,8 +85,44 @@ function hurtPlayer(world, p, damage, from) {
   p.state = p.hp > 0 ? 'hurt' : 'dead';
   p.safeTicks = toTicks(P.hurt.flinch + P.hurt.invincible);
   addDrama(world, B.drama.onHit);
+  addHype(world, p, H.hurt);
   freeze(world, CONFIG.hitStop.hurt);
   world.events.push({ type: p.hp > 0 ? 'hurt' : 'death', player: p.id, x: p.x, y: p.y, damage });
+}
+
+// Damage that wears a player down without a flinch, a push or a safe moment afterwards.
+export function drainPlayer(world, p, damage) {
+  if (world.cheats.invincible) return;
+  p.hp = Math.max(0, p.hp - damage);
+  addDrama(world, B.drama.onOutOfLight);
+  addHype(world, p, H.outOfLight);
+  world.events.push({ type: 'outOfLight', player: p.id, x: p.x, y: p.y, damage });
+  if (p.hp > 0) return;
+  Object.assign(p, { state: 'dead', stateTicks: 0, buffer: null });
+  world.events.push({ type: 'death', player: p.id, x: p.x, y: p.y, damage });
+}
+
+// Anything rude done to him mid-speech. Enough of it and he stops (see attacks.js).
+export function offend(world, p, amount) {
+  const a = world.boss.attack;
+  if (a?.name !== 'monologue' || a.phase !== 'active') return;
+  const { interruptDamage } = B.attacks.monologue;
+  const before = a.offence;
+  a.offence += amount;
+  if (before < interruptDamage && a.offence >= interruptDamage) {
+    addDrama(world, B.drama.onInterrupt);
+    addHype(world, p, H.interrupt);
+  }
+}
+
+// His own sandbags don't care who he is. They never finish him off: that's the player's job.
+export function bonkBoss(world, bag) {
+  const { boss } = world;
+  const { bonkDamage, bonkStagger } = B.attacks.sandbags;
+  if (isOffstage(boss) || boss.hp <= bonkDamage || !touches(bag, boss.x, boss.y, B.hurtRadius)) return;
+  boss.hp -= bonkDamage;
+  addStagger(world, bonkStagger);
+  world.events.push({ type: 'bossHit', x: boss.x, y: boss.y - 14, angle: Math.PI / 2, damage: bonkDamage, heavy: false, critical: false });
 }
 
 // One tick of a player's sword. `swing.done` works like `attack.done` above.
@@ -87,10 +130,10 @@ export function swordHits(world, p, swing, shape) {
   const { boss, cats } = world;
   for (const cat of cats) {
     if (cat.dead || !touches(shape, cat.x, cat.y, CONFIG.cat.hurtRadius)) continue;
-    killCat(world, cat);
+    killCat(world, cat, p);
     freeze(world, CONFIG.hitStop.light);
   }
-  if (!boss || boss.state === 'dead' || swing.done.includes('boss')) return;
+  if (!boss || isOffstage(boss) || boss.hp <= 0 || swing.done.includes('boss')) return;
   if (!touches(shape, boss.x, boss.y, B.hurtRadius)) return;
   swing.done.push('boss');
 
@@ -99,6 +142,10 @@ export function swordHits(world, p, swing, shape) {
   const damage = critical ? B.stagger.criticalDamage : swing.damage;
   boss.hp = Math.max(0, boss.hp - damage);
   addStagger(world, swing.heavy ? B.stagger.heavy : B.stagger.light);
+  offend(world, p, damage);
+  if (critical) addHype(world, p, H.critical);
+  if (swing.finisher) addHype(world, p, H.comboFinisher);
+  if (boss.hp === 0) addHype(world, p, H.knockout);
   freeze(world, swing.heavy ? CONFIG.hitStop.heavy : CONFIG.hitStop.light);
   const angle = angleTo(p, boss);
   world.events.push({
@@ -107,7 +154,8 @@ export function swordHits(world, p, swing, shape) {
   });
 }
 
-export function killCat(world, cat) {
+export function killCat(world, cat, p) {
   cat.dead = true;
+  addHype(world, p, H.catDeath);
   world.events.push({ type: 'catDeath', x: cat.x, y: cat.y });
 }

@@ -21,7 +21,20 @@ function escape(world, p) {
   return best;
 }
 
-export function createBot(skill, rand) {
+// Rolls off at `turn` from the direction of a threat, to whichever side has more floor.
+function sidestep(p, threat, turn) {
+  const { left, right, top, bottom } = CONFIG.arena;
+  const room = (angle) => {
+    const x = p.x + Math.cos(angle) * 60;
+    const y = p.y + Math.sin(angle) * 60;
+    return Math.min(0, x - left, right - x, y - top, bottom - y);
+  };
+  const toward = angleTo(p, threat);
+  return room(toward + turn) >= room(toward - turn) ? toward + turn : toward - turn;
+}
+
+// A pacifist only defends itself, which shows whether an attack can be avoided at all.
+export function createBot(skill, rand, { pacifist = false } = {}) {
   const decisions = new WeakMap(); // one decision per threat
   const reacts = (threat, key = '') => {
     if (!decisions.has(threat)) decisions.set(threat, {});
@@ -39,32 +52,59 @@ export function createBot(skill, rand) {
     const gap = distance(p, b);
     const toBoss = angleTo(p, b);
 
+    let watching = false; // standing still for a swing that is about to land
     if (a?.name === 'mic' && a.phase === 'windup' && touches(micArc(b), p.x, p.y, 6)) {
       const left = (a.windup - a.time) / bossSpeed(b);
       if (left < 0.07 && a.parried !== a.index && reacts(a, `swing${a.index}`)) { a.parried = a.index; return act('parry'); }
-      if (left < 0.4) return input;
+      watching = left < 0.4;
     }
     for (const cat of world.cats) {
       if (cat.state === 'aim' && cat.time > CONFIG.cat.aim - 0.05 && distance(p, cat) < 40 && reacts(cat, cat.done)) return act('parry');
       if (cat.state === 'leap' && distance(p, cat) < 32 && distance(p, cat) > 18 && reacts(cat, 'leap')) return act('parry');
     }
+    if (watching) return input;
     for (const ring of world.rings) {
       const until = (Math.hypot(p.x - ring.x, p.y - ring.y) - ring.radius) / A.note.ringSpeed;
-      if (until > 0 && until < 0.1 && reacts(ring)) { go(angleTo(p, ring)); return act('roll'); }
+      if (until > 0 && until < 0.1 && reacts(ring)) { go(sidestep(p, ring, b.enraged ? Math.PI / 2 : 0)); return act('roll'); }
     }
+    const bag = world.sandbags.find((k) => distance(p, k) < k.radius + 8);
     if (a?.name === 'entrance') {
-      const side = Math.sign(Math.sin(angleTo(b, p) - a.angle)) || 1;
-      go(a.angle + (Math.PI / 2) * side);
-      if (a.locked && a.phase === 'windup' && !a.rolled && reacts(a)) { a.rolled = true; return act('roll'); }
+      if (bag && !a.locked && reacts(bag)) { go(escape(world, p)); return input; }
+      go(sidestep(p, b, Math.PI / 2));
+      const arrives = (gap - A.entrance.halfWidth) / (A.entrance.speed * bossSpeed(b)) + (a.phase === 'windup' ? (a.windup - a.time) / bossSpeed(b) : 0);
+      if (a.locked && arrives < 0.12 && !a.rolled && reacts(a)) { a.rolled = true; return act('roll'); }
       return input;
     }
     const close = a?.name === 'note' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
     if (close && gap < 40 && !a.rolled && reacts(a)) { a.rolled = true; go(toBoss); return act('roll'); }
-    const bag = world.sandbags.find((k) => distance(p, k) < k.radius + 8);
     if (bag && reacts(bag)) { go(escape(world, p)); return input; }
+
+    // Stay lit. Each second or so is a new chance to stop paying attention.
+    const light = world.spotlight;
+    if (light) {
+      const second = Math.floor(light.time / 1.2);
+      const margin = distance(p, light) - light.radius;
+      if (margin > -14 && reacts(light, second)) { go(angleTo(p, light)); return input; }
+      const heckles = !pacifist && reacts(light, 'heckle') && a?.phase === 'active' && margin < -8 && p.stamina >= 20;
+      if (heckles && gap < 46 && (p.state === 'move' || p.state === 'light')) return act('light');
+      return input;
+    }
     if (world.rings.length && p.state === 'move') return input;
 
-    if (p.hp <= 45 && p.heals && (b.state === 'recover' && b.wait - b.time > 0.9 || b.state === 'kneel' && b.time > 1)) return act('heal');
+    if (pacifist) { if (gap < 60) go(toBoss + Math.PI, 0.6); return input; }
+    const offstage = b.state === 'fakeDeath' || b.state === 'encore';
+    const opening = b.state === 'recover' && !b.chained ? b.wait - b.time : 0;
+    const safe = opening > 1.05 || b.state === 'kneel' && b.time > 0.8 && b.time < 1.8;
+    if (p.hp <= 60 && p.heals && (safe && p.hp <= 45 || offstage && b.time < 4)) return act('heal');
+
+    const rose = world.roses.filter((r) => r.life - r.time > distance(p, r) / 92)
+      .sort((r, s) => distance(p, r) - distance(p, s))[0];
+    const calm = offstage || b.state === 'stalk' || b.state === 'recover' || a?.name === 'bingus';
+    if (rose && calm && p.hp < 95 && p.state === 'move') { go(angleTo(p, rose)); return input; }
+    if (offstage) return input;
+
+    // Take a bow in the longest openings, when he is there to see it.
+    if (safe && !p.bowCooldown && gap < 80 && p.state === 'move' && reacts(b.usedAt, `bow${b.attackCount}`)) return act('bow');
 
     const open = b.state === 'kneel' || a?.name === 'bingus' || (b.state === 'recover' && b.wait - b.time > 0.3) ||
       (a?.name === 'sandbags' && a.phase === 'active');

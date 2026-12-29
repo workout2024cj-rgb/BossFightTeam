@@ -1,6 +1,7 @@
 // Everything that isn't the fight itself: title, intro, pause, death and victory.
 
 import { CONFIG } from '../config.js';
+import { REVIEWS, TIPS } from '../lines.js';
 import { drawChairBack, drawChairSeat, drawPortraitOnly, drawSitting } from './boss-view.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
@@ -10,14 +11,14 @@ const CENTER = { align: 'center' };
 const CONTROLS = [
   ['WASD', 'Move'], ['Mouse', 'Aim'], ['Left click', 'Light attack, 3 hit combo'],
   ['Right click', 'Heavy attack, hold to charge'], ['Shift or F', 'Parry orange attacks'],
-  ['Space', 'Dodge roll'], ['R', 'Heal'], ['Esc', 'Pause'],
+  ['Space', 'Dodge roll'], ['R', 'Heal'], ['E', 'Bow for the crowd'], ['Esc', 'Pause'],
 ];
 
 const intro = makeCanvas(80, 80);
 const portrait = makeCanvas(36, 36);
 
 function settingRows(x, y) {
-  return [['volume', 'Volume'], ['shake', 'Shake']].flatMap(([key, label], row) =>
+  return [['volume', 'Volume'], ['music', 'Music'], ['shake', 'Shake']].flatMap(([key, label], row) =>
     Array.from({ length: 11 }, (_, value) => ({
       id: `${key}:${value}`, setting: key, value, label, x: x + 40 + value * 8, y: y + row * 13, w: 8, h: 11,
     })));
@@ -26,14 +27,14 @@ function settingRows(x, y) {
 // What can be clicked on each screen
 export function buttonsFor(mode) {
   switch (mode) {
-    case 'title': return [{ id: 'start', text: 'Start fight', x: 222, y: 104, w: 90, h: 18 }, ...settingRows(222, 228)];
+    case 'title': return [{ id: 'start', text: 'Curtain up', x: 222, y: 102, w: 90, h: 18 }, ...settingRows(222, 226)];
     case 'paused': return [
       { id: 'resume', text: 'Resume', x: 195, y: 88, w: 90, h: 18 },
       { id: 'restart', text: 'Restart fight', x: 195, y: 112, w: 90, h: 18 },
       { id: 'title', text: 'Quit to title', x: 195, y: 136, w: 90, h: 18 },
-      ...settingRows(178, 170),
+      ...settingRows(178, 166),
     ];
-    case 'lost': return [{ id: 'restart', text: 'Enter to retry', x: 190, y: 176, w: 100, h: 18 }];
+    case 'lost': return [{ id: 'restart', text: 'Enter to retry', x: 190, y: 172, w: 100, h: 18 }];
     case 'won': return [{ id: 'restart', text: 'Fight again', x: 190, y: 206, w: 100, h: 18 }];
     default: return [];
   }
@@ -78,8 +79,8 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
       drawText(ctx, text, 222, y, color, { scale: 6 });
     }
     CONTROLS.forEach(([key, action], i) => {
-      drawText(ctx, key, 222, 134 + i * 11, '#ffd36b');
-      drawText(ctx, action, 276, 134 + i * 11, '#e6e0f5');
+      drawText(ctx, key, 222, 128 + i * 10, '#ffd36b');
+      drawText(ctx, action, 276, 128 + i * 10, '#e6e0f5');
     });
   } else if (mode === 'intro') {
     drawIntro(ctx, modeTime);
@@ -90,9 +91,13 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
     const t = modeTime - CONFIG.screens.deathDelay;
     if (t < 0) return;
     shade(ctx, Math.min(0.75, t * 3));
-    heading(ctx, 'You got cooked', 78, '#ff4f5e', 6);
-    heading(ctx, `Attempt ${stats.attempts}`, 126, '#ffffff', 2);
-    heading(ctx, `Cameron had ${Math.max(1, Math.ceil(stats.bossHealth * 100))}% health left`, 146, '#cfc8e6', 2);
+    heading(ctx, 'You got cooked', 62, '#ff4f5e', 6);
+    heading(ctx, `Attempt ${stats.attempts}`, 104, '#ffffff', 2);
+    heading(ctx, `Cameron had ${Math.max(1, Math.ceil(stats.bossHealth * 100))}% health left`, 120, '#cfc8e6', 2);
+    const [quote, critic] = REVIEWS[stats.attempts % REVIEWS.length];
+    drawText(ctx, `"${quote}"`, width / 2, 144, '#ffd36b', CENTER);
+    drawText(ctx, `- ${critic}`, width / 2, 153, '#a99a6a', CENTER);
+    drawText(ctx, `Tip: ${TIPS[stats.attempts % TIPS.length]}`, width / 2, 202, '#cfc8e6', CENTER);
   } else if (mode === 'won') {
     const t = modeTime - CONFIG.screens.victoryDelay;
     if (t < 0) return;
@@ -100,6 +105,7 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
     heading(ctx, 'Cameron defeated', 62, '#ffd36b', 5);
     heading(ctx, `Time ${clock(stats.time)}`, 106, '#ffffff', 2);
     heading(ctx, `${stats.attempts} ${stats.attempts === 1 ? 'attempt' : 'attempts'}`, 124, '#ffffff', 2);
+    drawText(ctx, 'You received a standing ovation. Cameron is telling people it was for him.', width / 2, 144, '#cfc8e6', CENTER);
     const teaser = "He's hitting the gym...";
     const typed = Math.floor((t - CONFIG.screens.teaserDelay) * 14);
     if (typed > 0) {
@@ -111,7 +117,7 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
   if (ready) drawButtons(ctx, mode, pointer, settings);
 }
 
-// Cameron spins round in his chair to face you, then his name card slides in.
+// Cameron spins round on his throne to face you, then his name card slides in.
 function drawIntro(ctx, t) {
   shade(ctx, 0.7);
   const spinTime = 1.7;
@@ -140,7 +146,7 @@ function drawIntro(ctx, t) {
     rect(ctx, x, 192, width, 2, '#c2374a');
     rect(ctx, x, 236, width, 2, '#c2374a');
     drawText(ctx, CONFIG.boss.name, x + width / 2, 200, '#ffffff', { scale: 5, align: 'center' });
-    drawText(ctx, 'Stage 1', x + width / 2, 228, '#ff6b76', CENTER);
+    drawText(ctx, 'Stage 1: a one man show. You are the problem.', x + width / 2, 228, '#ff6b76', CENTER);
   }
   drawText(ctx, 'Click or Enter to skip', width - 8, height - 9, '#77708c', { align: 'right' });
 }

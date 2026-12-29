@@ -73,6 +73,35 @@ export const CONFIG = {
     heal: { charges: 3, amount: 40, duration: 1.0, walk: 0.35 },
 
     hurt: { flinch: 0.25, invincible: 0.5, knockback: 190 },
+
+    // Bowing at Cameron: helpless while it lasts, adored if it works.
+    bow: { duration: 0.9, reach: 90, drama: 15, cooldown: 8 },
+  },
+
+  // What the audience thinks of a player. Hype never fades by itself.
+  crowd: {
+    max: 100,
+    parry: 8,
+    lastMomentDodge: 8,
+    critical: 25,
+    interrupt: 25,
+    knockout: 30, // the blow that starts his fake death
+    catDeath: 5,
+    comboFinisher: 4, // the third hit of a combo
+    bow: 35,
+    hurt: -15,
+    outOfLight: -4,
+    roses: {
+      count: 3,
+      reach: [34, 56], // how far from the player they land
+      wallGap: 12,
+      bossGap: 42,
+      land: 0.5,
+      life: 7,
+      pickup: 13,
+      heal: 8,
+      stamina: 20,
+    },
   },
 
   boss: {
@@ -80,15 +109,23 @@ export const CONFIG = {
     maxHp: 1500,
     bodyRadius: 11, // the player can't walk through this, but can roll through
     hurtRadius: 14, // what the sword has to touch
-    walkSpeed: 46,
+    walkSpeed: 54,
     approachSpeed: 84,
     approachTime: 1.6,
-    pause: [0.45, 1.1], // random wait between attacks
+    pause: [0.3, 0.8], // random wait between attacks
     healPunishChance: 0.65,
+    bowPunishChance: 0.4,
 
     enragedBelow: 0.4, // fraction of health
     enragedSpeed: 1.15,
     chainPause: 0.3, // gap between two chained attacks when enraged
+
+    encore: {
+      deathTime: 5, // how long he spends dying the first time
+      bowTime: 1.8,
+      health: 0.25, // fraction he comes back with
+      weights: { monologue: 1.4, entrance: 1.3, bingus: 0.7 }, // multiplies the ones below
+    },
 
     stagger: {
       max: 100,
@@ -107,6 +144,8 @@ export const CONFIG = {
       onHit: 15,
       onParry: -10,
       onLastMomentDodge: -10,
+      onOutOfLight: 4,
+      onInterrupt: -20,
       divaTime: 8,
       divaSpeed: 1.2,
     },
@@ -114,9 +153,11 @@ export const CONFIG = {
     // How likely each attack is by distance to the player.
     closeRange: 85,
     weights: {
-      close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2 },
-      far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4 },
+      close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2, monologue: 1.5 },
+      far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4, monologue: 2 },
     },
+    // An attack grows likelier the longer he hasn't used it.
+    freshness: { perAttack: 0.4, max: 1.6 },
 
     attacks: {
       mic: {
@@ -132,20 +173,35 @@ export const CONFIG = {
       },
       note: {
         label: 'The High Note', color: 'red',
-        windup: 1.2, damage: 30, ringSpeed: 165, thickness: 10, startRadius: 12,
+        windup: 1.2, dramaticWindup: 1.75, pauseChance: 0.3, damage: 30, ringSpeed: 165, thickness: 10, startRadius: 12,
         secondRingGap: [0.55, 0.95], punish: 1.0,
       },
       entrance: {
         label: 'Grand Entrance', color: 'red',
-        windup: 0.9, lock: 0.3, damage: 35, speed: 330, halfWidth: 14,
+        windup: 0.9, dramaticWindup: 1.45, pauseChance: 0.3, lock: 0.3, damage: 35, speed: 330, halfWidth: 14,
         minLength: 170, overshoot: 50, // how far past the player he rolls
         wallStun: 2.5, punish: 0.6,
       },
       sandbags: {
         label: 'Sandbags', color: 'red',
-        windup: 1.0, duration: 3, waveEvery: 0.5, perWave: 9, damage: 12,
+        windup: 1.0, duration: 3, waveEvery: 0.5, perWave: 9, damage: 14,
         radius: 15, warning: 0.85, gap: 14, // clear floor between two circles
+        bonkDamage: 10, bonkStagger: 6, // they fall on him too
         punish: 1.2,
+      },
+      monologue: {
+        label: 'The Monologue', color: 'red',
+        windup: 1.2, duration: 5, damage: 8, damageEvery: 0.6,
+        stageDistance: 84, strideSpeed: 130, // he strides this near to the light first
+        interruptDamage: 120,
+        bowOffence: 60, // upstaging him with a bow counts as this much damage
+        interruptStun: 2.2, punish: 1.2,
+        minGap: 3, // other attacks between two speeches
+        light: {
+          radius: 34, speed: 32, smoothing: 4,
+          lead: 40, near: 46, spread: 1.6, reaction: 0.35, // where it first appears
+          orbit: 66, sway: 24, swaySpeed: 1.5, ahead: 0.7, turnBackChance: 0.4, // how it wanders
+        },
       },
     },
   },
@@ -191,7 +247,7 @@ export const CONFIG = {
     sandbags: 'chud_clip_5.mp3',
   },
 
-  settings: { volume: 7, shake: 10 }, // defaults, 0 to 10
+  settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10
 };
 
 export const TICK = 1 / CONFIG.sim.tickRate;
