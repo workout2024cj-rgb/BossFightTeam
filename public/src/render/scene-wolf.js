@@ -190,7 +190,7 @@ function shadowShot(ctx, t, from) {
 }
 
 // From the side, against the moon: the picture on every wolf shirt ever sold
-const howler = () => keep('howler', () => sculpt(220, 230, { origin: [104, 204], scale: 0.92, rim: { color: '#ffffff', width: 1, side: [1, -0.5] } }, ({ part }) => {
+const howler = () => keep('howler', () => sculpt(220, 230, { origin: [104, 204], scale: 0.78, rim: { color: '#ffffff', width: 1, side: [1, -0.5] } }, ({ part }) => {
   const dark = ['#04050d', '#0a0d20', '#182046'];
   const add = (shape, deep = 5) => part(shape, dark, { deep, shine: 2, edge: '#04050d' });
   const claws = (x, y, side) => { for (const [dx, dy] of [[-5, 11], [0, 14], [6, 12]]) add(poly([[x + dx - 3, y], [x + dx + 3, y], [x + dx + side * 3, y + dy]]), 1); };
@@ -228,7 +228,7 @@ function howl(ctx, t, from, line, cues) {
   rect(ctx, 168, 204, 144, 5, '#ffdf9a'); for (let i = 0; i < 12; i++) fillShape(ctx, poly([[164 + i * 13, 210], [170 + i * 13, 196 - (i % 3) * 5], [178 + i * 13, 210]]), '#05060f');
   const rise = Math.round((1 - overshoot(since / 0.35)) * 140);
   const arch = Math.round(-loud * 2);
-  for (let i = 0; i < 3; i++) { const p = since - 0.4 - i * 0.28; if (loud || p < 0.8) shockwave(ctx, 274, 46, p, { color: '#ffffff', speed: 330, length: 0.9 }); }
+  for (let i = 0; i < 3; i++) { const p = since - 0.4 - i * 0.28; if (loud || p < 0.8) shockwave(ctx, 268, 64, p, { color: '#ffffff', speed: 330, length: 0.9 }); }
   stamp(ctx, howler(), 236, 120 + rise + arch);
   for (let i = 0; i < 14; i++) { const p = during(since, 0.35, 2); if (!p) break; const x = 60 + i * 28 + (i % 2 ? 1 : -1) * p * 200; const y = 196 - p * (60 + (i % 5) * 26); const f = Math.sin(t * 26 + i) > 0 ? 2 : -1; for (const s of [-1, 1]) { rect(ctx, x + s * 3, y - f, 3, 1, '#05060f'); rect(ctx, x, y, 2, 2, '#05060f'); } } // birds with somewhere to be
   if (since < 0.5 || (since > 1.1 && since < 1.35)) for (const x of [70, 410]) bolt(ctx, [x + 20, TOP], [x, 200], t, { halo: BLUE, jag: 26, seed: x });
@@ -258,7 +258,7 @@ function dogShot(ctx, t, from) {
   const breath = Math.round(Math.sin(t * 5) * 2);
   drawFigure(ctx, 330, 102 + breath, { form: 'wolf', s: 0.85, legs: false, rim: { color: MOON, width: 2, side: [1, -0.5] }, tint: ['#0a1030', 0.16], pose: hand ? {} : { left: [[-138, 90], [-146, 14]], right: [[138, 90], [146, 14]] }, face: hand ? { open: 0, mood: 'smile', lids: 1.3, big: 1.7, look: [-0.9, 0.5], brow: { up: 4, angry: -1 } } : { open: 2, mood: 'grit', lids: 0.8, brow: { angry: 2 } } });
   if (!hand) for (const x of [262, 400]) steam(ctx, x, 150, t, { color: '#dfe8ff', alpha: 0.1, height: 60, wide: 30, seed: x });
-  drawBigKnight(ctx, 100, 122, { s: 1.35, pose: 'offer', tint: ['#0a1030', 0.14], rim: { color: MOON, width: 2, side: [1, -0.4] }, squint: since > 0.5 && since < 0.62 ? 1 : 0.3, look: [0.9, 0] });
+  drawBigKnight(ctx, 100, 122, { s: 1.35, pose: hand ? 'offer' : 'stand', tint: ['#0a1030', 0.14], rim: { color: MOON, width: 2, side: [1, -0.4] }, squint: since > 0.5 && since < 0.62 ? 1 : 0.3, look: [0.9, 0] });
   if (hand) { stamp(ctx, tennisBall(1.1), 226, 192 - shown * 22 - Math.abs(Math.sin(t * 6)) * 3); }
   vignette(ctx, 0.8);
   return { zoom: 1 + since * 0.02 };

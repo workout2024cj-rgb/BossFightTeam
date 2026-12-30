@@ -19,6 +19,7 @@ const sunset = () => backdrop('sunset', (ctx, r) => {
   for (let i = 0; i < 9; i++) { const x = (i * 131) % 560; const y = 54 + (i * 19) % 76; r(x, y, 90, 4, '#ffb08a99'); r(x + 18, y - 4, 48, 4, '#ffc9a099'); }
   for (let i = 0; i < 34; i++) { const x = i * 18 - 10; const h = 18 + ((i * 37) % 58); r(x, 200 - h, 17, h, '#7a3a72'); for (let wy = 204 - h; wy < 196; wy += 6) for (let wx = x + 3; wx < x + 14; wx += 5) if ((wx * 7 + wy) % 5 < 2) r(wx, wy, 2, 3, '#ffd08a'); }
   for (let i = 0; i < 20; i++) { const x = i * 32 - 14; const h = 8 + ((i * 23) % 34); r(x, 206 - h, 30, h, '#4f2a5e'); for (let wy = 210 - h; wy < 202; wy += 6) for (let wx = x + 4; wx < x + 27; wx += 6) if ((wx * 5 + wy) % 4 < 2) r(wx, wy, 3, 3, '#ffb86a'); }
+  r(0, 206, 560, 64, '#3a2050'); r(0, 206, 560, 2, '#ffb27a'); for (let x = 0; x < 560; x += 34) r(x, 212, 1, 58, '#2e1840');
 }, 560);
 
 // The two of you from behind, legs over the edge
@@ -154,7 +155,7 @@ function sunday(ctx, t, from) {
   if (grab > 0.6) { rect(ctx, 392, 172, 28, 8, '#14101c'); rect(ctx, 393, 173, 26, 6, '#a8703f'); rect(ctx, 393, 172, 26, 3, '#9ccc4f'); }
   for (const [x, s] of [[184, 1], [294, -1]]) stamp(ctx, glass(0.72), x + s * cheers * 43, 172 - cheers * 42);
   if (hit > 0) { burst(ctx, 240, 106, hit, { colors: ['#ffb347', '#ffd98a', '#ffffff'], count: 26, size: 4, speed: 150, seed: 2 }); if (hit < 0.4) for (let i = 0; i < 8; i++) { const a = i * 0.785; rect(ctx, 240 + Math.cos(a) * (16 + hit * 60), 104 + Math.sin(a) * (16 + hit * 60), 3, 3, '#ffffff'); } }
-  if (since > 0.1) bigText(ctx, 'Sunday', 24, 34, { scale: 5, align: 'left', zoom: slam(since - 0.1), colors: ['#ffffff', '#ffe0ee'], drop: '#a0308c' });
+  if (since > 0.1) bigText(ctx, 'Sunday', 238, 44, { scale: 5, zoom: slam(since - 0.1), colors: ['#ffffff', '#ffe0ee'], drop: '#a0308c' });
   flash(ctx, since, 0.25, '#ffe9f4', 0.8);
   return { shift: shake(hit, 3, 0.25), zoom: 1 + since * 0.015 };
 }
@@ -202,11 +203,11 @@ function theEnd(ctx, t, kick) {
   });
   // The knight's idea of dancing
   drawBigKnight(ctx, 434, 140 + (1 - overshoot((t - 0.55) / 0.3)) * 150 - (count % 4 === 3 ? 2 : 0), { s: 0.27, full: true, rim: { color: '#ffffff', width: 1, side: [1, -0.6] }, happy: count % 4 === 3 });
-  stamp(ctx, squirrel({ s: 0.4, nut: true }), 482 - ease((t - 2) / 0.6) * 22, 246);
+  stamp(ctx, squirrel({ s: 0.4, nut: true }), 384, 300 - ease((t - 1.8) / 0.4) * 66);
   confetti(ctx, t, 90);
   bigText(ctx, 'The end', 240, 22, { scale: 10, zoom: slam(t - 0.05) * (1 + kick * 0.03), colors: ['#ffffff', '#fff3cf', '#ffd36b'], drop: '#6a1a58' });
   if (t > 0.6) caption(ctx, 'Starring Christian, Christian, Christian and Christian', 240, 90, { back: '#6a1a58' });
-  if (t > 2.4) caption(ctx, 'Brunch paid for by: you', 240, 104, { back: '#ffffff', color: '#6a1a58' });
+  if (t > 2.4) caption(ctx, 'Brunch paid for by: you', 240, 256, { back: '#ffffff', color: '#6a1a58' });
   flash(ctx, t, 0.35, '#ffe9f4');
   shade(ctx, '#000000', during(t, 4.1, 4.5));
   return { shift: shake(t, 7, 0.4), zoom: 1 + kick * 0.01 };

@@ -18,8 +18,29 @@ import { drawSubtitle } from './subtitles.js';
 const { width, height } = CONFIG.screen;
 const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending };
 
+// The big art is built when it is first drawn, which would stutter at every cut. So while
+// the browser is idle, look at a few moments of each scene ahead of time.
+function warmUp() {
+  const { ctx } = makeCanvas(width, height);
+  const moments = Object.entries(SCENES).flatMap(([name, { seconds, shots }]) => {
+    const times = Object.values(shots).flatMap((at) => [Math.max(0, at - 0.1), at + 0.02, at + 0.15]);
+    for (let t = 0; t < seconds; t += 0.25) times.push(t);
+    return times.map((t) => [name, t]);
+  });
+  const later = (work) => (window.requestIdleCallback ? requestIdleCallback(work) : setTimeout(() => work(), 30));
+  const step = (idle) => {
+    do {
+      const [name, t] = moments.shift();
+      PAINT[name](ctx, t, SCENES[name], null);
+    } while (moments.length && idle?.timeRemaining() > 8);
+    if (moments.length) later(step);
+  };
+  later(step);
+}
+
 export function createCutscenes() {
   const frame = makeCanvas(width, height);
+  warmUp();
 
   function through(screen, { shift: [dx, dy] = [0, 0], zoom = 1, at: [x, y] = [width / 2, height / 2] } = {}) {
     if (zoom === 1) {

@@ -47,7 +47,7 @@ export const SCENES = {
       { at: 12.26, sound: 'growPulse' },
       { at: 12.6, sound: 'photoFlash' },
       { at: 13.5, sound: 'nameCard' },
-      { at: 13.9, say: { ...boss('alpha/lone_wolf', "Alright, the Alpha's starting to get angry, buddy."), then: [[4.2, "It's time for you to face the lone wolf."]] } },
+      { at: 13.9, say: { ...boss('alpha/lone_wolf', "Alright, the Alpha's starting to get angry, buddy."), then: [[4.4, "It's time for you to face the lone wolf."]] } },
       { at: 20.7, track: 'alpha' },
       { at: 20.7, sound: 'nameCard' },
     ],
