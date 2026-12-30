@@ -1,5 +1,5 @@
 // Which recordings play for each event. The files are in public/assets/sfx/, see CREDITS.md there.
-// A layer is [file or list to pick from, volume, speed, delay in seconds]; slower is also deeper.
+// A layer is [file or list to pick from, volume, speed, delay in seconds, in tune]; slower is also deeper.
 // `stage` is a name from CONFIG.fights.
 
 const PUNCHES = ['punch_1', 'punch_2', 'punch_3'];
@@ -11,14 +11,23 @@ const RINGS = {
   alpha: [['thud', 1.1], ['plate_1', 0.7, 0.7], ['boom', 0.6, 1.2]],
   wolf: [['roar', 0.8], ['thud', 0.6, 0.8]],
   bestie: [['splash', 1.1], ['ice', 0.9]],
+  lord: [['wood_crack', 1], ['thud', 1]],
+  juggler: [['drum_deep', 1.1]],
+  seal: [['soft', 1.1], ['thud', 0.9]],
 };
 const LANDINGS = {
   chud: [['leather', 0.9, 0.8], ['cloth_2', 0.5, 0.8]],
   alpha: [[['plate_1', 'plate_2'], 0.9], ['soft', 0.8]],
   wolf: [['soft', 1.1]],
   bestie: [[['dishes', 'smash'], 0.7], ['splash', 0.4, 1.2]],
+  lord: [], juggler: [], seal: [], // nothing falls on them
 };
-const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2' };
+const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2', lord: 'skid', juggler: 'skid', seal: 'skid' };
+const BALLS = ['pop_1', 'pop_2'];
+const GEL = ['squish_1', 'squish_2'];
+// C major, one key each
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12].map((step) => 2 ** (step / 12));
+const piano = (index = 0, volume = 0.8, delay = 0) => ['piano', volume, SCALE[index % 8], delay, true];
 
 export const EFFECTS = {
   // The warning: one bell for a parry, two drums for a dodge
@@ -100,7 +109,51 @@ export const EFFECTS = {
   airhorn: () => [['trumpet', 0.9, 1.5], ['trumpet', 0.9, 1.5, 0.22], ['trumpet', 0.9, 1.5, 0.4], ['trumpet', 1, 1.5, 0.58]],
   highFive: () => [['clang_bright', 0.6, 1.3], ['punch_1', 0.8, 1.4], ['chime', 0.4, 1.2, 0.1]],
 
+  // KJ Lark
+  cannonFire: () => [['cannon', 1.1], ['boom', 0.9, 1.2]],
+  cannonLand: () => [['blast', 0.6, 1.2], ['rubble', 0.5]],
+  shotReflect: () => [['whoosh_3', 0.7, 1.3], ['spring', 0.4, 1.2]],
+  shotHit: (e, stage) => (stage === 'lord' ? [['blast', 0.8], ['bonk', 0.9]] : [['bonk', 1.1], [BALLS, 0.6]]),
+  wallHit: (e) => (e.broken ? [['blast', 1], ['rubble', 1.1], ['slam', 0.8]] : [['rubble', 0.7, 1.2], ['thud', 0.7]]),
+  lordFalls: () => [['slide_down', 0.8]],
+  lordLands: () => [['thud', 1.2], ['armor_fall', 0.5, 1.3], ['bonk', 0.8, 0.9, 0.1]],
+  lordClimbs: () => [['cloth_1', 0.6], ['twig', 0.5, 1, 0.25], ['cloth_2', 0.6, 1.1, 0.5]],
+  minionSpawn: () => [['creak_2', 0.4, 1.3], ['armor_1', 0.35, 1.4]],
+  minionAim: () => [['blade_draw', 0.4, 1.5]],
+  minionStab: () => [['whoosh_1', 0.5, 1.5]],
+  minionDeath: () => [[PUNCHES, 0.6, 1.3], ['armor_fall', 0.4, 1.6]],
+  stiltsOn: () => [['wood_crack', 0.7, 1.2], ['creak_1', 0.7], ['trumpet', 0.5, 1.2, 0.5]],
+  stiltStomp: () => [['wood_crack', 1], ['thud', 1.1]],
+  timber: () => [['creak_1', 0.8, 0.7], ['wood_crack', 1.2, 0.8, 0.3], ['slide_down', 0.6, 1, 0.3], ['slam', 1, 1, 1.1]],
+  spotlight: () => [['light_on', 1.1], ['drumroll', 0.6, 1, 0.3]],
+  ballThrow: () => [['whoosh_2', 0.6, 1.3], [BALLS, 0.5]],
+  ballBounce: () => [[['bounce', 'pop_1'], 0.4, 1.1]],
+  rideLaunch: () => [['drumroll', 0.5], ['clown_horn', 0.7]],
+  pinLand: () => [['wood_crack', 0.6, 1.4], ['hiss', 0.4, 0.8]],
+  santa: () => [], // his scene has sounds of its own
+  sleighBells: () => [0, 0.27, 0.54, 0.81, 1.08].map((at) => ['tambourine', 0.4, 1.6, at]),
+  pianoNote: (e) => [piano(e.index)],
+  keyStrike: (e) => [piano(e.index, 0.6), ['thud', 0.4, 1.4]],
+  rifleFire: () => [['spray', 0.7, 1.4], ['pop_1', 0.8, 0.8]],
+  grenadeThrow: () => [['click', 0.6], ['whoosh_1', 0.6]],
+  grenadeBounce: () => [['metal_hit', 0.25, 1.4]],
+  grenadeBurst: () => [['blast', 0.9], [GEL, 0.8, 0.8]],
+  sharkGo: () => [['wave', 0.8], ['drum_deep', 0.9], ['drum_deep', 0.9, 1.06, 0.25]],
+  sharkLaunch: () => [['roar', 0.7, 1.3], ['splash', 1], ['whoosh_big', 0.9]],
+  sharkFlop: () => [['slap', 0.9], [GEL, 0.7, 0.7], ['slap', 0.7, 1.1, 0.22]],
+  sharkGone: () => [['splash', 0.7]],
+  blasterAppears: () => [['bounce', 0.6], ['chime', 0.3]],
+  blasterTaken: () => [['click', 0.8, 0.8], ['metal_hit', 0.3, 1.3], ['chime', 0.4, 1.3]],
+  gelFire: () => [['pop_2', 0.8, 1.2], ['spray', 0.35, 1.8]],
+  gelHit: () => [[GEL, 0.8]],
+  gelEmpty: () => [['click', 0.6], ['click', 0.5, 1, 0.1]],
+  swordBounces: () => [['clang', 0.6, 1.3], ['spring', 0.4]],
+
   // Cutscenes and menus
+  nightWind: () => [['wind', 0.8]],
+  seagulls: () => [['wave', 0.5], ['seagull', 0.4], ['seagull', 0.3, 1.2, 1.1]],
+  clippers: () => [['clippers', 0.8], ['clippers', 0.8, 0.95, 1.5], ['clippers', 0.7, 1.05, 3]],
+  thud: () => [['thud', 1]],
   introSpin: () => [['creak_1', 0.5], ['creak_2', 0.5, 0.9, 0.5], ['creak_1', 0.4, 0.8, 1.2]],
   nameCard: () => [['slam', 0.9, 0.8], ['boom', 1.1]],
   crickets: () => [['crickets', 0.25]],

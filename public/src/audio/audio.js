@@ -1,6 +1,6 @@
 // Sound: recorded lines, music and recorded effects.
 
-import { CONFIG } from '../config.js';
+import { CONFIG, storyOf } from '../config.js';
 import { EFFECTS, effectFiles } from './effects.js';
 import { createTrack } from './track.js';
 
@@ -42,7 +42,17 @@ export function createAudio(settings) {
   };
   for (const file of STORY_FILES) fetchEarly(new URL(file, VOICE_DIR));
   for (const file of SFX_FILES) fetchEarly(new URL(file, SFX_DIR));
-  for (const name of CONFIG.story) fetchEarly(new URL(CONFIG.music[name].file, MUSIC_DIR));
+  // The songs of one boss at a time, when he is chosen
+  const wanted = new Set();
+  function wantSongs(stages) {
+    for (const name of stages) {
+      if (wanted.has(name)) continue;
+      wanted.add(name);
+      fetchEarly(new URL(CONFIG.music[name].file, MUSIC_DIR));
+      if (ac) loadTrack(name);
+    }
+  }
+  wantSongs(CONFIG.story);
 
   // Browsers only allow sound after a click or key press.
   function unlock() {
@@ -61,7 +71,7 @@ export function createAudio(settings) {
     applyVolume();
     for (const file of STORY_FILES) load(clips, VOICE_DIR, file);
     for (const file of SFX_FILES) load(effects, SFX_DIR, file);
-    for (const name of CONFIG.story) loadTrack(name);
+    for (const name of wanted) loadTrack(name);
   }
 
   async function load(into, directory, file) {
@@ -89,12 +99,12 @@ export function createAudio(settings) {
     band.gain.value = (settings.music / 10) ** 1.5 * 1.6;
   }
 
-  function playLayer([names, volume, speed = 1, delay = 0]) {
+  function playLayer([names, volume, speed = 1, delay = 0, inTune = false]) {
     const buffer = effects[`${pickOne([names].flat())}.mp3`];
     if (!buffer) return;
     const source = ac.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = speed * (slowed ? 0.78 : 1) * (0.96 + Math.random() * 0.08); // never exactly the same twice
+    source.playbackRate.value = speed * (slowed ? 0.78 : 1) * (inTune ? 1 : 0.96 + Math.random() * 0.08); // never exactly the same twice
     const gain = ac.createGain();
     gain.gain.value = volume;
     source.connect(gain).connect(master);
@@ -124,7 +134,7 @@ export function createAudio(settings) {
   // One line at a time: a new one is skipped while another is still playing.
   function speak(attack) {
     if (voicePlaying) return;
-    const options = CHUD.attacks[fightName][attack];
+    const options = CHUD.attacks[fightName]?.[attack];
     if (options) playClip(`${pickOne(options)}.mp3`, 1.3);
   }
 
@@ -142,7 +152,7 @@ export function createAudio(settings) {
 
   // Christian grunts when he is hit, if he isn't talking.
   function grunt(e) {
-    if (voicePlaying) return;
+    if (voicePlaying || !CHUD.attacks[fightName]) return;
     if (Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) playClip(`${pickOne(CHUD.grunts)}.mp3`, 1.2);
   }
 
@@ -162,6 +172,7 @@ export function createAudio(settings) {
     },
     setFight(name) {
       fightName = name;
+      wantSongs(storyOf(name));
       endLongEffects();
     },
     // One line of a conversation or cutscene. It ends any grunt that is still going.

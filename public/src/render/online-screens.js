@@ -8,7 +8,8 @@ import { drawWarrior, playerColor } from './player-view.js';
 
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
-const STAGES = { chud: 'Start the story', alpha: '2. Alpha', wolf: '3. Werewolf', bestie: '4. Maid cafe' };
+const STORIES = [['chud', 'Fight Christian'], ['lord', 'Fight KJ Lark']];
+const LATER = [['alpha', 'Alpha'], ['wolf', 'Werewolf'], ['bestie', 'Maid cafe'], ['juggler', 'Juggler'], ['seal', 'Navy SEAL']];
 const knight = makeCanvas(72, 72);
 
 export function onlineButtons(mode, online) {
@@ -22,9 +23,8 @@ export function onlineButtons(mode, online) {
     ];
   }
   const start = !online?.isHost ? [] : [
-    { id: 'go:chud', text: STAGES.chud, x: 165, y: 186, w: 150, h: 20 },
-    ...['alpha', 'wolf', 'bestie'].map((stage, i) => (
-      { id: `go:${stage}`, text: STAGES[stage], x: 106 + i * 92, y: 212, w: 84, h: 18, quiet: true })),
+    ...STORIES.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 96 + i * 148, y: 186, w: 140, h: 20 })),
+    ...LATER.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 44 + i * 79 + (i > 2 ? 4 : 0), y: 212, w: 73, h: 18, quiet: true })),
   ];
   return [
     { id: 'copy', text: online?.form.copied ? 'Copied!' : 'Copy the invite link', x: 175, y: 68, w: 130, h: 18 },

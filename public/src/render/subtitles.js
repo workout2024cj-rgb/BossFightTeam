@@ -6,6 +6,8 @@ import { OUTLINE, rect } from './pixels.js';
 const SPEAKER = {
   boss: { name: 'Christian', color: '#ff8ab0' },
   mom: { name: "Christian's mom", color: '#ffd36b' },
+  kj: { name: 'KJ Lark', color: '#ffb347' },
+  santa: { name: 'Santa', color: '#ff6b76' },
 };
 
 export function wrapText(text, max) {
