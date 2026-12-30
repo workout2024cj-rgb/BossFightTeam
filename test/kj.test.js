@@ -525,7 +525,7 @@ test('kj: online, a browser that gets only the changes plays the same fight', ()
       total++;
       const next = state();
       theirs = patch(theirs, JSON.parse(JSON.stringify(diff(sent, next))));
-      assert.deepEqual(theirs, next);
+      assert.deepEqual(theirs, JSON.parse(JSON.stringify(next)));
       sent = next;
     }
     assert.ok(world.outcome);
