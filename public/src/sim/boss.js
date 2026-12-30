@@ -1,6 +1,8 @@
 import { CONFIG, TICK } from '../config.js';
 import { ATTACKS } from './attacks.js';
+import { addStagger, living } from './combat.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
+import { clearHazards, leftovers } from './hazards.js';
 import { between, pickWeighted, random } from './random.js';
 
 const B = CONFIG.boss;
@@ -30,6 +32,7 @@ export function createBoss(world, x, y) {
     usedAt: {}, // attack name -> attackCount when he last used it
     chained: false, // is this the second attack of a chain?
     stunned: false,
+    under: false, // digging: can't be hit, and can be walked over
     criticalReady: false,
     strafe: random(world) < 0.5 ? -1 : 1,
   };
@@ -39,7 +42,7 @@ export const bossSpeed = (boss) =>
   boss.speed * (boss.divaTime > 0 ? B.drama.divaSpeed : 1) * (boss.enraged ? B.enragedSpeed : 1);
 
 function setState(boss, state, extra) {
-  Object.assign(boss, { state, time: 0, attack: null, stunned: false }, extra);
+  Object.assign(boss, { state, time: 0, attack: null, stunned: false, under: false }, extra);
 }
 
 export function stepBoss(world, target) {
@@ -73,8 +76,7 @@ export function stepBoss(world, target) {
 
   if (!target) {
     if (boss.state !== 'taunt') setState(boss, 'taunt');
-    world.spotlight = null;
-    world.frame = null;
+    Object.assign(world, { spotlight: null, frame: null, beams: [] });
     boss.time += TICK;
     return;
   }
@@ -191,6 +193,19 @@ export function distract(world) {
   const { boss } = world;
   if (boss.hp <= 0 || ['kneel', 'dead'].includes(boss.state)) return false;
   setState(boss, 'fetch', { sitting: false, chained: false, chainNext: false });
+  world.beams = [];
+  return true;
+}
+
+// An airhorn. Whatever he was up to is over, unless he is already helpless. Returns whether he heard it.
+export function startle(world, { stun, stagger }) {
+  const { boss } = world;
+  if (boss.hp <= 0 || ['kneel', 'dead', 'fakeDeath', 'encore'].includes(boss.state)) return false;
+  addStagger(world, stagger);
+  for (const cat of world.cats) Object.assign(cat, { state: 'flee', time: 0 });
+  if (boss.stunned || boss.state === 'fetch') return true;
+  clearHazards(world);
+  setState(boss, 'recover', { wait: stun, stunned: true, chained: false, chainNext: false });
   return true;
 }
 
@@ -203,10 +218,15 @@ function walk(boss, angle, step) {
 function reactToPlayer(world, boss, target) {
   const chance = { heal: CONFIG.fights[world.fight].healPunish ?? B.healPunishChance, bow: B.bowPunishChance }[target.state];
   if (!chance || target.stateTicks !== 1 || random(world) >= chance) return false;
-  const ranged = boss.lastAttack === 'entrance' ? 'note' : 'entrance';
+  const ranged = ['entrance', 'note', 'sandbags'].find((name) => name !== boss.lastAttack && name in weightsOf(world).far);
   startAttack(world, boss, target, distance(boss, target) < B.closeRange ? 'mic' : ranged);
   return true;
 }
+
+const weightsOf = (world) => CONFIG.fights[world.fight].weights ?? B.weights;
+
+// Attacks that ask for a parry, or for standing in one place.
+const NEEDS_CALM = ['mic', 'monologue', 'photo', 'lag', 'slam', 'flex', 'moon', 'fans', 'tea'];
 
 function pickAttack(world, boss, target, exclude = []) {
   const forced = world.cheats.nextAttack;
@@ -214,20 +234,14 @@ function pickAttack(world, boss, target, exclude = []) {
     world.cheats.nextAttack = null;
     return forced;
   }
-  const { close, far } = CONFIG.fights[world.fight].weights ?? B.weights;
+  const { close, far } = weightsOf(world);
   const weights = { ...(distance(boss, target) < B.closeRange ? close : far) };
   for (const name of exclude) delete weights[name];
   if (boss.hp > boss.maxHp - B.attacks.protein.heal * world.toughness) delete weights.protein;
   // Big attacks never repeat. The swing may, once.
   if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;
-  // Leftovers have to be rolled through or walked away from, so nothing may ask for a
-  // parry or for standing in one place until they are gone.
-  if (world.rings.some((ring) => ring.radius < distance(ring, target) + 20) || world.sandbags.length) {
-    delete weights.mic;
-    delete weights.monologue;
-    delete weights.photo;
-  }
+  if (leftovers(world)) for (const name of NEEDS_CALM) delete weights[name];
   for (const name of Object.keys(weights)) {
     const age = name in boss.usedAt ? boss.attackCount - boss.usedAt[name] + 1 : Infinity;
     if (name === 'monologue' && age <= B.attacks.monologue.minGap) delete weights.monologue;
@@ -249,11 +263,4 @@ function startAttack(world, boss, target, name) {
   boss.usedAt[name] = ++boss.attackCount;
   boss.attack = { name, time: 0, ...ATTACKS[name].start(world, boss, target, bossSpeed(boss)) };
   world.events.push({ type: 'attack', name, x: boss.x, y: boss.y, color: B.attacks[name].color });
-}
-
-function clearHazards(world) {
-  world.rings = [];
-  world.sandbags = [];
-  world.spotlight = null;
-  world.frame = null;
 }
