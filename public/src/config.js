@@ -445,12 +445,12 @@ export const CONFIG = {
       chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
       alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
       wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'], dig: ['wolf/growl', 'chud/grunt_4'], moon: ['wolf/howl'] },
-      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'], fans: ['bestie/slay', 'chud/grunt_8'], tea: ['bestie/coffee', 'chud/grunt_4'] },
+      bestie: { mic: ['maid/order', 'maid/grunt_2', 'maid/grunt_5'], note: ['maid/coffee'], entrance: ['maid/table'], photo: ['bestie/photo'], fans: ['maid/omelette', 'maid/omelette', 'maid/grunt_1'], tea: ['maid/grunt_3', 'maid/grunt_4', 'maid/grunt_5'] },
     },
     // Seconds each line lasts
     clips: {
       'mom/shower': 9.1, 'chud/supps': 3.68, 'chud/soap': 3.95, 'chud/sorry': 5.6,
-      'chud/armor': 1.41, 'chud/banned': 4.34, 'chud/casual': 2.30, 'chud/chair': 1.52, 'chud/church': 1.54,
+      'chud/armor': 1.41, 'chud/banned': 4.34, 'chud/casual': 2.30, 'chud/chair': 1.52,
       'chud/cry_1': 1.10, 'chud/cry_2': 1.23, 'chud/cry_3': 3.89, 'chud/gg': 1.80, 'chud/hydration': 1.62, 'chud/kittens': 8.15,
       'chud/lag': 1.67, 'chud/laundry': 2.40, 'chud/lit': 4.44, 'chud/longsword': 2.80, 'chud/pushup': 2.27,
       'chud/ratioed': 1.59, 'chud/streak': 1.72, 'chud/subway': 4.44,
@@ -460,7 +460,7 @@ export const CONFIG = {
       'wolf/ball': 1.78, 'wolf/goodboy': 3.66, 'wolf/growl': 1.31, 'wolf/howl': 1.72, 'wolf/itchy': 4.88,
       'wolf/tear': 1.28, 'wolf/was_i': 2.56, 'wolf/whimper': 1.93,
       'bestie/address': 2.40, 'bestie/again': 2.27, 'bestie/athletic': 4.00, 'bestie/brunch': 4.10, 'bestie/castle': 2.25,
-      'bestie/coffee': 1.70, 'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
+      'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
       'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
     },
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations

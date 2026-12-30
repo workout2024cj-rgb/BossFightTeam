@@ -46,10 +46,6 @@ export const CONVERSATIONS = [
     lines: [boss('chud/banned', "Uh, someone ban the guy who just said that I'm a chud in the Discord chat.")],
   },
   {
-    id: 'mother', within: 12, when: (e) => e.type === 'enraged',
-    lines: [boss('chud/church', 'She said you were from the church!')],
-  },
-  {
     id: 'rolls', within: 4, when: (e, world) => e.type === 'ovation' && world.boss.mom === null,
     lines: [boss('chud/laundry', "MOM! When's the laundry gonna be ready?")],
   },

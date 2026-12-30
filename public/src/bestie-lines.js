@@ -15,7 +15,7 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Order up!', 'Table for ONE!'], note: ['HOT latte!'], entrance: ['Cleaning time. SLAY.'], photo: ['Group photo! Everybody in!'], fans: ['Flying omurice!', 'Fresh from the kitchen!'], tea: ['Okay so, the TEA...', 'Say when. Too late!'] },
+  attack: { mic: ['Order up!'], note: ['Hot coffee, behind you!'], entrance: ['Table for one!'], photo: ['Group photo! Everybody in!'], fans: ['Who had the omelette?'], tea: ['Okay so, the TEA...', 'Say when. Too late!'] },
   fanReflect: ['You sent it BACK?!', 'No refunds! OW!'],
   airhorn: ['Who invited the DJ?!'],
   counter: ['Love that for you! OW!'],
