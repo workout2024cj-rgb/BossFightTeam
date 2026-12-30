@@ -360,7 +360,7 @@ export const CONFIG = {
   // One song per stage, in public/assets/music/. Loop points are in seconds.
   music: {
     volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
-    chud: { file: 'phonk.mp3', start: 14.769, loopStart: 14.769, loopEnd: 88.615, beat: 0.46154 },
+    chud: { file: 'phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
     alpha: { file: 'gym.mp3', start: 0, loopStart: 11, loopEnd: 62.2, beat: 0.4 },
     wolf: { file: 'wolf.mp3', start: 0, loopStart: 14, loopEnd: 68.5, beat: 0.375 },
     bestie: { file: 'disco.mp3', start: 0, loopStart: 7.5, loopEnd: 67.5, beat: 0.46875 },

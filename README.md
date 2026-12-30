@@ -16,7 +16,6 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 
 | Path | What it holds |
 |---|---|
-| `tools/phonk.py` | Composes the Chud stage's song |
 | `server.js` | Serves `public/` and nothing else, and starts the online games |
 | `server/` | Online games: `online.js` connects players to rooms, `room.js` runs one game |
 | `public/src/net/` | The browser's side of an online game |
