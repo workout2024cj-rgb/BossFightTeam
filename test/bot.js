@@ -60,6 +60,12 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     if (!decisions.has(threat)) decisions.set(threat, {});
     return (decisions.get(threat)[key] ??= rand() < skill);
   };
+  // True the first time only
+  const once = (threat, key) => {
+    if (!decisions.has(threat)) decisions.set(threat, {});
+    const seen = decisions.get(threat);
+    return !seen[`once ${key}`] && (seen[`once ${key}`] = true);
+  };
   let holdHeavy = 0;
 
   return (world) => {
@@ -76,7 +82,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     let watching = false; // standing still for a swing that is about to land
     if (a?.phase === 'windup' && swipe(b) && touches(swipe(b), p.x, p.y, 6)) {
       const left = (a.windup - a.time) / bossSpeed(b);
-      if (left < 0.07 && a[`parried${id}`] !== a.index && reacts(a, `swing${a.index}`)) { a[`parried${id}`] = a.index; return act('parry'); }
+      if (left < 0.07 && reacts(a, `swing${a.index}`) && once(a, `swing${a.index}`)) return act('parry');
       watching = left < 0.4;
     }
     for (const cat of world.cats) {
@@ -103,7 +109,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
       if (bag && !a.locked && reacts(bag)) { go(escape(world, p)); return input; }
       go(sidestep(p, b, Math.PI / 2));
       const arrives = (gap - A.entrance.halfWidth) / (A.entrance.speed * bossSpeed(b)) + (a.phase === 'windup' ? (a.windup - a.time) / bossSpeed(b) : 0);
-      if (a.locked && arrives < 0.12 && !a[`rolled${id}`] && reacts(a)) { a[`rolled${id}`] = true; return act('roll'); }
+      if (a.locked && arrives < 0.12 && reacts(a) && once(a, 'roll')) return act('roll');
       return input;
     }
     if (a?.name === 'pounce' && touches(pounceSpot(b), p.x, p.y, 8) && reacts(a, `leap${a.index}`)) {
@@ -136,6 +142,14 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
       dangerIn = Math.min(...world.beams.map((k) => ((p.x - k.x) * Math.sign(k.vx) - k.halfWidth - 6) / Math.abs(k.vx)).filter((t) => t > -0.6));
       const beam = world.beams.find((k) => (p.x - k.x) * k.vx > -8 && Math.abs(p.x - k.x) < k.halfWidth + 14);
       const ahead = Math.sign(world.beams[0].vx);
+      const left = world.beams[0].warning - world.beams[0].time;
+      if (left > 0 && reacts(world.beams[0], 'gap')) {
+        // Into the middle of the nearest gap that has floor on both sides
+        const { left: west, right: east } = CONFIG.arena;
+        const middles = world.beams.map((k) => k.x + k.vx * left + A.moon.spacing / 2).filter((x) => x > west + 30 && x < east - 30);
+        const goal = middles.sort((x, y) => Math.abs(x - p.x) - Math.abs(y - p.x))[0];
+        if (Math.abs(goal - p.x) > 6) { go(goal > p.x ? 0 : Math.PI); return input; }
+      }
       if (beam && reacts(beam)) {
         const wall = ahead > 0 ? CONFIG.arena.right - p.x : p.x - CONFIG.arena.left;
         const blocked = Math.abs(p.y - b.y) < 20 && (b.x - p.x) * ahead > 0 && (b.x - p.x) * ahead < 42;
@@ -163,7 +177,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
         const goal = { x: p.x + Math.cos(along) * 12, y: p.y + Math.sin(along) * 12 };
         const { left, right, top, bottom } = CONFIG.arena;
         const walkable = gap * speed < 80 && goal.x > left + 6 && goal.x < right - 6 && goal.y > top + 6 && goal.y < bottom - 6;
-        go(walkable ? along : along + Math.PI, walkable ? Math.min(1, (gap * speed) / 65) : 1);
+        go(walkable ? along : along + Math.PI, walkable ? Math.min(1, ((gap * speed) / 92) * (near < Math.PI / a.streams ? 1.3 : 0.8)) : 1);
         if (!walkable) return room < 6 ? act('roll') : { ...input, move: { x: 0, y: 0 } };
         return input;
       }
@@ -178,7 +192,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
       return input;
     }
     const close = a?.name === 'note' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
-    if (close && gap < 40 && !a[`rolled${id}`] && reacts(a)) { a[`rolled${id}`] = true; go(toBoss); return act('roll'); }
+    if (close && gap < 40 && reacts(a) && once(a, 'roll')) { go(toBoss); return act('roll'); }
     if (bag && reacts(bag)) { go(escape(world, p)); return input; }
 
     // Stay lit. Each second or so is a new chance to stop paying attention.

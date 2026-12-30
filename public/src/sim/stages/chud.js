@@ -54,19 +54,28 @@ export const chudAttacks = {
 
   cans: {
     start: () => ({ phase: 'windup', windup: CANS.windup, thrown: 0 }),
-    step(world, boss) {
+    step(world, boss, target) {
       const a = boss.attack;
       if (a.phase === 'windup') {
         if (a.time < a.windup) return;
         Object.assign(a, { phase: 'active', time: 0 });
       }
+      if (a.thrown >= CANS.count) return world.cans.length ? undefined : { recover: CANS.punish };
       if (a.time < a.thrown * CANS.every) return;
-      for (const p of living(world)) throwCan(world, boss, p);
-      world.events.push({ type: 'canThrow', x: boss.x, y: boss.y });
-      if (++a.thrown >= CANS.count) return { recover: CANS.punish };
+      throwCans(world, boss, target, a.thrown++);
     },
   },
 };
+
+function throwCans(world, boss, target, index) {
+  const goals = [];
+  for (let i = 0; i < Math.min(CANS.perThrow, living(world).length); i++) {
+    const p = inTurn(world, target, index * CANS.perThrow + i);
+    if (goals.every((q) => distance(p, q) >= CANS.apart)) goals.push(p);
+  }
+  for (const goal of goals) throwCan(world, boss, goal);
+  world.events.push({ type: 'canThrow', x: boss.x, y: boss.y });
+}
 
 function throwCan(world, boss, goal) {
   const { left, top, right, bottom } = CONFIG.arena;
