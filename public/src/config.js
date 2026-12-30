@@ -437,7 +437,7 @@ export const CONFIG = {
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
   kjStory: ['lord', 'juggler', 'seal'], // KJ Lark's
 
-  // KJ Lark. See docs/kj-plan.md
+  // KJ Lark. See docs/kj-lark.md
   kj: {
     pause: [0.35, 0.8], // random wait between attacks
     freshness: { perAttack: 0.4, max: 1.6 }, // an attack grows likelier the longer he hasn't used it
