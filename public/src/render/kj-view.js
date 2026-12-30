@@ -5,7 +5,7 @@ import { BLUE, GOLD, RED, SKIN, drawKjHead } from './kj-head.js';
 import { drawStilts } from './kj-props.js';
 import { OUTLINE, disc, limb, rect } from './pixels.js';
 
-export const KJ_FORMS = {
+const KJ_FORMS = {
   lord: { head: -32, top: -16, shoulder: [7, -13], hands: [[-10, -7], [10, -7]], arm: 3, sleeve: BLUE, light: '#5577ee', hand: '#c42a3b' },
   juggler: { head: -51, top: -34, shoulder: [10, -31], hands: [[-13, -16], [13, -16]], arm: 5, sleeve: '#c42a3b', light: '#ec5a66', hand: '#ffffff' },
   seal: { head: -53, top: -36, shoulder: [12, -32], hands: [[-14, -16], [14, -16]], arm: 5, sleeve: '#4d5f3c', light: '#71875a', hand: '#23262c' },
