@@ -3,7 +3,7 @@
 // `into` is the stage a scene leads to, `music` the second its song has started by.
 
 import { CONFIG } from './config.js';
-import { boss, knight } from './script-parts.js';
+import { boss } from './script-parts.js';
 
 export const INTO = { chud: 'chudIntro', alpha: 'toAlpha', wolf: 'toWolf', bestie: 'toBestie' };
 export const ENDING = 'ending';
@@ -21,7 +21,6 @@ export const SCENES = {
       { at: 0, sound: 'crickets' },
       { at: 2.9, sound: 'door' },
       { at: 3.2, track: 'chud', early: 11.8 },
-      { at: 3.9, say: knight("I'm here about the smell.") },
       { at: beatsBefore(15, 'chud', 16) + 0.75, sound: 'click' },
       { at: beatsBefore(15, 'chud', 12), sound: 'introSpin' },
       { at: 10.3, say: boss('chud/lit', 'Oh yeah, you better play phonk for this one. This is about to get lit, gang.') },
@@ -33,11 +32,9 @@ export const SCENES = {
     shots: { bill: 2.35, pushup: 4.7, glow: 7.3, arm: 9.2, shoulders: 10.45, jaw: 11.45, shirt: 12.6, reveal: 13.5, look: 17.75, close: 18.3, card: 20.7 },
     cues: [
       { at: 0.4, say: boss('chud/streak', 'No, my streak...') },
-      { at: 2.35, say: knight("I'm sending your mom the bill.") },
       { at: 4.75, say: boss('chud/pushup', 'Wait. I literally just did one push-up.') },
       { at: 6.4, sound: 'healed' },
       { at: 7.3, sound: 'rumble' },
-      { at: 7.4, say: knight('Why is he glowing.') },
       { at: 9.2, say: boss('chud/cry_3', 'AAAAAAAAAAAH!') },
       { at: 9.32, sound: 'growPulse' },
       { at: 9.65, sound: 'growPulse' },
@@ -67,7 +64,6 @@ export const SCENES = {
       { at: 11.65, sound: 'enraged' },
       { at: 12.05, say: boss('wolf/howl', 'AWOOOO!') },
       { at: 12.512, track: 'wolf', early: 5.388 },
-      { at: 14.2, say: knight('Oh good. A dog.') },
       { at: 14.95, sound: 'ballAppears' },
       { at: 16.45, say: boss('wolf/tear', "I'll tear you up!") },
       { at: 17.6, sound: 'bossSwing' },
@@ -79,7 +75,6 @@ export const SCENES = {
     shots: { pat: 3.4, float: 5.3, dress: 7.7, bell: 8.6, ears: 9.5, reveal: 10.8, hug: 13.05, slay: 15.4, card: 17.8 },
     cues: [
       { at: 0.6, say: boss('wolf/was_i', 'W-was I... a good boy?') },
-      { at: 3.65, say: knight('The best.') },
       { at: 3.95, sound: 'ballFetched' },
       { at: 5.3, sound: 'ovation' },
       { at: 6.4, sound: 'growPulse' },
@@ -101,19 +96,16 @@ export const SCENES = {
     shots: { sunset: 0, close: 1.95, visor: 4.95, photos: 6.7, table: 9.9, bill: 12.2, regret: 14.7, card: 16.2, cardEnd: 20.7, chair: 21.7, reveal: 23.2 },
     cues: [
       { at: 0.6, say: boss('bestie/brunch', "I'm so proud of you. Brunch Sunday, maybe? Slay.") },
-      { at: 5.1, say: knight('Fine. Sunday.') },
       { at: 6.7, sound: 'photoFlash' },
       { at: 7.5, sound: 'photoFlash' },
       { at: 8.3, sound: 'photoFlash' },
       { at: 9.1, sound: 'photoFlash' },
       { at: 10.8, sound: 'clink' },
       { at: 14.7, sound: 'heavySwing' },
-      { at: 14.9, say: knight('Regret.') },
       { at: 16.2, sound: 'nameCard' },
       { at: 20.8, sound: 'crickets' },
       { at: 22.3, sound: 'introSpin' },
       { at: 23.2, sound: 'enraged' },
-      { at: 23.9, say: knight('Oh no.') },
     ],
   },
 };

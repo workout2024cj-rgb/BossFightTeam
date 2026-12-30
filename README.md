@@ -47,7 +47,7 @@ deploy ends them.
 
 ## Voice clips
 
-They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight has no voice, only subtitles. `CONFIG.music` has one song per stage, with loop points in seconds.
+They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. `CONFIG.music` has one song per stage, with loop points in seconds.
 
 ## Debug mode
 

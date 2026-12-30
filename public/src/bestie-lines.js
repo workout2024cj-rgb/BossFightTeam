@@ -1,17 +1,17 @@
 // The best friend's script, in a maid cafe. See chud-lines.js for how it works.
-import { below, boss, hit, knight } from './script-parts.js';
+import { below, boss, hit, silence } from './script-parts.js';
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('bestie/again', "Oh, babe, no. We'll try again."), knight('Killed with kindness.')] },
+  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('bestie/again', "Oh, babe, no. We'll try again.")] },
   { id: 'loveyou', within: 6, when: (e) => e.type === 'hurt', lines: [boss('bestie/loveyou', "I'm hitting you because I LOVE you.")] },
-  { id: 'castle', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [boss('bestie/castle', 'Who let you leave the castle in that?'), knight("It's armor.")] },
+  { id: 'castle', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [boss('bestie/castle', 'Who let you leave the castle in that?')] },
   { id: 'athletic', within: 1.5, when: (e) => e.type === 'roll', lines: [{ ...boss('bestie/athletic', 'Not the dodge roll! Okay, athletic!'), then: [[2.4, 'I see you. Slay.']] }] },
   { id: 'hydrate', within: 2, when: (e) => e.type === 'healStart', lines: [boss('bestie/hydrate', 'Healing? Good. You better hydrate too, babe.')] },
   {
     id: 'foryou', within: 20, when: (e, w) => hit(e) && below(w, 0.75),
-    lines: [boss('bestie/foryou', 'Babe, when did you last do something for YOU?'), knight('I killed a guy in a basement.'), boss('bestie/feel', 'And how did that make you FEEL?'), knight('Damp.')],
+    lines: [boss('bestie/foryou', 'Babe, when did you last do something for YOU?'), silence(0.8), boss('bestie/feel', 'And how did that make you FEEL?')],
   },
-  { id: 'address', within: 20, when: (e, w) => hit(e) && below(w, 0.4), lines: [boss('bestie/address', "Drop your ex's address. I have time."), knight("She's a dragon.")] },
+  { id: 'address', within: 20, when: (e, w) => hit(e) && below(w, 0.4), lines: [boss('bestie/address', "Drop your ex's address. I have time.")] },
 ];
 
 export const LINES = {

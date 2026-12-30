@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { CONFIG, TICK } from '../public/src/config.js';
 import { createConversation } from '../public/src/conversation.js';
 import { INTO, SCENES } from '../public/src/scenes.js';
-import { knight, secondsOf } from '../public/src/script-parts.js';
+import { secondsOf } from '../public/src/script-parts.js';
 import { SCRIPTS } from '../public/src/scripts.js';
 import { fight, setup } from './setup.js';
 
@@ -52,12 +52,6 @@ test('spoken lines never overlap and each conversation happens once, in every st
   }
 });
 
-test('the knight is silent, and his longer lines stay up longer', () => {
-  const [short, long] = [knight('Damp.'), knight('Should I wait while you set that up?')];
-  assert.equal(short.clip, undefined);
-  assert.ok(short.seconds >= 1.2 && long.seconds > short.seconds);
-});
-
 test('dying interrupts the conversation and gets the last word', () => {
   const talk = createConversation(SCRIPTS.chud.CONVERSATIONS);
   const world = { events: [{ type: 'attack', name: 'bingus' }], boss: { hp: 1500, maxHp: 1500 } };
@@ -93,7 +87,7 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
-  for (const { who, clip } of spoken) assert.equal(Boolean(clip), who !== 'knight', 'the knight is never heard');
+  for (const { who, clip, text } of spoken) if (text) assert.ok(clip && ['boss', 'mom'].includes(who), `${text} is said by someone with a voice`);
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const stage of CONFIG.story) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);

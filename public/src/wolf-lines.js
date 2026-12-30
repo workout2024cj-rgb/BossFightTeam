@@ -1,10 +1,9 @@
 // The werewolf's script. See chud-lines.js for how it works.
-import { below, boss, hit, knight } from './script-parts.js';
+import { below, boss, hit } from './script-parts.js';
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('wolf/howl', 'AWOOOO!'), knight('I should have brought a leash.')] },
+  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('wolf/howl', 'AWOOOO!')] },
   { id: 'ball', urgent: true, within: 1, when: (e) => e.type === 'ballAppears', lines: [boss('wolf/ball', "Don't you DARE throw that ball.")] },
-  { id: 'fetch', urgent: true, within: 1, when: (e) => e.type === 'ballThrown', lines: [knight('Fetch.')] },
   { id: 'whimper', urgent: true, within: 1, when: (e) => e.type === 'staggered', lines: [boss('wolf/whimper', '*whimpers*')] },
   { id: 'goodboy', within: 15, when: (e, w) => hit(e) && below(w, 0.4), lines: [boss('wolf/goodboy', "Who's a good boy? No. Stop. ...Is it me?")] },
 ];

@@ -24,6 +24,7 @@ export function createConversation(script) {
     get line() {
       if (!current || current.time > secondsOf(current.lines[current.index])) return null;
       const line = current.lines[current.index];
+      if (!line.text) return null; // a silence
       const text = (line.then ?? []).filter(([at]) => current.time >= at).at(-1)?.[1] ?? line.text;
       return { who: line.who, text };
     },

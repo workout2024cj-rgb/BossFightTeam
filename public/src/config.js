@@ -436,7 +436,7 @@ export const CONFIG = {
     yells: [0.9, 1.75, 3.05, 3.8, 4.4, 4.75, 6, 6.65, 7.2, 9], // her loudest words
   },
 
-  // Christian's recordings, in public/assets/voice/. The knight has no voice, only subtitles.
+  // Christian's recordings, in public/assets/voice/. The knight never says a word.
   christian: {
     grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
     hitGruntChance: 0.35,
@@ -463,7 +463,6 @@ export const CONFIG = {
       'bestie/coffee': 1.70, 'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
       'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
     },
-    subtitle: { shortest: 1.2, base: 0.6, perLetter: 0.05 }, // seconds the knight's silent lines stay up
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
     beaten: 3.1, // seconds in the room before the next scene
   },

@@ -1,7 +1,7 @@
 // The script for Christian's fight. `CONVERSATIONS` are spoken with recorded clips;
 // everything else is written, so it never pretends to be a recording.
 
-import { below, boss, hit, knight, mom } from './script-parts.js';
+import { below, boss, hit, mom, silence } from './script-parts.js';
 
 // Each is played once per fight. `when` gets every event and the world. `within` is how many
 // seconds it may wait for its turn; after that it no longer fits and can come up again.
@@ -18,41 +18,40 @@ export const CONVERSATIONS = [
         then: [[3.3, 'You need to get up here and get it RIGHT NOW!'], [5.0, 'Also, take a SHOWER! I can smell you all the way from up here,'], [7.85, 'you stinky little sh-']],
       },
       boss('chud/soap', "Mom! I told you, I can't shower until my Sydney Sweeney bathwater soap arrives!"),
-      knight('I can come back later.'),
+      silence(1.7),
       { ...boss('chud/sorry', 'Sorry about that. Moms, am I right?'), then: [[2.7, '...'], [4.2, "Yeah, let's get back to fighting."]] },
     ],
   },
-  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('chud/gg', 'GG. Easy. Uninstall, bud.'), knight('Beaten by a man in socks.')] },
+  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('chud/gg', 'GG. Easy. Uninstall, bud.')] },
   {
     id: 'subway', urgent: true, within: 1, when: (e) => e.type === 'staggered',
-    lines: [boss('chud/subway', "If I had Subway Surfers on my monitor, I'd be doing a lot better right now."), knight('Should I wait while you set that up?')],
+    lines: [boss('chud/subway', "If I had Subway Surfers on my monitor, I'd be doing a lot better right now.")],
   },
   {
     id: 'longsword', within: 20, when: (e, world) => hit(e) && below(world, 0.95),
-    lines: [boss('chud/longsword', "Um, actually, it's a longsword."), knight("It's a greatsword.")],
+    lines: [boss('chud/longsword', "Um, actually, it's a longsword.")],
   },
   {
     id: 'kittens', within: 2, when: (e) => e.type === 'attack' && e.name === 'bingus',
     lines: [
       { ...boss('chud/kittens', "I'm actually the top Discord mod on the server right now."), then: [[3.6, 'And we have, like, twelve kittens. So you know what? You\'re just, like, a loser.']] },
-      knight('Twelve? I count three.'),
     ],
   },
   {
     id: 'pizza', within: 2, when: (e) => e.type === 'wallSlam',
-    lines: [knight("There's a pizza on your shirt."), boss('chud/armor', 'This shirt is armor.')],
+    lines: [boss('chud/armor', 'This shirt is armor.')],
   },
   {
     id: 'banned', within: 20, when: (e, world) => hit(e) && below(world, 0.6),
-    lines: [boss('chud/banned', "Uh, someone ban the guy who just said that I'm a chud in the Discord chat."), knight('That was me. I typed that.')],
+    lines: [boss('chud/banned', "Uh, someone ban the guy who just said that I'm a chud in the Discord chat.")],
   },
   {
     id: 'mother', within: 12, when: (e) => e.type === 'enraged',
-    lines: [knight('Your mother let me in.'), boss('chud/church', 'She said you were from the church!')],
+    lines: [boss('chud/church', 'She said you were from the church!')],
   },
   {
     id: 'rolls', within: 4, when: (e, world) => e.type === 'ovation' && world.boss.mom === null,
-    lines: [boss('chud/laundry', "MOM! When's the laundry gonna be ready?"), knight('She likes me more.')],
+    lines: [boss('chud/laundry', "MOM! When's the laundry gonna be ready?")],
   },
   { id: 'lag', within: 1.5, when: (e) => e.type === 'parry', lines: [boss('chud/lag', 'LAG! That was literally LAG!')] },
   { id: 'casual', within: 2, when: (e) => e.type === 'healStart', lines: [boss('chud/casual', 'Healing? Ha! So casual, bud.')] },
