@@ -17,7 +17,7 @@ import { drawNameTag, drawRollBall, drawShadow, drawWarrior } from './player-vie
 import { buildBasement } from './basement.js';
 import { createCamera } from './camera.js';
 import { createChat } from './chat.js';
-import { drawMom } from './mom.js';
+import { drawInterruption, drawMom } from './mom.js';
 import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
 import { createCutscenes } from './cutscenes.js';
@@ -163,7 +163,7 @@ export function createRenderer(canvas, localId) {
     drawAmbience(ctx, fight, clock);
     drawBeatLight(ctx, fight, camera.nod);
     drainRoom(ctx, drained);
-    if (world.boss?.state === 'mom') drawMom(ctx, world.boss.time);
+    if (world.boss?.state === 'mom' && world.boss.time < CONFIG.mom.leaves + 0.3) drawMom(ctx, world.boss.time);
     if (mood.fall < 1.7) drawFinalLight(ctx, world.boss);
     markers.drawFloor(ctx, world, clock);
     drawProjectileShadows(ctx, world);
@@ -374,7 +374,8 @@ export function createRenderer(canvas, localId) {
           drawSpeedLines(screen, x, y, performance.now() / 1000, '#cfe9ff', drained * 0.22 * strength);
           drawEdges(screen, '#0a1030', 60, drained * 0.8);
         }
-        if (!ui.impact || !strength) hud.draw(screen, world, ui.line, ui.names, camera);
+        if (world.boss?.state === 'mom') drawInterruption(screen, world, ui.line);
+        else if (!ui.impact || !strength) hud.draw(screen, world, ui.line, ui.names, camera);
         if (ui.debug && world.players.some((p) => p.id === localId)) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
       }
       drawScreen(screen, { ...ui, fight });

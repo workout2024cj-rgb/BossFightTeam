@@ -49,7 +49,8 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
 export function step(world, inputs) {
   world.tick++;
   world.events = [];
-  const clean = (p) => cleanInput(inputs[p.id]);
+  const watching = world.boss?.state === 'mom'; // everybody stops for his mom
+  const clean = (p) => watching ? watch(world, p, cleanInput(inputs[p.id])) : cleanInput(inputs[p.id]);
 
   if (world.freezeTicks > 0) {
     world.freezeTicks--;
@@ -65,6 +66,7 @@ export function step(world, inputs) {
     const target = chooseTarget(world);
     stepBoss(world, target);
     stepCats(world, target);
+    if (world.boss.state === 'mom') return;
     stepHazards(world);
     stepRoses(world);
     stepBall(world);
@@ -76,6 +78,14 @@ export function step(world, inputs) {
     if (world.boss.state === 'dead') world.outcome = 'win';
     else if (world.players.every((p) => p.state === 'dead')) world.outcome = 'lose';
   }
+}
+
+// All a player can do during a cutscene is ask to skip it, with the bow key.
+function watch({ boss }, p, input) {
+  if (input.press.includes('bow') && !boss.skips.includes(p.id)) boss.skips.push(p.id);
+  p.buffer = null;
+  p.styleHold = CONFIG.style.hold; // waiting politely costs no style
+  return cleanInput({ aim: input.aim });
 }
 
 // He sticks with one player for a whole attack, even one who falls to it, so its marker never

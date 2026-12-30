@@ -1,6 +1,6 @@
 import { CONFIG, TICK } from '../config.js';
 import { ATTACKS } from './attacks.js';
-import { addStagger } from './combat.js';
+import { addStagger, living } from './combat.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { clearHazards, leftovers } from './hazards.js';
 import { between, pickWeighted, random } from './random.js';
@@ -27,6 +27,7 @@ export function createBoss(world, x, y) {
     attack: null, // { name, phase, time, windup, ... }
     lastAttack: null,
     repeats: 0,
+    skips: [], // ids of players who have seen enough of her
     mom: null, // seconds until she turns up once he has yelled for her, then 'came'
     attackCount: 0,
     usedAt: {}, // attack name -> attackCount when he last used it
@@ -160,9 +161,13 @@ const STATES = {
   taunt(world, boss) { rest(world, boss); },
 
   mom(world, boss) {
-    boss.facing = angleTo(boss, CONFIG.mom.stairs);
-    if (boss.time < CONFIG.mom.time) return;
-    world.events.push({ type: 'momLeaves', ...CONFIG.mom.stairs });
+    const { stairs, leaves, time } = CONFIG.mom;
+    boss.sinceHit = 0; // his stagger bar waits too
+    if (boss.time < leaves) boss.facing = angleTo(boss, stairs);
+    else if (boss.time - TICK < leaves) world.events.push({ type: 'momLeaves', ...stairs });
+    const skipped = living(world).every((p) => boss.skips.includes(p.id));
+    if (boss.time < time && !skipped) return;
+    world.events.push({ type: 'momOver', skipped });
     rest(world, boss);
   },
 

@@ -424,18 +424,19 @@ export const CONFIG = {
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
 
-  // Christian's recordings, in public/assets/voice/. The knight has no voice, only subtitles.
-  // Once in the Chud fight he yells for his mom, and regrets it: she yells back down the stairs,
-  // and he can only stand there and take it.
+  // Once in the Chud fight he yells for his mom, and regrets it: she yells back down the stairs.
+  // A cutscene in the middle of the fight: nobody can move or be hurt until it is over.
   mom: {
     below: 0.7, // share of his health
     after: 4, // seconds from his yell until she can turn up
-    time: 13.4, // seconds: her yelling and his answer
+    leaves: 13.4, // seconds: her yelling and his answer, then the door slams
+    time: 21.3, // seconds until the fight goes on
     talks: 9.1, // her part of it
     stairs: { x: 70, y: 66 },
     yells: [0.9, 1.75, 3.05, 3.8, 4.4, 4.75, 6, 6.65, 7.2, 9], // her loudest words
   },
 
+  // Christian's recordings, in public/assets/voice/. The knight has no voice, only subtitles.
   christian: {
     grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
     hitGruntChance: 0.35,
@@ -448,7 +449,7 @@ export const CONFIG = {
     },
     // Seconds each line lasts
     clips: {
-      'mom/shower': 9.1, 'chud/supps': 3.68, 'chud/soap': 3.95,
+      'mom/shower': 9.1, 'chud/supps': 3.68, 'chud/soap': 3.95, 'chud/sorry': 5.6,
       'chud/armor': 1.41, 'chud/banned': 4.34, 'chud/casual': 2.30, 'chud/chair': 1.52, 'chud/church': 1.54,
       'chud/cry_1': 1.10, 'chud/cry_2': 1.23, 'chud/cry_3': 3.89, 'chud/gg': 1.80, 'chud/hydration': 1.62, 'chud/kittens': 8.15,
       'chud/lag': 1.67, 'chud/laundry': 2.40, 'chud/lit': 4.44, 'chud/longsword': 2.80, 'chud/pushup': 2.27,

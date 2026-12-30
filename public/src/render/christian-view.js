@@ -300,6 +300,10 @@ const STATES = {
   // Being yelled at, then yelling back
   mom(boss, clock) {
     const jolt = CONFIG.mom.yells.some((at) => boss.time > at && boss.time < at + 0.22);
+    const after = boss.time - CONFIG.mom.leaves;
+    if (after > 6.3) return { back: false, face: 'smirk', right: [13, -26], left: [-14, -20], front: (ctx) => P.drawController(ctx, 14, -26) };
+    if (after > 4.6) return { back: false, look: Math.sin(clock * 2) > 0 ? 1 : -1, face: 'smirk', left: [-12, -12], right: [12, -12], lift: 1 }; // nobody laughed
+    if (after > 1.9) return { back: false, face: 'happy', left: [-12, -12], right: [10, -46], lean: Math.round(Math.sin(clock * 6)) }; // a hand behind his head
     if (boss.time > CONFIG.mom.talks) return { back: false, look: -1, face: 'shout', left: [-15, -40], right: [13, -40], shake: tremble(clock, 40) };
     return {
       back: false, look: -1, face: jolt ? 'gasp' : 'cry', left: [-9, -13], right: [9, -13], lift: jolt ? 0 : 4,

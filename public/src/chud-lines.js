@@ -11,7 +11,7 @@ export const CONVERSATIONS = [
     lines: [boss('chud/supps', 'MOM! Grab my Gamer Supps from upstairs! I need it NOW!')],
   },
   {
-    id: 'mom', interrupts: true, within: 2, when: (e) => e.type === 'mom', // her part and his answer last CONFIG.mom.time
+    id: 'mom', interrupts: true, within: 2, when: (e) => e.type === 'mom', // all of it lasts CONFIG.mom.time
     lines: [
       {
         ...mom('mom/shower', 'CHRISTIAN! Your butt rash cream just arrived!'),
@@ -19,6 +19,7 @@ export const CONVERSATIONS = [
       },
       boss('chud/soap', "Mom! I told you, I can't shower until my Sydney Sweeney bathwater soap arrives!"),
       knight('I can come back later.'),
+      { ...boss('chud/sorry', 'Sorry about that. Moms, am I right?'), then: [[2.7, '...'], [4.2, "Yeah, let's get back to fighting."]] },
     ],
   },
   { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('chud/gg', 'GG. Easy. Uninstall, bud.'), knight('Beaten by a man in socks.')] },
@@ -81,6 +82,7 @@ export const CHAT_NAMES = ['xX_Greg_Xx', 'KittenOfTheWeek', 'NotHisMom', 'mod_ap
 export const CHAT = {
   callsMom: ['he said NOW', 'not the mom yell', 'bro has a butler'],
   mom: ['MOM???', 'BUTT RASH CREAM LMAOOO', 'CLIP IT CLIP IT CLIP IT', 'take a shower bro', 'HE IS IN HER BASEMENT'],
+  momOver: ['ok where were we', 'the AWKWARD silence', 'fight resumed (sadly)'],
   momLeaves: ['never recovering from this', 'mom diff', 'she is the real boss'],
   lagBlink: ['his wifi', 'BRO IS BUFFERING', 'teleporting on 900 ping'],
   canBurst: ['that is his whole week of sleep', 'carpet: destroyed'],

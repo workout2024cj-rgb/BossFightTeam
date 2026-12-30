@@ -38,6 +38,7 @@ export function createConversation(script) {
           if (played.has(item.id) || waiting.some((w) => w.talk === item) || !item.when(event, world)) continue;
           waiting.push({ talk: item, left: item.within });
         }
+        if (event.type === 'momOver' && event.skipped) current = null;
         // Dying ends whatever was being said.
         if (event.type === 'death' || event.type === 'victory') current = null;
         if (event.type === 'victory') { for (const item of script) played.add(item.id); waiting = []; }

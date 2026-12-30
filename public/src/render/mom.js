@@ -1,14 +1,17 @@
 // Mom, at the door by the basement stairs. Only a shape against the hallway light, which is worse.
 
 import { CONFIG } from '../config.js';
+import { drawText, textWidth } from './font.js';
 import { OUTLINE, rect } from './pixels.js';
+import { bars } from './scene-fx.js';
+import { drawSubtitle } from './subtitles.js';
 
-const { stairs, yells, talks } = CONFIG.mom;
+const { stairs, yells, talks, leaves } = CONFIG.mom;
 const LIGHT = '#ffe2a0';
 
 export function drawMom(ctx, time) {
   const { x, y } = stairs;
-  const open = Math.min(1, time / 0.3);
+  const open = Math.min(1, time / 0.3, Math.max(0, (leaves + 0.12 - time) / 0.12));
   const since = Math.min(...yells.filter((at) => at <= time).map((at) => time - at), 9);
   const yelling = since < 0.3;
 
@@ -28,7 +31,7 @@ export function drawMom(ctx, time) {
   rect(ctx, x - 15, y - 38, 30, 40, OUTLINE);
   rect(ctx, x - 13, y - 36, w, 38, LIGHT);
   rect(ctx, x - 13, y - 36, w, 2, '#fff6dc');
-  if (time < 0.35) return;
+  if (time < 0.35 || time > leaves) return;
 
   const jump = yelling ? 1 : 0;
   const point = yelling && Math.floor(time * 2) % 2 === 0;
@@ -63,4 +66,17 @@ export function drawMom(ctx, time) {
     }
     ctx.globalAlpha = 1;
   }
+}
+
+// Instead of the health bars, so that it is clear that nobody is fighting
+export function drawInterruption(screen, { boss, players }, line) {
+  const { width, height } = CONFIG.screen;
+  bars(screen);
+  if (line) {
+    const w = Math.max(90, Math.min(420, textWidth(line.text) + 20));
+    drawSubtitle(screen, line, { x: Math.round((width - w) / 2), y: height - 27, w });
+  }
+  const watching = players.filter((p) => p.state !== 'dead').length;
+  const votes = boss.skips.length ? ` (${boss.skips.length} of ${watching})` : '';
+  drawText(screen, `E to skip${votes}`, width - 6, 9, '#8f88a6', { align: 'right' });
 }

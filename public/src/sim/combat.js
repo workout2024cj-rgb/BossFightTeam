@@ -30,8 +30,8 @@ export const isInvincible = (p) =>
 
 export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window);
 
-// Not while he is dead, or digging.
-const canBeHit = (boss) => !isBeaten(boss) && !boss.under && boss.hp > 0;
+// Not while he is dead, digging, or being yelled at.
+const canBeHit = (boss) => !isBeaten(boss) && boss.state !== 'mom' && !boss.under && boss.hp > 0;
 
 // How much tougher he gets for each player after the first. A stage may have numbers of its own.
 export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`] ?? CONFIG.coop[`${what}PerExtra`];

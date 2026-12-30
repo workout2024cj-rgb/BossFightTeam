@@ -83,7 +83,8 @@ is a world of its own, with a cutscene in between.
   The browser marks a press made on the beat of the song with `beat: true`; such a hit gives extra style, not damage. `bossHit` carries `kind` and `onBeat`.
 
 - **Mom** (chud only, once): below 70% health he yells for her (`callsMom`). From 4 s later, as soon as he is between attacks, `boss.state` is `mom` for
-  `CONFIG.mom.time`: he can't move, attack or be staggered, only hit. Events `mom` (the music stops) and `momLeaves` (it starts again).
+  `CONFIG.mom.time`: a cutscene inside the fight. Players can't move or attack, he can't be hurt, and nothing else advances. Events: `mom` (the music stops),
+  `momLeaves` (the door slams), `momOver` (the music and the fight go on). Every living player pressing `bow` skips it (`boss.skips`, `momOver.skipped`).
 
 ## Presentation (never in the simulation)
 

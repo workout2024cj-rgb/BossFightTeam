@@ -41,7 +41,7 @@ test('spoken lines never overlap and each conversation happens once, in every st
         time += TICK;
         const line = talk.step(world);
         if (!line) return;
-        const cut = world.events.some((e) => ['death', 'callsMom', 'mom'].includes(e.type));
+        const cut = world.events.some((e) => ['death', 'callsMom', 'mom', 'momOver'].includes(e.type));
         assert.ok(cut || time >= busyUntil - TICK, `${line.text} started too early`);
         busyUntil = time + secondsOf(line);
         started.push(line.text);

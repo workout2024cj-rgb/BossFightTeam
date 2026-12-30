@@ -27,6 +27,7 @@ export function createCamera() {
     const { boss } = world;
     const mid = (share) => ({ x: me.x + (boss.x - me.x) * share, y: me.y - 8 + (boss.y - 14 - me.y) * share });
     if (boss.state === 'dead') return { x: boss.x, y: boss.y - 24, zoom: C.zoom.victory };
+    if (boss.state === 'mom' && boss.time > CONFIG.mom.leaves + 0.6) return { x: boss.x, y: boss.y - 12, zoom: C.zoom.mom };
     if (boss.state === 'mom') return boss.time < 1.7 ? { x: 165, y: 60, zoom: C.zoom.mom } : { x: width / 2, y: height / 2, zoom: 1 };
     if (!me) return { x: width / 2, y: height / 2, zoom: 1 };
     if (me.state === 'dead') return { x: me.x, y: me.y, zoom: world.players.length > 1 ? 1 : C.zoom.death };
