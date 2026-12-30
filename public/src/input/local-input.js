@@ -3,7 +3,7 @@
 import { CONFIG } from '../config.js';
 
 const MOVE_KEYS = { KeyW: ['y', -1], KeyS: ['y', 1], KeyA: ['x', -1], KeyD: ['x', 1] };
-const PRESS_KEYS = { Space: 'roll', ShiftLeft: 'parry', ShiftRight: 'parry', KeyF: 'parry', KeyR: 'heal', KeyE: 'bow' };
+const PRESS_KEYS = { Space: 'roll', ShiftLeft: 'parry', ShiftRight: 'parry', KeyF: 'parry', KeyR: 'heal', KeyE: 'bow', KeyQ: 'item' };
 const PRESS_BUTTONS = { 0: 'light', 2: 'heavy' };
 
 export function createLocalInput(canvas) {

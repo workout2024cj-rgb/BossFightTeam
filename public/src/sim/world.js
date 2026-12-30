@@ -1,13 +1,14 @@
 import { CONFIG } from '../config.js';
-import { stepHazards } from './attacks.js';
 import { createBall, stepBall } from './ball.js';
 import { createBoss, stepBoss } from './boss.js';
 import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
+import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
+import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { distance, keepInArena } from './geometry.js';
-import { random } from './random.js';
+import { between, random } from './random.js';
 
 export function createWorld(playerIds, { boss = false, seed = 1, fight = 'cameron', coop = false } = {}) {
   const { left, top, right, bottom } = CONFIG.arena;
@@ -25,17 +26,17 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = 'camero
     boss: null,
     cats: [],
     pounceIn: 0,
-    rings: [],
-    sandbags: [],
-    spotlight: null, // the safe circle during a Monologue
-    frame: null, // the safe box during a Group Photo
+    ...noHazards(),
     ball: null, // the werewolf's tennis ball
     roses: [], // thrown by the crowd, picked up by players
+    item: null, // { kind, x, y, time, life } on the floor
+    itemIn: 0, // seconds until the next one
     outcome: null, // 'win' | 'lose'
     cheats: { invincible: false, nextAttack: null },
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
+  world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
 }
@@ -54,6 +55,7 @@ export function step(world, inputs) {
 
   for (const p of world.players) stepPlayer(world, p, clean(p));
   if (!world.boss) return;
+  highFives(world);
 
   const target = chooseTarget(world);
   stepBoss(world, target);
@@ -61,6 +63,7 @@ export function step(world, inputs) {
   stepHazards(world);
   stepRoses(world);
   stepBall(world);
+  stepItems(world);
   separate(world);
 
   if (!world.outcome) {
@@ -98,7 +101,7 @@ export function removePlayer(world, id) {
 
 // Players can't stand inside Cameron, but they can roll through him.
 function separate({ boss, players }) {
-  if (boss.state === 'dead' || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
+  if (boss.state === 'dead' || boss.under || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);

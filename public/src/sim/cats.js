@@ -16,7 +16,7 @@ export function spawnCats(world, count) {
       angle, // facing
       orbitAngle: angle,
       spin: random(world) < 0.5 ? -1 : 1,
-      state: 'circle', // circle | aim | leap | rest
+      state: 'circle', // circle | aim | leap | rest | flee
       time: 0,
       done: [],
       dead: false,
@@ -34,8 +34,9 @@ export const pounceLane = (cat) =>
 export function stepCats(world, target) {
   const { cats, boss } = world;
   // One pounce at a time, and none while a red attack needs the player's roll.
-  const redAttack = world.rings.length > 0 || world.sandbags.length > 0 ||
-    (boss.attack && CONFIG.boss.attacks[boss.attack.name].color === 'red');
+  // The Chud's lag asks for as much attention as a red one.
+  const redAttack = world.rings.length > 0 || world.sandbags.length > 0 || world.cans.length > 0 ||
+    (boss.attack && (CONFIG.boss.attacks[boss.attack.name].color === 'red' || boss.attack.name === 'lag'));
   // A cat caught mid-aim by a red attack stands down: understudies never upstage the star.
   if (redAttack) for (const cat of cats) if (cat.state === 'aim') Object.assign(cat, { state: 'circle', time: 0 });
   const busy = cats.some((c) => c.state === 'aim' || c.state === 'leap');
@@ -99,6 +100,12 @@ function stepCat(world, cat, target) {
       cat.state = 'rest';
       cat.time = 0;
     }
+  } else if (cat.state === 'flee') {
+    // Straight to the nearest side wall and out
+    const toRight = cat.x > CONFIG.screen.width / 2;
+    cat.angle = toRight ? 0 : Math.PI;
+    cat.x += Math.cos(cat.angle) * C.fleeSpeed * TICK;
+    cat.dead = toRight ? cat.x >= CONFIG.arena.right - C.halfWidth : cat.x <= CONFIG.arena.left + C.halfWidth;
   } else if (cat.state === 'rest' && cat.time >= C.rest) {
     cat.state = 'circle';
     cat.time = 0;
