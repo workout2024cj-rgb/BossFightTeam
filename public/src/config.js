@@ -455,17 +455,19 @@ export const CONFIG = {
     beaten: 3.1, // seconds in the room before the next scene
   },
 
-  // One song per stage, in public/assets/music/. Loop points are in seconds.
+  // One song per stage, in public/assets/music/. Times are seconds of the recording.
+  // `loop` lists only the parts at full power, so the song never winds down in the middle of a fight. It plays
+  // from `start` to the end of the first part, then the others, then the first again.
   // A new song needs a new file name: browsers keep the old file for an hour.
   music: {
-    volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
-    chud: { file: 'brazilian-phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
-    alpha: { file: 'gym-gr0za.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4, beatAt: 8.04 },
-    wolf: { file: 'phonk-aura.mp3', start: 48.505, loopStart: 21.563, loopEnd: 86.216, beat: 0.33674 },
-    bestie: { file: 'bouncy.mp3', start: 10.468, loopStart: 43.268, loopEnd: 120.068, beat: 0.4 },
+    volume: 1.15, underVoice: 0.85, ragedRate: 1.05,
+    chud: { file: 'brazilian-phonk.mp3', start: 58.88, loop: [[59.5385, 78], [7.8462, 37.3846]], beat: 0.46154 },
+    alpha: { file: 'gym-gr0za.mp3', start: 0, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
+    wolf: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
+    bestie: { file: 'bouncy.mp3', start: 10.468, loop: [[11.268, 49.668], [68.868, 120.068]], beat: 0.4 },
   },
 
-  settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10
+  settings: { volume: 7, music: 7, shake: 10 }, // defaults, 0 to 10
 };
 
 export const TICK = 1 / CONFIG.sim.tickRate;
