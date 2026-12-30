@@ -478,7 +478,7 @@ export const CONFIG = {
       gel: { radius: 6, speed: 235, damage: 11, life: 3, bounces: 0, stagger: 0, hitDamage: 0, hitStagger: 9 },
     },
     // He bats a returned ball back once, faster, if you stand far enough away to see it coming.
-    rally: { below: 0.7, chance: [0.35, 0.8], speed: 1.45, bonus: 1.7, room: 105 },
+    rally: { below: 0.7, chance: [0.35, 0.8], speed: 1.45, bonus: 1.7, room: 90 },
     encore: { stagger: 30, hype: 35 }, // for sending back every one of his five balls
 
     // The Amazing Lark

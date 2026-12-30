@@ -29,7 +29,7 @@ export function stepTrigger(world, p) {
     p.burst = 0;
     return;
   }
-  const angle = p.facing + (random(world) - 0.5) * 2 * G.spread;
+  const angle = p.facing + ((p.burst % G.burst) - 1) * G.spread; // no dice: the browser has to guess the same
   const x = p.x + Math.cos(p.facing) * 12;
   const y = p.y + Math.sin(p.facing) * 12;
   world.kj.gels.push({ id: world.nextId++, x, y, vx: Math.cos(angle) * G.speed, vy: Math.sin(angle) * G.speed, player: p.id });
