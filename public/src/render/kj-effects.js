@@ -71,7 +71,7 @@ export function createKjHandlers(fx, smoke) {
       dust(e.x, e.y + 8, e.broken ? 18 : 6, ['#b39f94', '#8d7a78', '#d9cbbf'], { speed: e.broken ? 130 : 70, size: e.broken ? 7 : 4 });
       star(e.x, e.y + 2, e.broken ? 40 : big + 6, '#ffffff');
       if (e.damage) number(e.x, e.y - 8, e.damage, '#d8dbe8', e.damage > 25 ? 2 : 1);
-      if (e.broken) { wave(e.x, e.y, 70, '#ffffff', 0.35); wave(e.x, e.y, 46, '#ffd36b', 0.3); flash(0.4); shout(e.x, 108, 'Crumble', '#8a4a2c', '#ffe0b0', 0.9); }
+      if (e.broken) { wave(e.x, e.y, 70, '#ffffff', 0.35); wave(e.x, e.y, 46, '#ffd36b', 0.3); flash(0.4); shout(e.x, 108, 'Crumble', '#8a4a2c', '#ffe0b0', 0.55); }
       kick(e.broken ? S.critical : e.damage > 25 ? S.heavy : S.light);
     },
     lordFalls(e) { dust(e.x, e.y, 10, ['#b39f94', '#d9cbbf'], { speed: 80, size: 5 }); number(e.x, e.y - 40, 'Aaaah!', '#ffffff', 2); },

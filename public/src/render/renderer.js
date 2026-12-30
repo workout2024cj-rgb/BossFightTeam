@@ -143,7 +143,7 @@ export function createRenderer(canvas, localId) {
   function trailEffects(boss) {
     const { attack } = boss;
     if (boss.divaTime > 0 && Math.random() < 0.3) effects.glitter(boss.x, boss.y, 1);
-    if (boss.state === 'kneel') {
+    if (boss.state === 'kneel' && !(fight === 'lord' && boss.time < 0.5)) {
       for (const side of [-1, 1]) {
         effects.burst(boss.x + side * 6, boss.y - 28, 1, ['#8fd8ff', '#e4f6ff', '#5cc8ff'], { angle: side > 0 ? -0.9 : Math.PI + 0.9, spread: 0.5, speed: 90, gravity: 260, life: 0.7 });
       }
