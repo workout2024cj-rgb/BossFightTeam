@@ -12,7 +12,7 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Curl THIS.'], note: ['LEG DAY!'], entrance: ['Yo, spot me, bro!'], sandbags: ['RE-RACK!'], protein: ['PROTEIN!'], slam: ['PERSONAL RECORD!', 'DEADLIFT!'], flex: ['Behold. The peak.', 'Free show, bro.'] },
+  attack: { mic: ['Curl THIS.'], entrance: ['Yo, spot me, bro!'], sandbags: ['RE-RACK!'], protein: ['PROTEIN!'], slam: ['LEG DAY!', 'PERSONAL RECORD!', 'DEADLIFT!'], flex: ['Behold. The peak.', 'Free show, bro.'] },
   flexHurt: ['You did not even LOOK!', 'It is LEAN mass!', 'Fine. Bad lighting.'],
   airhorn: ['Bro! I was mid-SET!'],
   counter: ['Fast twitch fibers?!'],
@@ -58,9 +58,10 @@ export const REVIEWS = [
   ['Sweetie, did you stretch?', 'HisActualMom'], ['Knight has no glutes. Sad.', 'pizza_rat'],
 ];
 export const TIPS = [
+  'Dodge at the last moment, then left click for a counterattack.',
   'Deadlift cracks run in lanes. Stand between them, then watch the second set.',
   'Parry his flex. It really hurts his feelings.',
   'When he drinks his protein, hit him. He drops it.', 'If he finishes the shake, he heals. Do not let him.',
-  'Leg day is a thin shockwave. Roll through it.', 'Make him charge a wall. The wall always wins.', 'Falling plates can land on him too.',
+  'Make him charge a wall. The wall always wins.', 'Falling plates can land on him too.',
 ];
 export const WORDS = { drama: 'Pump', diva: 'Mega pump', acts: ['Warm-up', 'Max reps'], ovation: 'Protein bars!' };

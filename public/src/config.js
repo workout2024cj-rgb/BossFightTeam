@@ -401,8 +401,8 @@ export const CONFIG = {
     hitGruntChance: 0.35,
     // Shouted with the wind-up, one of the list at random. Repeats make one likelier.
     attacks: {
-      chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], sandbags: ['chud/laundry', 'chud/grunt_2'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
-      alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], note: ['alpha/legday'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
+      chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
+      alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
       wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'], dig: ['wolf/growl', 'chud/grunt_4'], moon: ['wolf/howl'] },
       bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'], fans: ['bestie/slay', 'chud/grunt_8'], tea: ['bestie/coffee', 'chud/grunt_4'] },
     },

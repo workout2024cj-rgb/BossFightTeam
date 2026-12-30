@@ -34,12 +34,16 @@ export const CONVERSATIONS = [
     id: 'mother', within: 12, when: (e) => e.type === 'enraged',
     lines: [knight('Your mother let me in.'), boss('chud/church', 'She said you were from the church!')],
   },
+  {
+    id: 'laundry', within: 4, when: (e) => e.type === 'ovation',
+    lines: [boss('chud/laundry', "MOM! When's the laundry gonna be ready?"), knight('She likes me more.')],
+  },
   { id: 'lag', within: 1.5, when: (e) => e.type === 'parry', lines: [boss('chud/lag', 'LAG! That was literally LAG!')] },
   { id: 'casual', within: 2, when: (e) => e.type === 'healStart', lines: [boss('chud/casual', 'Healing? Ha! So casual, bud.')] },
 ];
 
 export const LINES = {
-  attack: { mic: ['Get ratioed, buster!'], note: ['Hydration check!'], entrance: ['Gamer chair, GO!'], sandbags: ["MOM! When's the laundry gonna be ready?"], bingus: ['Kittens, assemble!'], lag: ['My ping! MY PING!', 'Lag spike!'], cans: ['Energy drinks! ENERGIZE!', 'Try the blue one!'] },
+  attack: { mic: ['Get ratioed, buster!'], note: ['Hydration check!'], entrance: ['Gamer chair, GO!'], bingus: ['Kittens, assemble!'], lag: ['My ping! MY PING!', 'Lag spike!'], cans: ['Energy drinks! ENERGIZE!', 'Try the blue one!'] },
   canBurst: ['That one was sticky.'],
   airhorn: ['MY HEADPHONES!', 'MOM! They have an AIRHORN!'],
   counter: ['That is not in the patch notes!'],
@@ -84,12 +88,14 @@ export const REVIEWS = [
   ['Cooked. Fried. Air fried.', 'xX_Greg_Xx'],
   ['He was sitting down for most of that.', 'LurkerDave'],
   ['Is he okay? Does he need a snack?', 'HisActualMom'],
-  ['Lost to a laundry basket. Unsubscribed.', 'pizza_rat'],
+  ['Slipped on an energy drink. Unsubscribed.', 'pizza_rat'],
   ['I have seen better swordplay at a buffet.', 'Sir_Types_Alot'],
   ['Zero stars. The kitten was good.', 'KittenOfTheWeek'],
 ];
 
 export const TIPS = [
+  'Items on the floor go in your pocket. Q uses them.',
+  'Dodge at the last moment, then left click for a counterattack.',
   'When he lags, watch where the orange circle pops up. That is where he will be.',
   'Spilled energy drink slows you down. Walk around the puddles.',
   'Orange can be parried. Red wants you to roll.',
@@ -97,7 +103,6 @@ export const TIPS = [
   'When he kneels, a heavy attack does the most.',
   'A full chat meter means Mom throws pizza rolls, and they heal.',
   'The energy drink shockwave is thin. Roll through it.',
-  'The laundry can land on him too.',
   'Bow near him with E. Chat loves it. He does not.',
 ];
 export const WORDS = { drama: 'Aura', diva: 'Aura farming', acts: ['Casual', 'Ranked'], ovation: 'Pizza rolls!' };

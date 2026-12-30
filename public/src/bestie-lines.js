@@ -15,7 +15,7 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Tote bag!', 'It was a GIFT with purchase!'], note: ['ICED COFFEE!'], entrance: ['And... SLAY.'], sandbags: ['Bottomless mimosas!'], photo: ['Group photo! Everybody in!'], fans: ['Fan service!', 'And they come BACK!'], tea: ['Okay so, the TEA...', 'You did not hear this from me.'] },
+  attack: { mic: ['Tote bag!', 'It was a GIFT with purchase!'], note: ['ICED COFFEE!'], entrance: ['And... SLAY.'], photo: ['Group photo! Everybody in!'], fans: ['Fan service!', 'And they come BACK!'], tea: ['Okay so, the TEA...', 'You did not hear this from me.'] },
   fanReflect: ['Oh, she RETURNED it!', 'Give me my fan b- OW.'],
   airhorn: ['Who invited the DJ?!'],
   counter: ['Love that for you! OW!'],
@@ -59,6 +59,7 @@ export const REVIEWS = [
   ['The knight blinked in every photo.', 'KittenOfTheWeek'], ['Hydrate. Then try again.', 'xX_Greg_Xx'],
 ];
 export const TIPS = [
+  'Dodge at the last moment, then left click for a counterattack.',
   'Parry a fan and it flies back at him.',
   'The tea turns like clock hands. Walk the same way round.',
   'Group photo: stand inside the frame when it flashes.', 'He will never attack you for healing. He is supportive.',

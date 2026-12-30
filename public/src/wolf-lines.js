@@ -59,6 +59,7 @@ export const REVIEWS = [
   ['Is he eating enough?', 'HisActualMom'], ['Knight tasted like tin.', 'pizza_rat'],
 ];
 export const TIPS = [
+  'Dodge at the last moment, then left click for a counterattack.',
   'When he digs, keep moving. The mound stops just before he pops out.',
   'Moonbeams have gaps. Walk with them.',
   'Walk over the tennis ball. Trust me.', 'He tracks you until the pounce circle locks. Then roll.',
