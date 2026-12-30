@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG, TICK, toTicks } from '../public/src/config.js';
+import { diff, pack, patch } from '../public/src/net/delta.js';
 import { distance, touches } from '../public/src/sim/geometry.js';
 import { throwAt } from '../public/src/sim/kj/grenades.js';
 import { knockDown } from '../public/src/sim/kj/lord.js';
@@ -499,5 +500,35 @@ test('kj: two, three and four friends can win together', () => {
       }
       assert.ok(wins >= 4, `${stage} with ${count}: ${wins}`);
     }
+  }
+});
+
+test('kj: online, a browser that gets only the changes plays the same fight', () => {
+  for (const stage of CONFIG.kjStory) {
+    const ids = ['p1', 'p2'];
+    const world = createWorld(ids, { boss: true, fight: stage, coop: true, seed: 8 });
+    const bots = ids.map((id, i) => seededBot(i + 1, { skill: 0.9, id }));
+    const state = () => { const { events: _, ...rest } = world; return pack(rest); };
+    let sent = state();
+    let theirs = structuredClone(sent);
+    let wrong = 0;
+    let total = 0;
+    while (!world.outcome && world.tick < 60 * 200) {
+      const guess = { ...structuredClone(theirs), events: [] };
+      for (let i = 0; i < CONFIG.net.snapshotEvery; i++) {
+        const inputs = Object.fromEntries(ids.map((id, n) => [id, bots[n](world)]));
+        step(world, inputs);
+        step(guess, inputs);
+      }
+      // Rounding may move something by a tick, never more
+      if (distance(guess.boss, world.boss) > 8 || guess.boss.state !== world.boss.state) wrong++;
+      total++;
+      const next = state();
+      theirs = patch(theirs, JSON.parse(JSON.stringify(diff(sent, next))));
+      assert.deepEqual(theirs, next);
+      sent = next;
+    }
+    assert.ok(world.outcome);
+    assert.ok(wrong < total * 0.01, `${stage}: ${wrong} of ${total} guesses were wrong`);
   }
 });
