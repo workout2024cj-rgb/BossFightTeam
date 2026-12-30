@@ -168,3 +168,17 @@ const AIR = {
 
 export const drawAmbience = (ctx, fight, clock) => WALLS[fight]?.(ctx, clock);
 export const drawAtmosphere = (ctx, fight, clock) => AIR[fight]?.(ctx, clock);
+
+// Copies of the rooms that keep moving, for the cutscenes
+export function createLiveRooms(rooms) {
+  const live = Object.fromEntries(Object.keys(rooms).map((name) => [name, makeCanvas(width, CONFIG.screen.height)]));
+  return {
+    canvases: Object.fromEntries(Object.entries(live).map(([name, { canvas }]) => [name, canvas])),
+    refresh(clock) {
+      for (const [name, { ctx }] of Object.entries(live)) {
+        ctx.drawImage(rooms[name], 0, 0);
+        drawAmbience(ctx, name, clock);
+      }
+    },
+  };
+}

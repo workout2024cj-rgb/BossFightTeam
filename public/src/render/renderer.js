@@ -5,7 +5,7 @@ import { inPuddle } from '../sim/stages/chud.js';
 import { createAudience } from './audience.js';
 import { BONK_TIME, drawBoss, drawRope } from './boss-view.js';
 import { drawCat } from './cat-view.js';
-import { drawAmbience, drawAtmosphere } from './ambience.js';
+import { createLiveRooms, drawAmbience, drawAtmosphere } from './ambience.js';
 import { drawDebug } from './debug.js';
 import { drawText } from './font.js';
 import { createEffects, isBonk } from './effects.js';
@@ -51,7 +51,8 @@ export function createRenderer(canvas, localId) {
   screen.imageSmoothingEnabled = false;
   const scene = makeCanvas(width, height); // the theatre, which can shake under the HUD
   const rooms = { cameron: buildRoom(), chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildBrunch() };
-  const cutscenes = createCutscenes(rooms);
+  const liveRooms = createLiveRooms(rooms);
+  const cutscenes = createCutscenes(liveRooms.canvases);
   let fight = CONFIG.story[0];
   const markers = createMarkers();
   const stage = createSpriteStage(192, 96, 120);
@@ -183,7 +184,7 @@ export function createRenderer(canvas, localId) {
         stage(ctx, x, y, (art) => drawCat(art, body, clock, fight === 'chud'), { glow: flash ? '#ff9a28' : null });
       } else {
         drawPlayer(ctx, body, x, y, view, inTheDark(world, body));
-        if (body.state !== 'dead' && body.state !== 'roll' && inPuddle(world, body)) drawFeetInGoo(ctx, x, y, clock, view.walkCycle);
+        if (body.state !== 'dead' && body.state !== 'roll' && world.puddles && inPuddle(world, body)) drawFeetInGoo(ctx, x, y, clock, view.walkCycle);
       }
     }
     drawShafts(ctx, world, clock);
@@ -329,6 +330,7 @@ export function createRenderer(canvas, localId) {
     // `ui` is { mode, modeTime, scene, debug, fps, pointer, settings, stats, line }
     draw(world, alpha, ui) {
       if (ui.mode === 'scene') {
+        liveRooms.refresh(performance.now() / 1000);
         cutscenes.draw(screen, ui.scene, ui.modeTime, ui.line);
         drawVotes(screen, ui.online);
         return;
