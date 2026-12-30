@@ -31,7 +31,7 @@ Nothing in `sim/` reads the keyboard, the clock or the screen.
 ## Voice clips
 
 They live in `public/assets/voice/`. `CONFIG.voice` in `config.js` says which of Cameron's clips goes with which attack.
-`CONFIG.christian` holds Christian's clips, and the knight's lines (made with ElevenLabs). `CONFIG.music` has one song per stage, with loop points in seconds.
+`CONFIG.christian` holds Christian's clips. The knight has no voice, only subtitles. `CONFIG.music` has one song per stage, with loop points in seconds.
 
 ## Debug mode
 

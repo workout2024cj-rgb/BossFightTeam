@@ -2,9 +2,9 @@
 // Knows nothing about sound or drawing; `step` returns the line that starts on this tick.
 
 import { CONFIG, TICK } from './config.js';
+import { secondsOf } from './script-parts.js';
 
-const { clips, talk } = CONFIG.christian;
-const lengthOf = (line) => line.seconds ?? clips[line.clip];
+const { talk } = CONFIG.christian;
 
 export function createConversation(script) {
   const played = new Set();
@@ -22,7 +22,7 @@ export function createConversation(script) {
   return {
     // The line being said, as { who, text }, or null
     get line() {
-      if (!current || current.time > lengthOf(current.lines[current.index])) return null;
+      if (!current || current.time > secondsOf(current.lines[current.index])) return null;
       const line = current.lines[current.index];
       const text = (line.then ?? []).filter(([at]) => current.time >= at).at(-1)?.[1] ?? line.text;
       return { who: line.who, text };
@@ -45,7 +45,7 @@ export function createConversation(script) {
 
       if (current) {
         current.time += TICK;
-        if (current.time < lengthOf(current.lines[current.index]) + talk.pause) return null;
+        if (current.time < secondsOf(current.lines[current.index]) + talk.pause) return null;
         current.index++;
         current.time = 0;
         if (current.index < current.lines.length) return current.lines[current.index];

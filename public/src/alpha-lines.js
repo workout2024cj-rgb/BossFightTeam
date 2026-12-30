@@ -2,12 +2,12 @@
 import { below, boss, hit, knight } from './script-parts.js';
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('alpha/stayhard', 'Stay hard, little bro.'), knight('knight/preworkout', 'Beaten by pre-workout.')] },
-  { id: 'gains', urgent: true, within: 1, when: (e) => e.type === 'staggered', lines: [boss('alpha/gains', "I don't have feelings. I have gains, bud."), knight('knight/lip', 'Your lip is shaking.')] },
-  { id: '3am', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [boss('alpha/3am', 'I wake up at 3 AM, buster.'), knight('knight/ask', 'Does anyone ask?')] },
+  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('alpha/stayhard', 'Stay hard, little bro.'), knight('Beaten by pre-workout.')] },
+  { id: 'gains', urgent: true, within: 1, when: (e) => e.type === 'staggered', lines: [boss('alpha/gains', "I don't have feelings. I have gains, bud."), knight('Your lip is shaking.')] },
+  { id: '3am', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [boss('alpha/3am', 'I wake up at 3 AM, buster.'), knight('Does anyone ask?')] },
   { id: 'roll', within: 1.5, when: (e) => e.type === 'roll', lines: [boss('alpha/roll', "Hey. Alphas don't roll, bro.")] },
   { id: 'betas', within: 2, when: (e) => e.type === 'healStart', lines: [boss('alpha/betas', 'Healing is for betas, bud.')] },
-  { id: 'routine', within: 20, when: (e, w) => hit(e) && below(w, 0.65), lines: [boss('alpha/routine', "What's your morning routine?"), knight('knight/regret', 'Regret.')] },
+  { id: 'routine', within: 20, when: (e, w) => hit(e) && below(w, 0.65), lines: [boss('alpha/routine', "What's your morning routine?"), knight('Regret.')] },
   { id: 'warmup', within: 10, when: (e) => e.type === 'enraged', lines: [boss('alpha/warmup', 'That was a warm-up set.')] },
 ];
 

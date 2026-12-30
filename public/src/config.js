@@ -302,7 +302,7 @@ export const CONFIG = {
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
 
-  // Christian's recordings and the knight's lines, in public/assets/voice/.
+  // Christian's recordings, in public/assets/voice/. The knight has no voice, only subtitles.
   christian: {
     grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
     hitGruntChance: 0.35,
@@ -327,12 +327,8 @@ export const CONFIG = {
       'bestie/address': 2.40, 'bestie/again': 2.27, 'bestie/athletic': 4.00, 'bestie/brunch': 4.10, 'bestie/castle': 2.25,
       'bestie/coffee': 1.70, 'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
       'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
-      'knight/armor': 1.02, 'knight/ask': 1.67, 'knight/basement': 1.80, 'knight/best': 1.07, 'knight/bill': 2.25,
-      'knight/damp': 0.71, 'knight/dog': 1.65, 'knight/dragon': 1.15, 'knight/fetch': 0.71, 'knight/glowing': 1.59,
-      'knight/greatsword': 1.33, 'knight/kindness': 2.25, 'knight/leash': 1.62, 'knight/lip': 1.33, 'knight/mother': 1.93,
-      'knight/pizza': 2.38, 'knight/preworkout': 1.83, 'knight/regret': 0.99, 'knight/smell': 1.99, 'knight/socks': 3.40,
-      'knight/sunday': 1.67, 'knight/twelve': 2.30, 'knight/typed': 2.14, 'knight/wait': 2.30,
     },
+    subtitle: { shortest: 1.2, base: 0.6, perLetter: 0.05 }, // seconds the knight's silent lines stay up
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
     beaten: 1.7, // seconds in the room before the next scene
   },

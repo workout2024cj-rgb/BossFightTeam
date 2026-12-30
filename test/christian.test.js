@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { CONFIG, TICK } from '../public/src/config.js';
 import { createConversation } from '../public/src/conversation.js';
 import { INTO, SCENES } from '../public/src/scenes.js';
+import { knight, secondsOf } from '../public/src/script-parts.js';
 import { SCRIPTS } from '../public/src/scripts.js';
 import { fight, setup } from './setup.js';
 
@@ -41,14 +42,20 @@ test('spoken lines never overlap and each conversation happens once, in every st
         const line = talk.step(world);
         if (!line) return;
         const cut = world.events.some((e) => e.type === 'death');
-        assert.ok(cut || time >= busyUntil - TICK, `${line.clip} started too early`);
-        busyUntil = time + C.clips[line.clip];
-        started.push(line.clip);
+        assert.ok(cut || time >= busyUntil - TICK, `${line.text} started too early`);
+        busyUntil = time + secondsOf(line);
+        started.push(line.text);
       }, { fight: stage });
       assert.equal(new Set(started).size, started.length);
       assert.ok(started.length >= 2, `${stage} is too quiet`);
     }
   }
+});
+
+test('the knight is silent, and his longer lines stay up longer', () => {
+  const [short, long] = [knight('Damp.'), knight('Should I wait while you set that up?')];
+  assert.equal(short.clip, undefined);
+  assert.ok(short.seconds >= 1.2 && long.seconds > short.seconds);
 });
 
 test('dying interrupts the conversation and gets the last word', () => {
@@ -64,8 +71,8 @@ test('cutscene lines fit between each other and before the end', () => {
   for (const scene of Object.values(SCENES)) {
     const lines = scene.cues.filter((c) => c.say);
     lines.forEach(({ at, say }, i) => {
-      const end = at + C.clips[say.clip];
-      assert.ok(end <= (lines[i + 1]?.at ?? scene.seconds), `${say.clip} runs into the next line`);
+      const end = at + secondsOf(say);
+      assert.ok(end <= (lines[i + 1]?.at ?? scene.seconds), `${say.text} runs into the next line`);
     });
     assert.deepEqual(scene.cues.map((c) => c.at), scene.cues.map((c) => c.at).toSorted((a, b) => a - b));
   }
@@ -85,7 +92,8 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCRIPTS).flatMap((script) => script.CONVERSATIONS ?? []).flatMap((c) => c.lines),
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
-  for (const { clip } of spoken) assert.ok(C.clips[clip] > 0, `${clip} has no length`);
+  for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
+  for (const { who, clip } of spoken) assert.equal(Boolean(clip), who === 'boss', 'only Christian is heard');
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const file of Object.values(CONFIG.voice)) assert.ok(existsSync(asset(`voice/${file}`)), file);

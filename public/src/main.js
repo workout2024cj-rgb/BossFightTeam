@@ -5,6 +5,7 @@ import { createLocalInput } from './input/local-input.js';
 import { createRenderer, fitCanvas } from './render/renderer.js';
 import { buttonsFor } from './render/screens.js';
 import { ENDING, INTO, SCENES } from './scenes.js';
+import { secondsOf } from './script-parts.js';
 import { SCRIPTS } from './scripts.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { createWorld, step } from './sim/world.js';
@@ -81,7 +82,7 @@ function sceneLine() {
   if (!scene?.line) return null;
   const { who, clip, text, then = [], at } = scene.line;
   const time = modeTime - at;
-  if (time > CONFIG.christian.clips[clip]) return null;
+  if (time > secondsOf(scene.line)) return null;
   return { who, clip, text: then.filter(([when]) => time >= when).at(-1)?.[1] ?? text };
 }
 
@@ -238,7 +239,7 @@ function frame(now) {
     if (modeTime > CONFIG.screens.intro) startFight();
   }
   const line = mode === 'paused' ? null : sceneLine() ?? conversation?.line;
-  audio.updateMusic(scene ? 'fight' : musicMood(), world.boss.encore ? 3 : world.boss.enraged ? 2 : 1, Boolean(line));
+  audio.updateMusic(scene ? 'fight' : musicMood(), world.boss.encore ? 3 : world.boss.enraged ? 2 : 1, line?.who === 'boss');
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,
   });

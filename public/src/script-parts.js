@@ -1,5 +1,12 @@
 // Small pieces every script is built from.
+import { CONFIG } from './config.js';
+
+const { clips, subtitle } = CONFIG.christian;
+export const secondsOf = (line) => line.seconds ?? clips[line.clip];
 export const boss = (clip, text) => ({ who: 'boss', clip, text });
-export const knight = (clip, text) => ({ who: 'knight', clip, text });
+// The knight never speaks out loud: these are read, so longer ones stay up longer.
+export const knight = (text) => ({
+  who: 'knight', text, seconds: Math.max(subtitle.shortest, subtitle.base + subtitle.perLetter * text.length),
+});
 export const hit = (e) => e.type === 'bossHit';
 export const below = ({ boss: b }, part) => b.hp / b.maxHp < part;
