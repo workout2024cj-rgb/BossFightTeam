@@ -426,7 +426,7 @@ export const CONFIG = {
       weights: { close: { kick: 4, stomp: 2.5, sweep: 3 }, far: { kick: 4, stomp: 2.5, sweep: 1 } }, // once he is on stilts
     },
     juggler: {
-      name: 'The Amazing Lark', kj: true, maxHp: 1700, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      name: 'The Amazing Lark', kj: true, maxHp: 1950, healthPerExtra: 0.75, damagePerExtra: 0.15,
       weights: { close: { throw: 3, five: 3, ride: 2, pins: 2 }, far: { throw: 3, five: 3, ride: 2.5, pins: 2 } },
     },
     seal: {
@@ -473,8 +473,8 @@ export const CONFIG = {
       settle: 0.22, floats: 7, // seconds until it has come down to this height
       reflectSpeed: 340, reflectLife: 3,
       cannonball: { radius: 7, speed: 205, damage: 16, life: 4, bounces: 0, stagger: 0, hitDamage: 45, hitStagger: 20 },
-      ball: { radius: 7, speed: 175, damage: 14, life: 9, bounces: 2, stagger: 6, hitDamage: 34, hitStagger: 12 },
-      note: { radius: 7, speed: 150, damage: 14, life: 5, bounces: 0, stagger: 6, hitDamage: 34, hitStagger: 12 },
+      ball: { radius: 7, speed: 175, damage: 13, life: 9, bounces: 2, stagger: 6, hitDamage: 34, hitStagger: 12 },
+      note: { radius: 7, speed: 150, damage: 12, life: 5, bounces: 0, stagger: 6, hitDamage: 34, hitStagger: 12 },
       gel: { radius: 6, speed: 235, damage: 11, life: 3, bounces: 0, stagger: 0, hitDamage: 0, hitStagger: 9 },
     },
     // He bats a returned ball back once, faster, if you stand far enough away to see it coming.
@@ -487,6 +487,7 @@ export const CONFIG = {
     piano: {
       x: 240, y: 52, width: 64, // the keyboard
       pause: [0.5, 0.9], tough: 1.15, // balls hurt this much more
+      friends: 0.75, // together, a ball makes up for this share of his extra health
     },
     keys: 8, // the floor is this many strips wide
 
@@ -524,16 +525,16 @@ export const CONFIG = {
       five: { label: 'Five Balls', color: 'orange', windup: 0.95, count: 5, every: 0.36, lock: 0.12, punish: 1.3 },
       ride: {
         label: 'Ball Ride', color: 'red',
-        windup: 0.95, nextWindup: 0.68, lock: 0.3, speed: 310, halfWidth: 17, damage: 28, legs: 2, enragedLegs: 3, bow: 2.4,
+        windup: 0.95, nextWindup: 0.68, lock: 0.3, speed: 310, halfWidth: 17, damage: 25, legs: 2, enragedLegs: 3, bow: 2.4,
       },
       pins: {
         label: 'Fire Pins', color: 'red',
-        windup: 0.7, waves: 5, enragedWaves: 6, every: 0.5, perWave: 3, air: 1, radius: 21, gap: 12, damage: 18, punish: 1.4,
+        windup: 0.7, waves: 5, enragedWaves: 6, every: 0.5, perWave: 3, air: 1, radius: 21, gap: 12, damage: 16, punish: 1.4,
       },
       piano: { label: 'Piano', color: 'orange', windup: 0.7, notes: 6, every: 0.5, most: 5, spread: 0.5, punish: 0.8 },
       scale: {
         label: 'Scales', color: 'red', // one strip after the other, or every second one and then the rest
-        windup: 0.45, warning: 0.95, step: 0.2, chordGap: 0.8, chordChance: 0.5, chords: 3, damage: 20, punish: 0.9,
+        windup: 0.45, warning: 0.95, step: 0.2, chordGap: 0.8, chordChance: 0.5, chords: 3, damage: 18, punish: 0.9,
       },
       rifle: { label: 'Gel Rifle', color: 'orange', windup: 0.75, count: 3, enragedCount: 5, every: 0.36, lock: 0.14, punish: 1 },
       grenades: {
@@ -544,7 +545,7 @@ export const CONFIG = {
         label: 'Tackle', color: 'orange',
         windup: 0.8, lock: 0.24, speed: 390, length: 165, halfWidth: 13, damage: 22, stagger: 30, punish: 1.4,
       },
-      pushups: { label: 'Push-ups', color: 'red', windup: 0.85, count: 3, enragedCount: 4, gap: [0.68, 1], punish: 1.5 },
+      pushups: { label: 'Push-ups', color: 'red', windup: 0.85, count: 3, enragedCount: 4, every: 1.2, punish: 1.5 },
       shark: {
         label: 'KJ Shark', color: 'red',
         windup: 1.15, lock: 0.36, speed: 440, halfWidth: 16, length: 34, damage: 30, launches: 1, enragedLaunches: 2, nextWindup: 0.8,

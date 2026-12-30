@@ -29,7 +29,7 @@ export function spawnMinion(world) {
 
 export function stepMinions(world) {
   const { kj } = world;
-  kj.minionWait = Math.max(0, (kj.minionWait ?? 0) - TICK);
+  kj.minionWait = Math.max(0, kj.minionWait - TICK);
   for (const minion of kj.minions) if (!minion.dead) stepMinion(world, minion);
   kj.minions = kj.minions.filter((m) => !m.dead);
 }

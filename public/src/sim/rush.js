@@ -13,10 +13,12 @@ const R = CONFIG.player.rush;
 
 export function startSlow(world, p) {
   const { boss } = world;
-  if (world.slowTicks > 0 || p.rushCooldown > 0 || !boss || outOfReach(boss) || isBeaten(boss)) return;
-  world.slowTicks = toTicks(R.time);
+  // No rush gets through his armour, but there is time for a lot of gel.
+  const gel = Boolean(boss?.armored) && p.gel > 0;
+  if (world.slowTicks > 0 || p.rushCooldown > 0 || !boss || (outOfReach(boss) && !gel) || isBeaten(boss)) return;
+  world.slowTicks = toTicks(gel ? CONFIG.kj.gel.bulletTime : R.time);
   world.slowPhase = 0;
-  p.rush = R.hits;
+  p.rush = gel ? 0 : R.hits;
   p.parries = 0;
   p.rushCooldown = toTicks(R.cooldown);
   p.counterTicks = Math.max(p.counterTicks, world.slowTicks);

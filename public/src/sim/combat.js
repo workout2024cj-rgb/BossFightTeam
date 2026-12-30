@@ -49,7 +49,7 @@ export function freeze(world, seconds) {
 
 export function addDrama(world, amount) {
   const boss = world.boss;
-  if (!boss || world.kj || boss.divaTime > 0 || isBeaten(boss)) return;
+  if (!boss || boss.divaTime > 0 || isBeaten(boss)) return;
   boss.drama = clamp(boss.drama + amount, 0, B.drama.max);
   if (boss.drama >= B.drama.max) {
     boss.divaTime = B.drama.divaTime;
@@ -92,7 +92,8 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       addDrama(world, B.drama.onParry);
       addHype(world, p, H.parry);
       addStyle(world, p, S.parry);
-      if (++p.parries >= P.rush.parries) startSlow(world, p);
+      // His five balls have a reward of their own, see `encore` in kj/shots.js.
+      if (++p.parries >= P.rush.parries && !attack.volley) startSlow(world, p);
       freeze(world, CONFIG.hitStop.parry);
       world.events.push({ type: 'parry', player: p.id, x: p.x, y: p.y, angle: p.facing });
       parried.push(p);

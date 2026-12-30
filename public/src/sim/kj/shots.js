@@ -1,7 +1,7 @@
 // Everything he throws or fires. A parry sends any of it back.
 
 import { CONFIG, TICK } from '../../config.js';
-import { bruiseBoss, hitPlayers } from '../combat.js';
+import { addStagger, bruiseBoss, hitPlayers } from '../combat.js';
 import { addHype } from '../crowd.js';
 import { angleTo, distance, touches } from '../geometry.js';
 import { random } from '../random.js';
@@ -99,19 +99,20 @@ function arrive(world, shot, angle) {
   }
   if (batsBack(world, shot)) return;
   const { hitDamage, hitStagger } = S[shot.kind];
-  const times = (shot.rally ? K.rally.bonus : 1) * (boss.piano ? K.piano.tough : 1);
+  const times = (shot.rally ? K.rally.bonus : 1) * (boss.piano ? K.piano.tough * (1 + (world.toughness - 1) * K.piano.friends) : 1);
   world.events.push({ type: 'shotHit', kind: shot.kind, player: shot.by, x: boss.x, y: boss.y, rally: shot.rally });
+  if (boss.armored) return addStagger(world, hitStagger);
   bruiseBoss(world, { damage: Math.round(hitDamage * times), stagger: hitStagger * times, by: shot.by, angle, thrown: true });
   encore(world, shot);
 }
 
 // The angrier he is, the likelier. Never at someone too close to see it coming.
 function batsBack(world, shot) {
-  const { boss, kj } = world;
+  const { boss } = world;
   const { below, chance, speed, room } = K.rally;
   const p = world.players.find((q) => q.id === shot.by && q.state !== 'dead');
   const share = boss.hp / boss.maxHp;
-  if (shot.kind !== 'ball' || shot.rally || !p || share > below || boss.stunned || boss.state === 'kneel') return false;
+  if (shot.kind !== 'ball' || shot.rally || shot.volley || !p || share > below || boss.stunned || boss.state === 'kneel') return false;
   if (distance(p, boss) < room || random(world) >= chance[0] + (chance[1] - chance[0]) * (1 - share / below)) return false;
   const batted = fireShot(world, 'ball', boss, angleTo(boss, p), { speed: S.ball.speed * speed, color: shot.color, rally: 1, bounces: 0, height: 12 });
   world.events.push({ type: 'ballBat', x: batted.x, y: batted.y, color: batted.color });
@@ -126,7 +127,7 @@ function encore(world, shot) {
   kj.volley = null;
   const p = world.players.find((q) => q.id === shot.by);
   if (p) addHype(world, p, K.encore.hype);
-  if (!boss.piano) boss.stagger = Math.min(CONFIG.boss.stagger.max, boss.stagger + K.encore.stagger);
+  addStagger(world, K.encore.stagger);
   world.events.push({ type: 'encore', player: shot.by, x: boss.x, y: boss.y });
 }
 

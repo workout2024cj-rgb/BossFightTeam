@@ -2,7 +2,7 @@
 import { CONFIG } from '../public/src/config.js';
 import { bossSpeed } from '../public/src/sim/boss.js';
 import { angleTo, distance, touches } from '../public/src/sim/geometry.js';
-import { cannonLane, kickArc, stabLane, stompSpot, sweepArc } from '../public/src/sim/kj/shapes.js';
+import { blastSpot, keyStrip, kickArc, rideLane, sharkLane, stabLane, stompSpot, sweepArc, tackleLane } from '../public/src/sim/kj/shapes.js';
 
 const K = CONFIG.kj;
 const A = K.attacks;
@@ -10,6 +10,19 @@ const { arena } = CONFIG;
 const RING_SPEED = CONFIG.boss.attacks.note.ringSpeed;
 
 const REACH = 7; // room to leave around a marker
+
+// How far to walk sideways so that no key ever strikes where he is by then. Null when it is too late for that.
+function quietKey(keys, p) {
+  const safe = (dx) => keys.every((key) => {
+    const strip = keyStrip(key);
+    const x = p.x + Math.sign(dx) * Math.min(Math.abs(dx), Math.max(0, key.warning - key.time - 0.05) * 88);
+    return Math.abs(x - strip.x) > strip.halfWidth + 5;
+  });
+  for (let far = 0; far < 130; far += 4) {
+    for (const dx of [far, -far]) if (p.x + dx > arena.left + 6 && p.x + dx < arena.right - 6 && safe(dx)) return dx;
+  }
+  return null;
+}
 
 export function playLark(world, p, kit) {
   const { input, go, act, reacts, once, wayOut, sidestep, pacifist, holdHeavy } = kit;
@@ -46,11 +59,43 @@ export function playLark(world, p, kit) {
     if (orange((far - shot.radius - 4) / speed, shot, `${shot.bounces}`)) return act('parry');
   }
 
+  if (a?.name === 'tackle' && a.locked && a.left) {
+    const lane = tackleLane(b);
+    const until = (a.phase === 'windup' ? left : 0) + (gap - A.tackle.halfWidth - 4) / (A.tackle.speed * bossSpeed(b));
+    if (touches(lane, p.x, p.y, 5) && orange(Math.max(0, until), a, 'tackle')) return act('parry');
+  }
+
+  // Charges: aside, with a roll at the last moment
+  const { shark } = kj;
+  if (kj.keys.length && reacts(kj.keys[0], 'keys')) {
+    const goal = quietKey(kj.keys, p);
+    const mine = kj.keys.find((k) => touches(keyStrip(k), p.x, p.y, 5) && k.warning - k.time < 0.1);
+    if (goal === null && mine && p.state !== 'roll') {
+      const next = kj.keys.find((k) => k.index === mine.index + 1); // roll to where it has already struck
+      go(next || p.x > arena.right - 60 ? Math.PI : 0);
+      return act('roll');
+    }
+    if (goal) go(goal > 0 ? 0 : Math.PI);
+    if (goal) return watching && !kj.keys.some((k) => k.warning - k.time < 0.5) ? { ...input, move: { x: 0, y: 0 } } : input;
+  }
+  const charge = a?.name === 'ride' && a.locked && a.left > 0 ? { lane: rideLane(b), speed: A.ride.speed * bossSpeed(b), wait: a.phase === 'windup' ? left : 0, key: `ride${a.index}` } :
+    shark?.state === 'warn' && a?.name === 'shark' ? { lane: sharkLane(shark), speed: A.shark.speed, wait: left, key: `shark${a.index}` } :
+      shark?.state === 'charge' && !shark.by ? { lane: { ...sharkLane(shark), x: shark.x, y: shark.y, length: shark.left }, speed: A.shark.speed, wait: 0, key: `shark${a?.index}` } : null;
+  if (charge && touches(charge.lane, p.x, p.y, 8) && reacts(a ?? shark, charge.key)) {
+    const arrives = charge.wait + (Math.hypot(p.x - charge.lane.x, p.y - charge.lane.y) - charge.lane.halfWidth) / charge.speed;
+    go(sidestep(p, charge.lane, Math.PI / 2));
+    if (arrives < 0.12 && once(a ?? shark, charge.key)) return act('roll');
+    return input;
+  }
+
   // Red: out of the marker on foot, or with a roll when it gets tight
   const reds = [];
   const red = (shape, until, threat, key) => { if (until > -0.05) reds.push({ shape, until, threat, key }); };
   if (a?.phase === 'windup' && a.name === 'stomp') red(stompSpot(b), left, a, `stomp${a.index}`);
   if (a?.phase === 'windup' && a.name === 'sweep') red(sweepArc(b), left, a, `sweep${a.index}`);
+  for (const g of kj.grenades) red(blastSpot(g), g.air + g.fuse - g.time, g, 'blast');
+  const ringSoon = gap < 40 && (a?.name === 'pushups' || a?.name === 'stomp') && left < 0.05;
+  if (ringSoon && reacts(a, `up${a.index}`) && once(a, `up${a.index}`)) { go(angleTo(p, b)); return act('roll'); }
   for (const ring of world.rings) {
     const until = (distance(p, ring) - ring.radius) / RING_SPEED;
     if (until > 0 && until < 0.1 && reacts(ring)) { go(sidestep(p, ring, 0)); return act('roll'); }
@@ -76,8 +121,30 @@ export function playLark(world, p, kit) {
     go(angleTo(p, friend));
     return input;
   }
+  if (b.state === 'santa') return act('bow');
   if (pacifist) return input;
   if (p.counterTicks && !b.perched && !b.armored && gap < 150 && reacts(b.usedAt, `counter${b.attackCount}`)) return act('light');
+
+  // Whatever is flying about, he can always shoot
+  if (b.armored) {
+    const stranded = shark && ['flop', 'gone'].includes(shark.state) && !shark.whacked && p.stamina > 30;
+    const blaster = !p.gel && kj.blasters.slice().sort((x, y) => distance(p, x) - distance(p, y))[0];
+    if (stranded && distance(p, shark) < 110 && !world.rings.length && b.state !== 'attack') {
+      input.aim = { x: shark.x, y: shark.y };
+      if (distance(p, shark) > 32) go(angleTo(p, shark));
+      else if (free) return act('light');
+      return input;
+    }
+    if (p.hp <= 50 && p.heals && p.state === 'move' && (b.state === 'recover' && b.wait - b.time > 1.05)) return act('heal');
+    if (blaster) go(angleTo(p, blaster));
+    else if (p.gel) {
+      if (gap > 130) go(angleTo(p, b));
+      else if (gap < 70) go(wayOut(p, [{ kind: 'circle', x: b.x, y: b.y, radius: 70 }], b)?.angle ?? 0);
+      if (p.state === 'move' && !p.burst && reacts(b.usedAt, `shoot${b.attackCount}`)) return act('light');
+      return input;
+    }
+    if (blaster) return input;
+  }
 
   const quiet = !kj.shots.some((s) => s.state === 'out') && !kj.cannons.length && !world.rings.length;
   const down = b.state === 'kneel' || b.state === 'downed';
@@ -96,6 +163,11 @@ export function playLark(world, p, kit) {
     return act('light');
   }
 
+  if (b.piano) { // the middle of the room is the best place to see everything coming
+    const spot = { x: 240, y: 170 };
+    if (distance(p, spot) > 30) go(angleTo(p, spot));
+    return input;
+  }
   if (b.perched) {
     const spot = { x: K.balcony.x, y: arena.top + 12 };
     input.aim = { x: p.x, y: arena.top - 10 };

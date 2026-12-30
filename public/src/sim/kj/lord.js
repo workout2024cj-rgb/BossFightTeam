@@ -5,7 +5,7 @@ import { spawnRing } from '../attacks.js';
 import { hitPlayers, inTurn, living } from '../combat.js';
 import { angleDiff, angleTo, clamp, distance } from '../geometry.js';
 import { between, random } from '../random.js';
-import { byDistance, chooseAttack, interrupt, rest, setState, walk } from './lark.js';
+import { byDistance, interrupt, rest, setState, walk } from './lark.js';
 import { spawnMinion } from './minions.js';
 import { kickArc, stompSpot, sweepArc } from './shapes.js';
 import { fireShot } from './shots.js';
@@ -32,7 +32,6 @@ const HIGH = arena.top - K.balcony.y;
 export const lord = {
   enter(world, boss) {
     world.kj.wall = createWall(world);
-    world.kj.minionWait = 0;
     Object.assign(boss, { ...K.balcony, state: 'perch', perched: true, falls: 0 });
   },
 
@@ -60,11 +59,6 @@ export const lord = {
   },
 
   states: {
-    perch(world, boss, target) {
-      boss.facing = angleTo(boss, target);
-      if (boss.time >= boss.wait) chooseAttack(world, boss, target);
-    },
-
     fall(world, boss) {
       const t = boss.time / K.fall.time;
       boss.y = glide(K.balcony.y, K.fall.y, t);
@@ -175,8 +169,8 @@ export const lord = {
         if (a.time < a.windup) return;
         world.events.push({ type: 'stiltStomp', x: boss.x, y: boss.y });
         hitPlayers(world, a, stompSpot(boss), { damage: A.stomp.damage, parryable: false });
-        // The ring starts at the edge of the circle, for whoever was not in it.
-        Object.assign(spawnRing(world, boss), { radius: A.stomp.radius, done: [...a.done] });
+        // The ring is for whoever was not in the circle. It starts in the middle, so they see it coming.
+        Object.assign(spawnRing(world, boss), { radius: 1, done: [...a.done] });
         if (++a.index >= a.stomps) return { recover: A.stomp.punish };
         Object.assign(a, { time: 0, windup: between(world, A.stomp.gap), done: [] });
       },

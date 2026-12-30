@@ -25,3 +25,22 @@ export const stompSpot = (boss) => circle(boss, A.stomp.radius);
 
 export const sweepArc = (boss) =>
   ({ kind: 'arc', x: boss.x, y: boss.y, range: A.sweep.range, angle: boss.attack.angle, halfAngle: A.sweep.halfAngle });
+
+export const rideLane = (boss) =>
+  ({ kind: 'lane', x: boss.x, y: boss.y, angle: boss.attack.angle, length: boss.attack.left, halfWidth: A[boss.attack.name].halfWidth });
+
+export const tackleLane = rideLane;
+
+// Where his next throw, note or shot goes: his attack's angle, as far as the first wall
+export const throwLane = (boss, radius = K.shots.ball.radius) =>
+  ({ kind: 'lane', x: boss.x, y: boss.y, angle: boss.attack.angle, length: wallDistance(boss, boss.attack.angle, radius), halfWidth: radius });
+
+export const blastSpot = (grenade) => circle(grenade.to, grenade.radius);
+
+// One key of the floor. Its round ends lie outside the walls.
+export const keyStrip = (key) => {
+  const half = (arena.right - arena.left) / K.keys / 2;
+  return { kind: 'lane', x: arena.left + half * (key.index * 2 + 1), y: arena.top - half, angle: Math.PI / 2, length: arena.bottom - arena.top + half * 2, halfWidth: half };
+};
+
+export const sharkLane = ({ from, angle, length, halfWidth }) => ({ kind: 'lane', ...from, angle, length, halfWidth });

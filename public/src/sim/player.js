@@ -3,6 +3,7 @@ import { addDrama, isBeaten, offend, outOfReach, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { useItem } from './items.js';
+import { isArmed, pullTrigger, stepTrigger } from './kj/gel.js';
 import { canRush, finishRush, holdSlow, rushPath } from './rush.js';
 import { stepStyle } from './style.js';
 import { inPuddle } from './stages/chud.js';
@@ -44,6 +45,9 @@ export function createPlayer(id, x, y, slot = 0) {
     counterTicks: 0, // time left to turn a last-moment dodge into a counter
     item: null, // the kind in his pocket, see items.js
     boost: 0, // seconds left of the preworkout
+    gel: 0, // shots left in the gel blaster, see kj/gel.js
+    burst: 0, // of which this click still has to fire
+    gelTicks: 0, // until the next one
     buffer: null, // { action, ticksLeft, refused }
   };
 }
@@ -71,6 +75,7 @@ export function stepPlayer(world, p, input) {
   p.stateTicks++;
   keepInArena(p, C.bodyRadius);
   act(world, p);
+  stepTrigger(world, p);
 
   if (p.safeTicks > 0) p.safeTicks--;
   if (p.bowCooldown > 0) p.bowCooldown--;
@@ -114,7 +119,7 @@ function finishState(world, p, input) {
 const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !outOfReach(boss) && !isBeaten(boss);
 
 function canStart(world, p, action) {
-  if (p.state === 'move') return true;
+  if (p.state === 'move') return action !== 'light' || (!p.burst && !p.gelTicks);
   if (p.state === 'roll') return action === 'light' && canCounter(world, p) && p.stateTicks >= toTicks(C.roll.invincible);
   if (p.state === 'charge' || p.state === 'revive') return action === 'roll' || action === 'parry';
   if (['light', 'heavy', 'counter', 'rush'].includes(p.state)) {
@@ -153,6 +158,11 @@ function tryAction(world, p, input) {
       emit('roll');
       break;
     case 'light': {
+      if (isArmed(world, p)) {
+        face();
+        pullTrigger(p);
+        break;
+      }
       if (canCounter(world, p)) {
         startCounter(world, p, p.buffer.onBeat);
         emit('counter', { rush: canRush(world, p) });
@@ -335,7 +345,7 @@ const STILL = { x: 0, y: 0 };
 
 function move(world, p, input) {
   const pace = (p.boost > 0 ? CONFIG.items.preworkout.walk : 1) *
-    (inPuddle(world, p) ? CONFIG.boss.attacks.cans.puddle.slow : 1);
+    (inPuddle(world, p) ? CONFIG.boss.attacks.cans.puddle.slow : 1) * (p.burst ? CONFIG.kj.gel.walk : 1);
   switch (p.state) {
     case 'roll': moveRoll(p); break;
     case 'move': walk(p, input.move, pace); break;

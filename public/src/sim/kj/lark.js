@@ -12,6 +12,7 @@ import { endSlow } from '../rush.js';
 import { juggler } from './juggler.js';
 import { lord } from './lord.js';
 import { seal } from './seal.js';
+import { flop } from './shark.js';
 
 const K = CONFIG.kj;
 const B = CONFIG.boss;
@@ -23,15 +24,22 @@ const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount'];
 const nothingAbout = () => ({ minions: [], shots: [], cannons: [], grenades: [], shark: null, keys: [] });
 
 export function enterLark(world) {
-  world.kj = { wall: null, gels: [], blasters: [], ...nothingAbout() };
+  world.kj = {
+    wall: null, gels: [], blasters: [], ...nothingAbout(),
+    minionWait: 0, // seconds until one of them may attack
+    blasterIn: K.blaster.first, // seconds until the next blaster
+    volley: null, // how many of his five balls came back
+  };
   Object.assign(world.boss, { perched: false, stilts: false, piano: false, armored: false, air: 0 });
-  formOf(world).enter(world, world.boss);
+  formOf(world).enter?.(world, world.boss);
 }
 
 // Everything that could still hurt someone
 export function clearLark(world) {
   clearHazards(world);
-  Object.assign(world.kj, nothingAbout(), { minions: world.kj.minions });
+  const { shark, minions } = world.kj;
+  Object.assign(world.kj, nothingAbout(), { minions, shark });
+  if (shark && !shark.by && ['warn', 'charge'].includes(shark.state)) flop(world, shark);
   for (const minion of world.kj.minions) Object.assign(minion, { state: 'flee', time: 0 });
 }
 
@@ -53,6 +61,10 @@ export function stepLark(world, target) {
     if (boss.hp <= 0) return collapse(world, boss);
     if (boss.stagger >= B.stagger.max) kneel(world, boss);
   }
+  if (boss.divaTime > 0) {
+    boss.divaTime = Math.max(0, boss.divaTime - TICK);
+    boss.drama = (boss.divaTime / B.drama.divaTime) * B.drama.max;
+  }
   boss.sinceHit += TICK;
   const drain = form.drain ?? B.stagger.drainPerSecond;
   if (boss.sinceHit > B.stagger.drainDelay) boss.stagger = Math.max(0, boss.stagger - drain * TICK);
@@ -69,7 +81,7 @@ export function stepLark(world, target) {
 }
 
 function collapse(world, boss) {
-  setState(boss, 'dead', { stagger: 0, enraged: true, perched: false, piano: false, armored: false, air: 0, chained: false });
+  setState(boss, 'dead', { stagger: 0, drama: 0, divaTime: 0, enraged: true, perched: false, piano: false, armored: false, air: 0, chained: false });
   interrupt(world);
   world.kj.minions = [];
   world.kj.blasters = [];
@@ -86,6 +98,12 @@ function kneel(world, boss) {
 }
 
 const STATES = {
+  // On the balcony, or at the keyboard
+  perch(world, boss, target) {
+    boss.facing = angleTo(boss, target);
+    if (boss.time >= boss.wait) chooseAttack(world, boss, target);
+  },
+
   stalk(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
     if (distance(boss, target) > 80) walk(boss, boss.facing, B.walkSpeed * dt);
@@ -117,7 +135,7 @@ const STATES = {
 };
 
 export function rest(world, boss, pause = K.pause) {
-  setState(boss, boss.perched && !boss.piano ? 'perch' : 'stalk', { wait: between(world, pause), chained: false });
+  setState(boss, boss.perched ? 'perch' : 'stalk', { wait: between(world, pause), chained: false });
   boss.strafe = random(world) < 0.5 ? -1 : 1;
   boss.targetId = null;
 }

@@ -6,6 +6,7 @@ import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
 import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
+import { stepGels } from './kj/gel.js';
 import { stepLarkHazards } from './kj/hazards.js';
 import { enterLark, stepLark } from './kj/lark.js';
 import { highFives, stepItems } from './items.js';
@@ -65,6 +66,7 @@ export function step(world, inputs) {
   for (const p of world.players) stepPlayer(world, p, clean(p));
   if (!world.boss) return;
   highFives(world);
+  if (world.kj) stepGels(world);
 
   if (!stepSlow(world)) {
     const target = chooseTarget(world);

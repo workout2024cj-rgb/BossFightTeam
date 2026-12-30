@@ -5,6 +5,7 @@ import { freeze } from '../combat.js';
 import { angleTo, touches } from '../geometry.js';
 import { addStyle } from '../style.js';
 import { killMinion } from './minions.js';
+import { isStranded, whackShark } from './shark.js';
 import { damageWall, reachesWall } from './wall.js';
 
 const K = CONFIG.kj;
@@ -21,6 +22,10 @@ export function swordHitsProps(world, p, swing, shape) {
     addStyle(world, p, CONFIG.style.light);
     freeze(world, swing.heavy ? CONFIG.hitStop.heavy : CONFIG.hitStop.light);
     damageWall(world, swing.damage * K.wall.sword, p.id);
+  }
+  if (isStranded(kj.shark) && touches(shape, kj.shark.x, kj.shark.y, K.attacks.shark.hurtRadius)) {
+    freeze(world, CONFIG.hitStop.heavy);
+    whackShark(world, p);
   }
   if (boss.armored && !swing.done.includes('boss') && touches(shape, boss.x, boss.y, CONFIG.boss.hurtRadius)) {
     swing.done.push('boss');
