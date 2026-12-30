@@ -341,7 +341,7 @@ export const CONFIG = {
 
   // See render/camera.js
   camera: {
-    zoom: { close: 1.09, slow: 1.26, rush: 1.36, kneel: 1.14, execute: 1.3, victory: 1.5, death: 1.3 },
+    zoom: { close: 1.09, slow: 1.26, rush: 1.36, kneel: 1.14, execute: 1.3, mom: 1.45, victory: 1.5, death: 1.3 },
     near: 60, far: 190, // distance between player and boss at which it is nearest and widest
     zoomIn: 9, zoomOut: 5, follow: 6, shakeFade: 7, // rates: higher is quicker
     beat: { base: 0.012, zoom: 0.008, drop: 1.3, sway: 5, lean: 0.007, styled: 0.9 }, // `styled`: how much more at full style
@@ -425,6 +425,17 @@ export const CONFIG = {
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
 
   // Christian's recordings, in public/assets/voice/. The knight has no voice, only subtitles.
+  // Once in the Chud fight he yells for his mom, and regrets it: she yells back down the stairs,
+  // and he can only stand there and take it.
+  mom: {
+    below: 0.7, // share of his health
+    after: 4, // seconds from his yell until she can turn up
+    time: 13.4, // seconds: her yelling and his answer
+    talks: 9.1, // her part of it
+    stairs: { x: 70, y: 66 },
+    yells: [0.9, 1.75, 3.05, 3.8, 4.4, 4.75, 6, 6.65, 7.2, 9], // her loudest words
+  },
+
   christian: {
     grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
     hitGruntChance: 0.35,
@@ -437,6 +448,7 @@ export const CONFIG = {
     },
     // Seconds each line lasts
     clips: {
+      'mom/shower': 9.1, 'chud/supps': 3.68, 'chud/soap': 3.95,
       'chud/armor': 1.41, 'chud/banned': 4.34, 'chud/casual': 2.30, 'chud/chair': 1.52, 'chud/church': 1.54,
       'chud/cry_1': 1.10, 'chud/cry_2': 1.23, 'chud/cry_3': 3.89, 'chud/gg': 1.80, 'chud/hydration': 1.62, 'chud/kittens': 8.15,
       'chud/lag': 1.67, 'chud/laundry': 2.40, 'chud/lit': 4.44, 'chud/longsword': 2.80, 'chud/pushup': 2.27,

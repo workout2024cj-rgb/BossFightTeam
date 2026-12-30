@@ -152,6 +152,7 @@ export function createHud(localId, fight) {
 
   function portraitFace(boss) {
     if (boss.state === 'fetch') return 'happy';
+    if (boss.state === 'mom') return 'crying';
     if (['kneel', 'dead'].includes(boss.state)) return 'crying';
     if (boss.stunned || ouch > 0.06) return 'staggered';
     if (boss.attack?.name === 'note') return 'singing';

@@ -43,6 +43,9 @@ export function createConversation(script) {
         if (event.type === 'victory') { for (const item of script) played.add(item.id); waiting = []; }
       }
 
+      const rude = waiting.find((w) => w.talk.interrupts);
+      if (rude) return begin(rude.talk);
+
       if (current) {
         current.time += TICK;
         if (current.time < secondsOf(current.lines[current.index]) + talk.pause) return null;

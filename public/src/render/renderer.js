@@ -17,6 +17,7 @@ import { drawNameTag, drawRollBall, drawShadow, drawWarrior } from './player-vie
 import { buildBasement } from './basement.js';
 import { createCamera } from './camera.js';
 import { createChat } from './chat.js';
+import { drawMom } from './mom.js';
 import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
 import { createCutscenes } from './cutscenes.js';
@@ -162,6 +163,7 @@ export function createRenderer(canvas, localId) {
     drawAmbience(ctx, fight, clock);
     drawBeatLight(ctx, fight, camera.nod);
     drainRoom(ctx, drained);
+    if (world.boss?.state === 'mom') drawMom(ctx, world.boss.time);
     if (mood.fall < 1.7) drawFinalLight(ctx, world.boss);
     markers.drawFloor(ctx, world, clock);
     drawProjectileShadows(ctx, world);
@@ -306,6 +308,7 @@ export function createRenderer(canvas, localId) {
     },
 
     afterStep(world, talking = false) {
+      if (world.boss?.state === 'mom' && CONFIG.mom.yells.some((at) => world.boss.time >= at && world.boss.time - TICK < at)) camera.kick(5);
       for (const event of world.events) {
         effects.handle(event);
         camera.handle(event, localId);

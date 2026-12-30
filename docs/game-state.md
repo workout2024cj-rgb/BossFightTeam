@@ -82,6 +82,9 @@ is a world of its own, with a cutscene in between.
 - **Style** (`sim/style.js`): `p.style` 0 to 100, ranks D to S, up to 15% more damage. Goes up with hits, parries and dodges, fades, and drops when hurt. Event `rankUp {rank}`.
   The browser marks a press made on the beat of the song with `beat: true`; such a hit gives extra style, not damage. `bossHit` carries `kind` and `onBeat`.
 
+- **Mom** (chud only, once): below 70% health he yells for her (`callsMom`). From 4 s later, as soon as he is between attacks, `boss.state` is `mom` for
+  `CONFIG.mom.time`: he can't move, attack or be staggered, only hit. Events `mom` (the music stops) and `momLeaves` (it starts again).
+
 ## Presentation (never in the simulation)
 
 `feel.js` decides on slow motion (solo only), short picture freezes (online) and black impact frames. `render/camera.js` follows the fight and moves with

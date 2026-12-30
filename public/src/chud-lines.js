@@ -1,11 +1,26 @@
 // The script for Christian's fight. `CONVERSATIONS` are spoken with recorded clips;
 // everything else is written, so it never pretends to be a recording.
 
-import { below, boss, hit, knight } from './script-parts.js';
+import { below, boss, hit, knight, mom } from './script-parts.js';
 
 // Each is played once per fight. `when` gets every event and the world. `within` is how many
 // seconds it may wait for its turn; after that it no longer fits and can come up again.
 export const CONVERSATIONS = [
+  {
+    id: 'supps', interrupts: true, within: 2, when: (e) => e.type === 'callsMom',
+    lines: [boss('chud/supps', 'MOM! Grab my Gamer Supps from upstairs! I need it NOW!')],
+  },
+  {
+    id: 'mom', interrupts: true, within: 2, when: (e) => e.type === 'mom', // her part and his answer last CONFIG.mom.time
+    lines: [
+      {
+        ...mom('mom/shower', 'CHRISTIAN! Your butt rash cream just arrived!'),
+        then: [[3.3, 'You need to get up here and get it RIGHT NOW!'], [5.0, 'Also, take a SHOWER! I can smell you all the way from up here,'], [7.85, 'you stinky little sh-']],
+      },
+      boss('chud/soap', "Mom! I told you, I can't shower until my Sydney Sweeney bathwater soap arrives!"),
+      knight('I can come back later.'),
+    ],
+  },
   { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('chud/gg', 'GG. Easy. Uninstall, bud.'), knight('Beaten by a man in socks.')] },
   {
     id: 'subway', urgent: true, within: 1, when: (e) => e.type === 'staggered',
@@ -35,7 +50,7 @@ export const CONVERSATIONS = [
     lines: [knight('Your mother let me in.'), boss('chud/church', 'She said you were from the church!')],
   },
   {
-    id: 'laundry', within: 4, when: (e) => e.type === 'ovation',
+    id: 'rolls', within: 4, when: (e, world) => e.type === 'ovation' && world.boss.mom === null,
     lines: [boss('chud/laundry', "MOM! When's the laundry gonna be ready?"), knight('She likes me more.')],
   },
   { id: 'lag', within: 1.5, when: (e) => e.type === 'parry', lines: [boss('chud/lag', 'LAG! That was literally LAG!')] },
@@ -64,6 +79,9 @@ export const LINES = {
 // His stream chat, by what just happened. The quiet ones fill the gaps.
 export const CHAT_NAMES = ['xX_Greg_Xx', 'KittenOfTheWeek', 'NotHisMom', 'mod_applicant9', 'BigToeTony', 'LurkerDave', 'pizza_rat', 'Sir_Types_Alot', 'HisActualMom'];
 export const CHAT = {
+  callsMom: ['he said NOW', 'not the mom yell', 'bro has a butler'],
+  mom: ['MOM???', 'BUTT RASH CREAM LMAOOO', 'CLIP IT CLIP IT CLIP IT', 'take a shower bro', 'HE IS IN HER BASEMENT'],
+  momLeaves: ['never recovering from this', 'mom diff', 'she is the real boss'],
   lagBlink: ['his wifi', 'BRO IS BUFFERING', 'teleporting on 900 ping'],
   canBurst: ['that is his whole week of sleep', 'carpet: destroyed'],
   airhorn: ['MY EARS', 'AIRHORN DIFF', 'headphone users rip'],

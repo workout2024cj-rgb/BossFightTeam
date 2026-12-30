@@ -21,12 +21,13 @@ export function createBoss(world, x, y) {
     drama: 0,
     divaTime: 0,
     enraged: false, // below 40% health: Act II
-    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fetch | dead
+    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fetch | mom | dead
     time: 0,
     wait: 1,
     attack: null, // { name, phase, time, windup, ... }
     lastAttack: null,
     repeats: 0,
+    mom: null, // seconds until she turns up once he has yelled for her, then 'came'
     attackCount: 0,
     usedAt: {}, // attack name -> attackCount when he last used it
     chained: false, // is this the second attack of a chain?
@@ -52,7 +53,7 @@ export function stepBoss(world, target) {
     return;
   }
 
-  if (!boss.enraged && boss.hp < boss.maxHp * B.enragedBelow) {
+  if (!boss.enraged && boss.state !== 'mom' && boss.hp < boss.maxHp * B.enragedBelow) {
     boss.enraged = true;
     world.events.push({ type: 'enraged' });
   }
@@ -65,6 +66,17 @@ export function stepBoss(world, target) {
     clearHazards(world);
     world.events.push({ type: 'staggered', x: boss.x, y: boss.y });
   }
+  if (world.fight === 'chud' && boss.mom === null && boss.hp < boss.maxHp * CONFIG.mom.below) {
+    boss.mom = CONFIG.mom.after;
+    world.events.push({ type: 'callsMom', x: boss.x, y: boss.y });
+  } else if (boss.mom > 0) boss.mom = Math.max(0, boss.mom - TICK);
+  if (momComes(world, boss)) {
+    boss.mom = 'came';
+    setState(boss, 'mom', { chained: false, chainNext: false });
+    clearHazards(world);
+    for (const cat of world.cats) Object.assign(cat, { state: 'flee', time: 0 });
+    world.events.push({ type: 'mom', ...CONFIG.mom.stairs });
+  }
   boss.sinceHit += TICK;
   if (boss.sinceHit > B.stagger.drainDelay) boss.stagger = Math.max(0, boss.stagger - B.stagger.drainPerSecond * TICK);
 
@@ -76,11 +88,15 @@ export function stepBoss(world, target) {
   }
 
   // Being staggered or stunned lasts its full time, however fast he is.
-  const dt = boss.state === 'kneel' || boss.stunned ? TICK : TICK * bossSpeed(boss);
+  const dt = ['kneel', 'mom'].includes(boss.state) || boss.stunned ? TICK : TICK * bossSpeed(boss);
   boss.time += dt;
   STATES[boss.state]?.(world, boss, target, dt);
   keepInArena(boss, B.bodyRadius);
 }
+
+// Only between two attacks, so that nobody dodges for nothing
+const momComes = (world, boss) =>
+  boss.mom === 0 && ['stalk', 'approach', 'recover'].includes(boss.state) && !boss.stunned && !world.slowTicks;
 
 function collapse(world, boss) {
   setState(boss, 'dead', {
@@ -143,6 +159,13 @@ const STATES = {
 
   taunt(world, boss) { rest(world, boss); },
 
+  mom(world, boss) {
+    boss.facing = angleTo(boss, CONFIG.mom.stairs);
+    if (boss.time < CONFIG.mom.time) return;
+    world.events.push({ type: 'momLeaves', ...CONFIG.mom.stairs });
+    rest(world, boss);
+  },
+
   // He runs to the ball, then sits down with it and forgets all about you.
   fetch(world, boss) {
     const { ball } = world;
@@ -178,7 +201,7 @@ export function distract(world) {
 // An airhorn. Whatever he was up to is over, unless he is already helpless. Returns whether he heard it.
 export function startle(world, { stun, stagger }) {
   const { boss } = world;
-  if (boss.hp <= 0 || ['kneel', 'dead'].includes(boss.state)) return false;
+  if (boss.hp <= 0 || ['kneel', 'mom', 'dead'].includes(boss.state)) return false;
   addStagger(world, stagger);
   for (const cat of world.cats) Object.assign(cat, { state: 'flee', time: 0 });
   if (boss.stunned || boss.state === 'fetch') return true;
@@ -190,7 +213,7 @@ export function startle(world, { stun, stagger }) {
 // The end of a rush: he loses his footing and his plan, unless he is helpless already.
 export function staggerBack(world, seconds) {
   const { boss } = world;
-  if (boss.hp <= 0 || boss.stunned || ['kneel', 'dead', 'fetch'].includes(boss.state)) return;
+  if (boss.hp <= 0 || boss.stunned || ['kneel', 'mom', 'dead', 'fetch'].includes(boss.state)) return;
   clearHazards(world);
   setState(boss, 'recover', { wait: seconds, stunned: true, chained: false, chainNext: false });
 }

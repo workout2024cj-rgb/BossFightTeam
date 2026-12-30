@@ -54,7 +54,7 @@ export function addDrama(world, amount) {
 
 export function addStagger(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.state === 'kneel' || isBeaten(boss)) return;
+  if (!boss || ['kneel', 'mom'].includes(boss.state) || isBeaten(boss)) return;
   boss.sinceHit = 0;
   boss.stagger = Math.min(B.stagger.max, boss.stagger + amount / world.toughness);
 }

@@ -314,6 +314,8 @@ function tick() {
   audio.play(world.events);
   feel.handle(world.events, { me: session?.me ?? LOCAL_ID, online: inOnlineGame() });
   if (line) audio.say(line);
+  if (world.events.some((e) => e.type === 'mom')) audio.stopTrack(); // even the music is scared of her
+  if (world.events.some((e) => e.type === 'momLeaves')) audio.playTrack(fight, CONFIG.music[fight].start);
   if (mode === 'fight' && world.outcome && !inOnlineGame()) {
     if (world.outcome === 'win') stats.time += world.tick * TICK; // all stages together
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
@@ -365,7 +367,7 @@ function frame(now) {
   const inRoom = ['fight', 'beaten', 'lost'].includes(mode);
   const me = world.players.find((p) => p.id === (session?.me ?? LOCAL_ID));
   const line = mode === 'paused' && !inOnlineGame() ? null : sceneLine() ?? conversation?.line;
-  audio.updateMusic({ talking: line?.who === 'boss', muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
+  audio.updateMusic({ talking: ['boss', 'mom'].includes(line?.who), muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,
     online: onlineView(), names: inOnlineGame() ? namesOf(session.room) : null, reconnecting: session?.reconnecting,

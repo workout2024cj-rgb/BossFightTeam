@@ -41,7 +41,7 @@ test('spoken lines never overlap and each conversation happens once, in every st
         time += TICK;
         const line = talk.step(world);
         if (!line) return;
-        const cut = world.events.some((e) => e.type === 'death');
+        const cut = world.events.some((e) => ['death', 'callsMom', 'mom'].includes(e.type));
         assert.ok(cut || time >= busyUntil - TICK, `${line.text} started too early`);
         busyUntil = time + secondsOf(line);
         started.push(line.text);
@@ -93,7 +93,7 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
-  for (const { who, clip } of spoken) assert.equal(Boolean(clip), who === 'boss', 'only Christian is heard');
+  for (const { who, clip } of spoken) assert.equal(Boolean(clip), who !== 'knight', 'the knight is never heard');
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const stage of CONFIG.story) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);

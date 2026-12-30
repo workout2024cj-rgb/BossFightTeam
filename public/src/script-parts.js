@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 
 const { clips, subtitle } = CONFIG.christian;
 export const secondsOf = (line) => line.seconds ?? clips[line.clip];
+export const mom = (clip, text) => ({ who: 'mom', clip, text });
 export const boss = (clip, text) => ({ who: 'boss', clip, text });
 // The knight never speaks out loud: these are read, so longer ones stay up longer.
 export const knight = (text) => ({

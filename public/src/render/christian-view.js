@@ -297,6 +297,15 @@ const STATES = {
   fetch: (boss, clock) => (boss.sitting
     ? { kneel: true, face: 'happy', back: false, left: [-8, -8], right: [9, -8], front: (ctx) => P.drawBall(ctx, 0, -9) }
     : { face: 'happy', lift: 9, stride: Math.round(Math.sin(clock * 34) * 6), left: [-17, -3 - Math.round(Math.sin(clock * 34) * 4)], right: [17, -3 + Math.round(Math.sin(clock * 34) * 4)] }),
+  // Being yelled at, then yelling back
+  mom(boss, clock) {
+    const jolt = CONFIG.mom.yells.some((at) => boss.time > at && boss.time < at + 0.22);
+    if (boss.time > CONFIG.mom.talks) return { back: false, look: -1, face: 'shout', left: [-15, -40], right: [13, -40], shake: tremble(clock, 40) };
+    return {
+      back: false, look: -1, face: jolt ? 'gasp' : 'cry', left: [-9, -13], right: [9, -13], lift: jolt ? 0 : 4,
+      air: jolt ? 4 : 0, shake: jolt ? tremble(clock, 70) : 0,
+    };
+  },
   taunt(boss, clock, form) {
     const side = Math.floor(clock * 3) % 2 ? 1 : -1;
     const [sx, sy] = FORMS[form].shoulder;
