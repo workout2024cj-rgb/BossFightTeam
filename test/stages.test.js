@@ -96,8 +96,9 @@ test('round attacks hit exactly inside their circle', () => {
       s.until(during(s, name));
       s.until(() => s.count('hurt') || during(s, name, 'active')(), () => {
         const { x, y } = spot(s.b);
-        const { windup, time } = s.b.attack;
-        if (name === 'lag' && windup - time > A.lag.lock - 0.03) return {}; // still following
+        const { windup, time, phase } = s.b.attack;
+        const follows = phase === 'under' || name === 'lag' && windup - time > A.lag.lock - 0.03;
+        if (follows || name === 'dig' && phase === 'windup') return {};
         Object.assign(s.p, { x, y: y + radius + off });
         return {};
       });
