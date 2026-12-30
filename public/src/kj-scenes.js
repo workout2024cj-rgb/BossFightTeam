@@ -1,7 +1,6 @@
 // KJ Lark's cutscenes. Works like scenes.js. The lines have no `clip` until he has recorded them.
 
-const kj = (text, seconds) => ({ who: 'kj', text, seconds });
-const santa = (text, seconds) => ({ who: 'santa', text, seconds });
+import { kj, santa } from './script-parts.js';
 
 export const KJ_SCENES = {
   // Night over the castle. A grand door opens on nobody. Look down.

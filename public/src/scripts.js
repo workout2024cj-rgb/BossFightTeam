@@ -3,5 +3,8 @@ import * as chud from './chud-lines.js';
 import * as alpha from './alpha-lines.js';
 import * as wolf from './wolf-lines.js';
 import * as bestie from './bestie-lines.js';
+import * as lord from './lord-lines.js';
+import * as juggler from './juggler-lines.js';
+import * as seal from './seal-lines.js';
 
-export const SCRIPTS = { chud, alpha, wolf, bestie };
+export const SCRIPTS = { chud, alpha, wolf, bestie, lord, juggler, seal };

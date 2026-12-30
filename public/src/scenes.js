@@ -3,15 +3,21 @@
 // `into` is the stage a scene leads to, `music` the second its song has started by.
 
 import { CONFIG } from './config.js';
+import { KJ_SCENES } from './kj-scenes.js';
 import { boss } from './script-parts.js';
 
-export const INTO = { chud: 'chudIntro', alpha: 'toAlpha', wolf: 'toWolf', bestie: 'toBestie' };
-export const ENDING = 'ending';
+export const INTO = {
+  chud: 'chudIntro', alpha: 'toAlpha', wolf: 'toWolf', bestie: 'toBestie',
+  lord: 'lordIntro', juggler: 'toJuggler', seal: 'toSeal',
+};
+export const ENDINGS = ['ending', 'kjEnding'];
+export const endingOf = (fight) => (CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
 
 // A moment some beats of a stage's song before `time`
 const beatsBefore = (time, stage, beats) => Math.round((time - beats * CONFIG.music[stage].beat) * 1000) / 1000;
 
 export const SCENES = {
+  ...KJ_SCENES,
   // The phonk is quiet at first. Its drop lands on the name card, right after "gang", and
   // the later cuts fall on its beat.
   chudIntro: {
