@@ -277,7 +277,7 @@ export const CONFIG = {
       moon: {
         label: 'Moonbeams', color: 'red',
         windup: 1.25, duration: 4.2, halfWidth: 13, spacing: 118, speed: 48, damage: 18, punish: 1.2,
-        strideSpeed: 140, // he climbs to the back wall to howl, out of everyone's way
+        strideSpeed: 140, howlAt: 36, // he howls this far from the back wall: out of the way, but not behind his health bar
       },
       // The best friend's
       fans: {
