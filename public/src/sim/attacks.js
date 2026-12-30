@@ -3,6 +3,7 @@
 // `dt` is already sped up when he is enraged or in diva mode.
 
 import { CONFIG, TICK } from '../config.js';
+import { bossSpeed } from './boss.js';
 import { addDrama, bonkBoss, hitPlayers } from './combat.js';
 import { spawnCats } from './cats.js';
 import { angleDiff, angleTo, clamp, distance, wallDistance } from './geometry.js';
@@ -182,7 +183,7 @@ export const ATTACKS = {
         return { recover: A.protein.spillStun, stunned: true };
       }
       if (a.time < a.windup) return;
-      boss.hp = Math.min(boss.maxHp, boss.hp + A.protein.heal);
+      boss.hp = Math.min(boss.maxHp, boss.hp + A.protein.heal * world.toughness);
       addDrama(world, A.protein.drama);
       world.events.push({ type: 'proteinDrunk', x: boss.x, y: boss.y, heal: A.protein.heal });
       return { recover: A.protein.punish };
@@ -215,8 +216,7 @@ export const ATTACKS = {
 
   photo: {
     start(world, boss, target) {
-      placeFrame(world, target);
-      return { phase: 'windup', windup: A.photo.windup, index: 0, done: [], shots: boss.enraged ? A.photo.enragedShots : A.photo.shots };
+      return { phase: 'windup', windup: placeFrame(world, boss, target, A.photo.windup), index: 0, done: [], shots: boss.enraged ? A.photo.enragedShots : A.photo.shots };
     },
     step(world, boss, target) {
       const a = boss.attack;
@@ -230,14 +230,14 @@ export const ATTACKS = {
       if (a.time < A.photo.active) return;
       world.frame = null;
       if (++a.index >= a.shots) return { recover: A.photo.punish };
-      placeFrame(world, target);
-      Object.assign(a, { phase: 'windup', time: 0, windup: A.photo.nextWindup });
+      Object.assign(a, { phase: 'windup', time: 0, windup: placeFrame(world, boss, target, A.photo.nextWindup) });
     },
   },
 };
 
-// Never where the player already stands, always near enough to walk to.
-function placeFrame(world, target) {
+// Never where the player already stands, always near enough to walk to. Players who are
+// far apart get more time to reach it. Returns the wind-up.
+function placeFrame(world, boss, target, windup) {
   const { halfWidth, halfHeight, reach } = A.photo;
   const { left, top, right, bottom } = CONFIG.arena;
   let best = null;
@@ -253,6 +253,9 @@ function placeFrame(world, target) {
     if (distance(spot, target) >= reach[0]) break;
   }
   world.frame = best;
+  const others = world.players.filter((p) => p.state !== 'dead' && p !== target);
+  const furthest = Math.max(0, ...others.map((p) => distance(p, best) - halfHeight));
+  return Math.max(windup, (furthest / CONFIG.player.walkSpeed + A.photo.reaction) * bossSpeed(boss));
 }
 
 function spawnRing(world, boss) {

@@ -78,6 +78,29 @@ export const CONFIG = {
     bow: { duration: 0.9, reach: 90, drama: 15, cooldown: 8 },
   },
 
+  // Playing together. None of this touches a solo fight.
+  coop: {
+    maxPlayers: 4,
+    healthPerExtra: 0.6, // he gets this much more health for each player after the first
+    otherTarget: 0.4, // chance that he goes for someone other than the nearest player
+    revive: { reach: 28, duration: 2, health: 50, safe: 1.5, hype: 20 },
+    beaten: 1.7, // seconds in the room after a win or a wipe, before moving on
+    skipDelay: 0.6, // a scene can't be skipped by the click that started it
+  },
+
+  // Seconds unless noted. The server decides everything; browsers run ahead of it to hide the delay.
+  net: {
+    sendEvery: 2, // ticks of input in one message
+    snapshotEvery: 3, // ticks between two updates from the server
+    margin: [3, 12], // ticks of spare time an input should arrive with, at best and at worst
+    maxLead: 40, // ticks a browser may run ahead of the server
+    comeBack: 15, // a lost connection can take its place back this long
+    ping: 2,
+    silence: 12, // no word for this long means the connection is gone
+    messagesPerSecond: 120,
+    maxRooms: 40,
+  },
+
   // What the audience thinks of a player. Hype never fades by itself.
   crowd: {
     max: 100,
@@ -219,6 +242,7 @@ export const CONFIG = {
         label: 'Group Photo', color: 'red',
         windup: 1.7, nextWindup: 1.35, active: 0.12, damage: 22, shots: 2, enragedShots: 3,
         halfWidth: 34, halfHeight: 25, reach: [45, 85], punish: 1.3,
+        reaction: 0.5, // spare time for the player who has furthest to walk, playing together
       },
     },
   },

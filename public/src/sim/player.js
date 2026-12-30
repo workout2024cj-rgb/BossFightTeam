@@ -8,9 +8,10 @@ const ROLL_TICKS = toTicks(C.roll.duration);
 const REGEN_DELAY_TICKS = toTicks(C.stamina.regenDelay);
 const BUFFER_TICKS = toTicks(CONFIG.input.buffer);
 
-export function createPlayer(id, x, y) {
+export function createPlayer(id, x, y, slot = 0) {
   return {
     id,
+    slot, // which colour
     x,
     y,
     vx: 0,
@@ -21,13 +22,14 @@ export function createPlayer(id, x, y) {
     ticksSinceSpend: REGEN_DELAY_TICKS,
     heals: C.heal.charges,
     hype: 0, // how much the crowd loves this player
-    state: 'move', // move | roll | light | charge | heavy | parry | heal | bow | hurt | dead
+    state: 'move', // move | roll | light | charge | heavy | parry | heal | bow | revive | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },
     swing: null, // the sword attack in progress
     combo: 0, // which light attack comes next
     comboTicks: 0, // time left to continue the combo
     safeTicks: 0, // invincible while above 0
+    reviving: null, // id of the friend being picked up
     darkTime: 0, // seconds spent outside the spotlight, see spotlight.js
     bowCooldown: 0, // ticks until a bow can pay again
     buffer: null, // { action, ticksLeft, refused }
@@ -43,7 +45,7 @@ export function bufferPresses(p, input) {
 }
 
 export function stepPlayer(world, p, input) {
-  finishState(p, input);
+  finishState(world, p, input);
   bufferPresses(p, input);
   if (p.buffer && canStart(p, p.buffer.action)) tryAction(world, p, input);
 
@@ -72,7 +74,7 @@ function setState(p, state) {
   p.stateTicks = 0;
 }
 
-function finishState(p, input) {
+function finishState(world, p, input) {
   const t = p.stateTicks;
   switch (p.state) {
     case 'roll': if (t >= ROLL_TICKS) setState(p, 'move'); break;
@@ -82,6 +84,7 @@ function finishState(p, input) {
     case 'hurt': if (t >= toTicks(C.hurt.flinch)) setState(p, 'move'); break;
     case 'heal': if (t >= toTicks(C.heal.duration)) setState(p, 'move'); break;
     case 'bow': if (t >= toTicks(C.bow.duration)) setState(p, 'move'); break;
+    case 'revive': if (t >= toTicks(CONFIG.coop.revive.duration) || !fallenFriend(world, p, p.reviving)) setState(p, 'move'); break;
     case 'charge':
       if (!input.hold.heavy || t >= toTicks(C.heavy.maxHold)) releaseHeavy(p);
       break;
@@ -90,7 +93,7 @@ function finishState(p, input) {
 
 function canStart(p, action) {
   if (p.state === 'move') return true;
-  if (p.state === 'charge') return action === 'roll' || action === 'parry';
+  if (p.state === 'charge' || p.state === 'revive') return action === 'roll' || action === 'parry';
   if (p.state === 'light' || p.state === 'heavy') {
     if (p.stateTicks < p.swing.cancelTicks) return false;
     return action === 'roll' || action === 'parry' || (action === 'light' && p.state === 'light' && p.combo > 0);
@@ -155,11 +158,19 @@ function tryAction(world, p, input) {
         emit('healStart');
       }
       break;
-    case 'bow':
+    case 'bow': {
       p.combo = 0;
+      const friend = fallenFriend(world, p);
+      if (friend) {
+        p.reviving = friend.id;
+        setState(p, 'revive');
+        emit('reviveStart');
+        break;
+      }
       setState(p, 'bow');
       emit('bow');
       break;
+    }
   }
   p.buffer = null;
 }
@@ -210,7 +221,25 @@ function act(world, p) {
     p.hp = Math.min(C.maxHp, p.hp + C.heal.amount);
     world.events.push({ type: 'healed', player: p.id, x: p.x, y: p.y });
   }
+  if (p.state === 'revive' && t === toTicks(CONFIG.coop.revive.duration)) finishRevive(world, p);
   if (p.state === 'bow' && t === toTicks(C.bow.duration)) finishBow(world, p);
+}
+
+// The nearest fallen player within reach, or only the one with this id
+export function fallenFriend(world, p, id) {
+  return world.players
+    .filter((q) => q !== p && q.state === 'dead' && (!id || q.id === id) && distance(p, q) <= CONFIG.coop.revive.reach)
+    .sort((a, b) => distance(p, a) - distance(p, b))[0];
+}
+
+function finishRevive(world, p) {
+  const { health, safe, hype } = CONFIG.coop.revive;
+  const friend = fallenFriend(world, p, p.reviving);
+  if (!friend) return;
+  Object.assign(friend, { hp: health, stamina: C.stamina.max, safeTicks: toTicks(safe), buffer: null, darkTime: 0 });
+  setState(friend, 'move');
+  addHype(world, p, hype);
+  world.events.push({ type: 'revived', player: friend.id, by: p.id, x: friend.x, y: friend.y });
 }
 
 // Only pays with Cameron there to be insulted by it.

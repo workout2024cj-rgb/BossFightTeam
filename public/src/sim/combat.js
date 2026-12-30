@@ -17,7 +17,9 @@ export const isInvincible = (p) =>
 
 export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window);
 
+// One player's hit must not stop time for the others.
 export function freeze(world, seconds) {
+  if (world.coop) return;
   world.freezeTicks = Math.max(world.freezeTicks, toTicks(seconds));
 }
 
@@ -35,7 +37,7 @@ export function addStagger(world, amount) {
   const boss = world.boss;
   if (!boss || boss.state === 'kneel' || isOffstage(boss)) return;
   boss.sinceHit = 0;
-  boss.stagger = Math.min(B.stagger.max, boss.stagger + amount);
+  boss.stagger = Math.min(B.stagger.max, boss.stagger + amount / world.toughness);
 }
 
 // Tests one attack against every player. `attack.done` lists players it has already
@@ -105,6 +107,7 @@ export function drainPlayer(world, p, damage) {
 // Anything rude done to him mid-speech or mid-shake. Enough of it and he stops (see attacks.js).
 export function offend(world, p, amount) {
   const a = world.boss.attack;
+  amount /= world.toughness;
   if (a?.name === 'protein') {
     const spills = a.offence < B.attacks.protein.spillDamage && a.offence + amount >= B.attacks.protein.spillDamage;
     a.offence += amount;
@@ -155,7 +158,7 @@ export function swordHits(world, p, swing, shape) {
   freeze(world, swing.heavy ? CONFIG.hitStop.heavy : CONFIG.hitStop.light);
   const angle = angleTo(p, boss);
   world.events.push({
-    type: 'bossHit', x: boss.x - Math.cos(angle) * 8, y: boss.y - Math.sin(angle) * 8 - 14,
+    type: 'bossHit', player: p.id, x: boss.x - Math.cos(angle) * 8, y: boss.y - Math.sin(angle) * 8 - 14,
     angle, damage, heavy: swing.heavy, critical,
   });
 }
@@ -163,5 +166,5 @@ export function swordHits(world, p, swing, shape) {
 export function killCat(world, cat, p) {
   cat.dead = true;
   addHype(world, p, H.catDeath);
-  world.events.push({ type: 'catDeath', x: cat.x, y: cat.y });
+  world.events.push({ type: 'catDeath', player: p.id, x: cat.x, y: cat.y });
 }

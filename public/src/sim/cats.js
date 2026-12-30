@@ -50,8 +50,14 @@ export function stepCats(world, target) {
       world.events.push({ type: 'catAim', x: cat.x, y: cat.y });
     }
   }
-  for (const cat of cats) if (!cat.dead) stepCat(world, cat, target);
+  for (const cat of cats) if (!cat.dead) stepCat(world, cat, preyOf(world, cat, target));
   world.cats = world.cats.filter((c) => !c.dead);
+}
+
+// Together, each cat picks on a player of its own.
+function preyOf(world, cat, target) {
+  const alive = world.players.filter((p) => p.state !== 'dead');
+  return alive.length > 1 ? alive[cat.id % alive.length] : target;
 }
 
 function stepCat(world, cat, target) {

@@ -5,6 +5,7 @@ import { drawChristianPortrait } from './christian-head.js';
 import { drawSubtitle } from './subtitles.js';
 import { createBubbles } from './bubbles.js';
 import { drawText } from './font.js';
+import { playerColor } from './player-view.js';
 import { OUTLINE, rect } from './pixels.js';
 
 function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail = 0 } = {}) {
@@ -17,6 +18,7 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
 }
 
 const BANNERS = {
+  revived: { text: 'Back up!', color: '#8fe08a', life: 1 },
   encore: { text: 'Encore!', color: '#ff4f9a', life: 1.7, big: true },
   ovation: { text: 'Ovation!', color: '#ff9fcb', life: 1.1 },
   enraged: { text: 'Act II', color: '#ff6b76', life: 1.2 },
@@ -50,27 +52,15 @@ export function createHud(localId, fight = 'cameron') {
       bubbles.step(world);
       const player = world.players.find((p) => p.id === localId);
       const ease = (trail, now) => Math.max(now, trail - 0.35 * TICK);
-      playerTrail = ease(playerTrail, player.hp / CONFIG.player.maxHp);
+      if (player) playerTrail = ease(playerTrail, player.hp / CONFIG.player.maxHp);
       if (world.boss) bossTrail = ease(bossTrail, world.boss.hp / world.boss.maxHp);
     },
 
-    draw(ctx, world, line) {
+    draw(ctx, world, line, names) {
       const player = world.players.find((p) => p.id === localId);
-      const C = CONFIG.player;
-      const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
-      rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the front row
-      bar(ctx, 8, 246, 110, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
-      drawText(ctx, words.crowd, 125, 246, '#ff9fcb');
-      bar(ctx, 8, 253, 110, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail });
-      const flashing = staminaFlash > 0 && Math.floor(staminaFlash * 20) % 2 === 0;
-      bar(ctx, 8, 263, 110, 4, player.stamina / C.stamina.max, '#4fae5a', '#8fe08a', { back: flashing ? '#e8e2f5' : undefined });
-      for (let i = 0; i < C.heal.charges; i++) {
-        const x = 125 + i * 10;
-        rect(ctx, x + 2, 252, 4, 2, '#0b0a12');
-        rect(ctx, x, 254, 8, 13, '#0b0a12');
-        rect(ctx, x + 1, 255, 6, 11, i < player.heals ? '#ff9b3d' : '#2a2438');
-        if (i < player.heals) rect(ctx, x + 2, 256, 1, 7, '#ffdca8');
-      }
+      if (player) drawMine(ctx, player);
+      else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
+      if (names) drawFriends(ctx, world, names);
       if (world.boss) drawBossBars(ctx, world.boss);
       if (line) {
         bubbles.hush();
@@ -80,6 +70,36 @@ export function createHud(localId, fight = 'cameron') {
       drawBanner(ctx, world);
     },
   };
+
+  function drawMine(ctx, player) {
+    const C = CONFIG.player;
+    const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
+    rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the front row
+    bar(ctx, 8, 246, 110, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
+    drawText(ctx, words.crowd, 125, 246, '#ff9fcb');
+    bar(ctx, 8, 253, 110, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail });
+    const flashing = staminaFlash > 0 && Math.floor(staminaFlash * 20) % 2 === 0;
+    bar(ctx, 8, 263, 110, 4, player.stamina / C.stamina.max, '#4fae5a', '#8fe08a', { back: flashing ? '#e8e2f5' : undefined });
+    for (let i = 0; i < C.heal.charges; i++) {
+      const x = 125 + i * 10;
+      rect(ctx, x + 2, 252, 4, 2, '#0b0a12');
+      rect(ctx, x, 254, 8, 13, '#0b0a12');
+      rect(ctx, x + 1, 255, 6, 11, i < player.heals ? '#ff9b3d' : '#2a2438');
+      if (i < player.heals) rect(ctx, x + 2, 256, 1, 7, '#ffdca8');
+    }
+  }
+
+  // The others' health, top left
+  function drawFriends(ctx, world, names) {
+    const friends = world.players.filter((p) => p.id !== localId);
+    friends.forEach((p, i) => {
+      const y = 5 + i * 13;
+      rect(ctx, 2, y - 2, 74, 12, 'rgba(18,10,20,0.75)');
+      drawText(ctx, names[p.id] ?? '', 5, y, playerColor(p.slot));
+      if (p.state === 'dead') drawText(ctx, 'Down', 73, y, Math.floor(critGlow * 4) % 2 ? '#ffffff' : '#ff6b76', { align: 'right' });
+      bar(ctx, 5, y + 7, 68, 1, p.hp / CONFIG.player.maxHp, playerColor(p.slot), playerColor(p.slot));
+    });
+  }
 
   // His fake death gets a fake victory message.
   function drawBanner(ctx, { boss }) {

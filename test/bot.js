@@ -34,7 +34,7 @@ function sidestep(p, threat, turn) {
 }
 
 // A pacifist only defends itself, which shows whether an attack can be avoided at all.
-export function createBot(skill, rand, { pacifist = false } = {}) {
+export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
   const decisions = new WeakMap(); // one decision per threat
   const reacts = (threat, key = '') => {
     if (!decisions.has(threat)) decisions.set(threat, {});
@@ -43,7 +43,8 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
   let holdHeavy = 0;
 
   return (world) => {
-    const p = world.players[0];
+    const p = world.players.find((q) => q.id === id);
+    if (!p) return null;
     const b = world.boss;
     const a = b.attack;
     const input = { move: { x: 0, y: 0 }, aim: { x: b.x, y: b.y }, press: [], hold: { heavy: holdHeavy-- > 0 } };
@@ -55,7 +56,7 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
     let watching = false; // standing still for a swing that is about to land
     if (a?.name === 'mic' && a.phase === 'windup' && touches(micArc(b), p.x, p.y, 6)) {
       const left = (a.windup - a.time) / bossSpeed(b);
-      if (left < 0.07 && a.parried !== a.index && reacts(a, `swing${a.index}`)) { a.parried = a.index; return act('parry'); }
+      if (left < 0.07 && a[`parried${id}`] !== a.index && reacts(a, `swing${a.index}`)) { a[`parried${id}`] = a.index; return act('parry'); }
       watching = left < 0.4;
     }
     for (const cat of world.cats) {
@@ -72,7 +73,7 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
       if (bag && !a.locked && reacts(bag)) { go(escape(world, p)); return input; }
       go(sidestep(p, b, Math.PI / 2));
       const arrives = (gap - A.entrance.halfWidth) / (A.entrance.speed * bossSpeed(b)) + (a.phase === 'windup' ? (a.windup - a.time) / bossSpeed(b) : 0);
-      if (a.locked && arrives < 0.12 && !a.rolled && reacts(a)) { a.rolled = true; return act('roll'); }
+      if (a.locked && arrives < 0.12 && !a[`rolled${id}`] && reacts(a)) { a[`rolled${id}`] = true; return act('roll'); }
       return input;
     }
     if (a?.name === 'pounce' && touches(pounceSpot(b), p.x, p.y, 8) && reacts(a, `leap${a.index}`)) {
@@ -90,7 +91,7 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
       return input;
     }
     const close = a?.name === 'note' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
-    if (close && gap < 40 && !a.rolled && reacts(a)) { a.rolled = true; go(toBoss); return act('roll'); }
+    if (close && gap < 40 && !a[`rolled${id}`] && reacts(a)) { a[`rolled${id}`] = true; go(toBoss); return act('roll'); }
     if (bag && reacts(bag)) { go(escape(world, p)); return input; }
 
     // Stay lit. Each second or so is a new chance to stop paying attention.
@@ -104,6 +105,14 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
       return input;
     }
     if (world.rings.length && p.state === 'move') return input;
+
+    const friend = world.players.filter((q) => q !== p && q.state === 'dead').sort((q, r) => distance(p, q) - distance(p, r))[0];
+    if (friend && p.state === 'revive') return input;
+    if (friend && !world.players.some((q) => q !== p && q.state === 'revive')) {
+      if (distance(p, friend) < CONFIG.coop.revive.reach - 6) return act('bow');
+      go(angleTo(p, friend));
+      return input;
+    }
 
     if (pacifist) { if (gap < 60) go(toBoss + Math.PI, 0.6); return input; }
     const offstage = b.state === 'fakeDeath' || b.state === 'encore';

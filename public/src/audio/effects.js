@@ -69,6 +69,8 @@ export const EFFECTS = {
   outOfLight: () => [['cow', 0.45, 0.8]], // booed, by a cow
   fakeDeath: () => [['gasp', 0.9], ['slide_down', 0.6, 0.8, 0.5]],
   encore: () => [['trumpet', 0.7], ['applause', 0.8, 1, 0.2], ['crowd', 0.6, 1, 0.2]],
+  reviveStart: () => [['cloth_2', 0.6, 0.8], ['armor_1', 0.35, 0.9, 0.15]],
+  revived: () => [['chime', 0.6], ['armor_2', 0.5], ['breath', 0.6, 1, 0.1]],
   bow: () => [['cloth_2', 0.4, 0.8]],
   bowPaid: (e, stage) => crowd(stage, ['applause', 0.6], ['laugh', 0.6]),
   ovation: (e, stage) => [['chime', 0.4], ...(stage === 'cameron' ? [['applause', 0.9], ['crowd', 0.7]] : [])],

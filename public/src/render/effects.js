@@ -136,6 +136,7 @@ export function createEffects(fight = 'cameron') {
     ring(e) { singNotes(e.x, e.y - 34, 9); burst(e.x, e.y - 34, 14, SPLASH[fight] ?? NOTE_COLORS, { speed: 150, life: 0.4 }); kick(S.heavy); },
     catSpawn(e) { burst(e.x, e.y - 4, 10, ['#eeb2a2', '#ffffff'], { speed: 70 }); },
     catDeath(e) { burst(e.x, e.y - 4, 18, ['#eeb2a2', '#cf8b80', '#ffffff'], { speed: 140, size: 2 }); kick(S.light); },
+    revived(e) { burst(e.x, e.y - 6, 22, ['#8fe08a', '#ffffff'], { angle: -Math.PI / 2, spread: 1.6, speed: 90, life: 0.7 }); number(e.x, e.y - 26, `+${CONFIG.coop.revive.health}`, '#8fe08a'); },
     healed(e) { burst(e.x, e.y - 6, 18, ['#ff9b3d', '#ffd36b'], { angle: -Math.PI / 2, spread: 1.4, speed: 80, life: 0.7 }); number(e.x, e.y - 26, `+${CONFIG.player.heal.amount}`, '#8fe08a'); },
     fullyCharged(e) { wave(e.x, e.y - 6, 18, '#ffd36b'); burst(e.x, e.y - 8, 8, ['#ffd36b'], { speed: 60 }); },
     roll(e) { burst(e.x, e.y + 3, 5, ['#8a7a78', '#6d5e5e'], { speed: 40 }); },

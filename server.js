@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startOnline } from './server/online.js';
 
 const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const PORT = process.env.PORT || 3000;
@@ -41,7 +42,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': type,
       'Content-Length': body.length,
-      'Cache-Control': 'no-cache',
+      'Cache-Control': type === 'audio/mpeg' ? 'public, max-age=3600' : 'no-cache',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(req.method === 'HEAD' ? undefined : body);
@@ -49,5 +50,9 @@ const server = createServer(async (req, res) => {
     fail(404, 'Not found');
   }
 });
+
+const online = startOnline(server);
+// Render sends this before it replaces the server with a new version.
+process.on('SIGTERM', () => { online.close(); server.close(() => process.exit(0)); });
 
 server.listen(PORT, () => console.log(`Boss fight running at http://localhost:${PORT}`));

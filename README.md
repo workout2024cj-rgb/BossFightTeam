@@ -1,6 +1,10 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend. Dying retries the current stage, and the title screen can jump to any of them. Cameron's one-man show is a second fight on the title screen. Plain JavaScript, HTML5 canvas, no dependencies.
+A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend. Dying retries the current stage, and the title screen can jump to any of them. Cameron's one-man show is a second fight on the title screen. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
+
+```bash
+npm install
+```
 
 ```bash
 npm start
@@ -12,7 +16,9 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 
 | Path | What it holds |
 |---|---|
-| `server.js` | Static file server. Serves `public/` and nothing else |
+| `server.js` | Serves `public/` and nothing else, and starts the online games |
+| `server/` | Online games: `online.js` connects players to rooms, `room.js` runs one game |
+| `public/src/net/` | The browser's side of an online game |
 | `public/src/config.js` | Every tunable number |
 | `public/src/sim/` | Game rules at a fixed 60 Hz. No DOM or canvas, so it also runs in Node |
 | `public/src/input/` | Turns keyboard and mouse into input messages for the simulation |
@@ -27,6 +33,17 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
 Nothing in `sim/` reads the keyboard, the clock or the screen.
+
+## Playing online
+
+One player makes a game and shares its 4 letter code or invite link. The host starts it. Scenes are skipped when
+everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from stage 1.
+Numbers are in `CONFIG.coop`.
+
+The server runs the simulation and decides everything. Each browser runs the same simulation slightly ahead of the
+server, so key presses act at once and arrive in time for the tick they were made on. Updates from the server
+(20 a second, only what changed) correct it. `CONFIG.net` holds the timing. Games live in memory: a restart or a new
+deploy ends them.
 
 ## Voice clips
 
@@ -45,4 +62,5 @@ Press backtick during the fight. It shows hitboxes and enables these keys:
 
 ## Deploy to Render
 
-`render.yaml` holds the settings. In Render, choose New, then Blueprint, and pick this repository.
+`render.yaml` holds the settings. In Render, choose New, then Blueprint, and pick this repository and branch. Run a single instance: friends must
+reach the same server to find each other's game.

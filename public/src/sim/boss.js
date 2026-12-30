@@ -10,8 +10,9 @@ export function createBoss(world, x, y) {
     x,
     y,
     facing: Math.PI / 2,
-    hp: CONFIG.fights[world.fight].maxHp,
-    maxHp: CONFIG.fights[world.fight].maxHp,
+    hp: CONFIG.fights[world.fight].maxHp * world.toughness,
+    maxHp: CONFIG.fights[world.fight].maxHp * world.toughness,
+    targetId: null, // the player he is after, see world.js
     speed: CONFIG.fights[world.fight].speed ?? 1,
     stagger: 0,
     sinceHit: 0,
@@ -182,6 +183,7 @@ const STATES = {
 function rest(world, boss) {
   setState(boss, 'stalk', { wait: between(world, B.pause), criticalReady: false, chained: false, chainNext: false });
   boss.strafe = random(world) < 0.5 ? -1 : 1;
+  boss.targetId = null;
 }
 
 // Whatever he was doing, the ball is more important.
@@ -215,7 +217,7 @@ function pickAttack(world, boss, target, exclude = []) {
   const { close, far } = CONFIG.fights[world.fight].weights ?? B.weights;
   const weights = { ...(distance(boss, target) < B.closeRange ? close : far) };
   for (const name of exclude) delete weights[name];
-  if (boss.hp > boss.maxHp - B.attacks.protein.heal) delete weights.protein;
+  if (boss.hp > boss.maxHp - B.attacks.protein.heal * world.toughness) delete weights.protein;
   // Big attacks never repeat. The swing may, once.
   if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;

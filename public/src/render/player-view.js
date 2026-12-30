@@ -3,9 +3,20 @@
 import { CONFIG, toTicks } from '../config.js';
 import { isParrying } from '../sim/combat.js';
 import { chargeFraction } from '../sim/player.js';
+import { drawText } from './font.js';
 import { OUTLINE, disc, pixelLine, rect } from './pixels.js';
 
 const P = CONFIG.player;
+
+// The knight's cloth, by player: dark, middle and light. The first is the one who plays alone.
+const CLOTH = [
+  ['#8f2c3b', '#b23a48', '#d5525f', '#6e1f2c'],
+  ['#2a5a9c', '#3a7fd0', '#6fb0f2', '#1d4070'],
+  ['#2c7a45', '#3fa45e', '#74d68c', '#1d5430'],
+  ['#a8742a', '#d9a13a', '#f5cf6e', '#76501b'],
+];
+const clothOf = (p) => CLOTH[p.slot ?? 0];
+export const playerColor = (slot) => (slot ? CLOTH[slot][2] : '#ee6f78');
 
 function drawSword(ctx, x, y, angle, blade = '#aeb8cc') {
   pixelLine(ctx, x, y, angle, 3, 27, 5, OUTLINE);
@@ -21,11 +32,11 @@ export function drawShadow(ctx, x, y, size = 6) {
   ctx.fillRect(x - size + 2, y + 1, size * 2 - 3, 6);
 }
 
-export function drawRollBall(ctx, x, y, spin, invincible) {
+export function drawRollBall(ctx, x, y, spin, invincible, slot = 0) {
   y -= 3;
   disc(ctx, x, y, 7, OUTLINE);
   disc(ctx, x, y, 6, invincible ? '#8fd8ff' : '#5b6785');
-  disc(ctx, x + Math.round(Math.cos(spin) * 3), y + Math.round(Math.sin(spin) * 3), 2, invincible ? '#ffffff' : '#b23a48');
+  disc(ctx, x + Math.round(Math.cos(spin) * 3), y + Math.round(Math.sin(spin) * 3), 2, invincible ? '#ffffff' : CLOTH[slot][1]);
 }
 
 // Combo hits alternate sides.
@@ -41,6 +52,7 @@ function swordAngle(p) {
     case 'heavy': return p.facing + swingSide(p) * p.swing.halfAngle * (swingProgress(p) * 2 - 1);
     case 'charge': return p.facing - 2.1 - chargeFraction(p) * 0.4;
     case 'parry': return p.facing + 1.35;
+    case 'revive':
     case 'heal': return Math.PI / 2 + 0.5;
     case 'hurt': return p.facing + 0.8;
     default: return p.facing;
@@ -49,6 +61,7 @@ function swordAngle(p) {
 
 // Folds in half, sword swept out behind and free hand twirling towards the crowd
 function drawBow(ctx, x, y, p) {
+  const [dark, middle, light] = clothOf(p);
   const side = Math.cos(p.facing) < 0 ? -1 : 1;
   const down = Math.round(Math.min(1, p.stateTicks / 9) * 3) / 3;
   const box = (dx, dy, w, h, color) => rect(ctx, side > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, color);
@@ -66,10 +79,10 @@ function drawBow(ctx, x, y, p) {
   const lean = Math.round(down * 4);
   box(-6, -12, 12, 9, OUTLINE);
   box(-3 + lean, -14 + lean, 11, 9, OUTLINE);
-  box(-5, -11, 10, 7, '#8f2c3b');
-  box(-2 + lean, -13 + lean, 9, 7, '#8f2c3b');
-  box(-5, -11, 6, 2, '#b23a48');
-  box(-2 + lean, -13 + lean, 9, 2, '#b23a48');
+  box(-5, -11, 10, 7, dark);
+  box(-2 + lean, -13 + lean, 9, 7, dark);
+  box(-5, -11, 6, 2, middle);
+  box(-2 + lean, -13 + lean, 9, 2, middle);
 
   const hx = 1 + Math.round(down * 9);
   const hy = -20 + Math.round(down * 9);
@@ -80,7 +93,7 @@ function drawBow(ctx, x, y, p) {
   box(hx + 5, hy + 6, 1, 1, '#ffd36b');
   const plume = Math.round(Math.sin(p.stateTicks * 0.4) * 1.5);
   box(hx + 7, hy - 1, 6, 3, OUTLINE);
-  box(hx + 6, hy, 6 + plume, 1, '#d5525f');
+  box(hx + 6, hy, 6 + plume, 1, light);
 
   const twirl = p.stateTicks * 0.45;
   const handX = x + side * (20 + Math.round(Math.cos(twirl) * 3));
@@ -93,11 +106,12 @@ function drawBow(ctx, x, y, p) {
 }
 
 export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
+  const [dark, middle, light, deep] = clothOf(p);
   if (p.state === 'dead') {
     rect(ctx, x - 11, y - 4, 22, 8, OUTLINE);
     rect(ctx, x - 10, y - 3, 8, 6, '#8390b0');
     rect(ctx, x - 1, y - 3, 6, 6, '#5b6785');
-    rect(ctx, x + 1, y - 3, 2, 6, '#b23a48');
+    rect(ctx, x + 1, y - 3, 2, 6, middle);
     rect(ctx, x + 5, y - 2, 5, 4, '#3d4563');
     drawSword(ctx, x - 6, y + 7, 0.1);
     return;
@@ -129,10 +143,10 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
   // Torso with a red sash, and a cape seen from behind
   const top = y - 11 - bob;
   rect(ctx, x - 6, top, 13, 10, OUTLINE);
-  rect(ctx, x - 5, top + 1, 11, 8, away ? '#8f2c3b' : '#5b6785');
-  rect(ctx, x - 5, top + 1, 11, 2, away ? '#b23a48' : '#8390b0');
-  if (!away) rect(ctx, x - 5, top + 6, 11, 2, '#b23a48');
-  else rect(ctx, x - 1, top + 3, 1, 6, '#6e1f2c');
+  rect(ctx, x - 5, top + 1, 11, 8, away ? dark : '#5b6785');
+  rect(ctx, x - 5, top + 1, 11, 2, away ? middle : '#8390b0');
+  if (!away) rect(ctx, x - 5, top + 6, 11, 2, middle);
+  else rect(ctx, x - 1, top + 3, 1, 6, deep);
 
   // Helmet; the visor slides toward the cursor
   const head = top - 8;
@@ -146,8 +160,8 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
     rect(ctx, look - 1, head + 4, 1, 1, '#ffd36b');
     rect(ctx, look + 1, head + 4, 1, 1, '#ffd36b');
   }
-  rect(ctx, x, head - 3, 1, 4, '#b23a48');
-  rect(ctx, x - 1, head - 4, 2, 2, '#d5525f');
+  rect(ctx, x, head - 3, 1, 4, middle);
+  rect(ctx, x - 1, head - 4, 2, 2, light);
 
   if (!swordUp) sword();
 
@@ -160,4 +174,17 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
     rect(ctx, x - 8, head - 8, 17, 3, OUTLINE);
     rect(ctx, x - 7, head - 7, Math.round(15 * progress), 1, '#ffb45c');
   }
+}
+
+// Above a friend's head: who it is, or how long until they are back up
+export function drawNameTag(ctx, x, y, p, name, rescuer, mine) {
+  const color = playerColor(p.slot);
+  if (p.state !== 'dead') return drawText(ctx, name, x, y - 34, color, { align: 'center' });
+  if (!rescuer) {
+    if (Math.floor(performance.now() / 350) % 2) drawText(ctx, mine ? 'Wait for a friend' : 'E to revive', x, y - 20, '#ffffff', { align: 'center' });
+    return drawText(ctx, name, x, y - 13, color, { align: 'center' });
+  }
+  const progress = Math.min(1, rescuer.stateTicks / toTicks(CONFIG.coop.revive.duration));
+  rect(ctx, x - 14, y - 17, 29, 5, OUTLINE);
+  rect(ctx, x - 13, y - 16, Math.round(27 * progress), 3, '#8fe08a');
 }

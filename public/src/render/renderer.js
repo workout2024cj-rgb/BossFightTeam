@@ -5,12 +5,13 @@ import { createAudience } from './audience.js';
 import { BONK_TIME, drawBoss, drawRope } from './boss-view.js';
 import { drawCat } from './cat-view.js';
 import { drawDebug } from './debug.js';
+import { drawText } from './font.js';
 import { createEffects, isBonk } from './effects.js';
 import { createHud } from './hud.js';
 import { createMarkers } from './markers.js';
 import { createSpriteStage, makeCanvas, rect } from './pixels.js';
 import { drawSandbag } from './props.js';
-import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
+import { drawNameTag, drawRollBall, drawShadow, drawWarrior } from './player-view.js';
 import { buildRoom } from './room.js';
 import { buildBasement } from './basement.js';
 import { createChat } from './chat.js';
@@ -18,6 +19,7 @@ import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
 import { createCutscenes } from './cutscenes.js';
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
+import { drawVotes } from './online-screens.js';
 import { drawScreen } from './screens.js';
 import { buildBrunch, buildGym, buildWoods } from './stages.js';
 
@@ -56,8 +58,9 @@ export function createRenderer(canvas, localId) {
   let bonk = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
 
-  function reset(name = fight) {
+  function reset(name = fight, id = localId) {
     fight = name;
+    localId = id;
     views = new Map();
     effects = createEffects(fight);
     hud = createHud(localId, fight);
@@ -126,7 +129,7 @@ export function createRenderer(canvas, localId) {
     stage(ctx, x, y, draw, { glow, flash });
   }
 
-  function drawFight(ctx, world, alpha) {
+  function drawFight(ctx, world, alpha, names) {
     ctx.drawImage(rooms[fight], 0, 0);
     markers.drawFloor(ctx, world, clock);
     for (const p of world.players) {
@@ -167,9 +170,18 @@ export function createRenderer(canvas, localId) {
       const x = Math.round(view.x + (p.x - view.x) * alpha);
       const y = Math.round(view.y + (p.y - view.y) * alpha);
       ctx.globalAlpha = 0.55;
-      if (p.state === 'roll') drawRollBall(ctx, x, y, 0, isInvincible(p));
+      if (p.state === 'roll') drawRollBall(ctx, x, y, 0, isInvincible(p), p.slot);
       else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock), { glow: '#ffffff' });
       ctx.globalAlpha = 1;
+    }
+
+    if (names) {
+      for (const p of world.players) {
+        if (p.id === localId && p.state !== 'dead') continue;
+        const view = viewOf(p.id, p);
+        const rescuer = world.players.find((q) => q.state === 'revive' && q.reviving === p.id);
+        drawNameTag(ctx, Math.round(view.x + (p.x - view.x) * alpha), Math.round(view.y + (p.y - view.y) * alpha), p, p.id === localId ? 'You' : names[p.id] ?? '', rescuer, p.id === localId);
+      }
     }
 
     for (const bag of world.sandbags) {
@@ -223,7 +235,7 @@ export function createRenderer(canvas, localId) {
     drawShadow(ctx, x, y);
     if (p.state === 'roll') {
       const turn = (p.stateTicks / toTicks(CONFIG.player.roll.duration)) * Math.PI * 4;
-      drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p));
+      drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p), p.slot);
     } else {
       stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
         flash: burn > 0 ? '#ff3048' : p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
@@ -266,20 +278,23 @@ export function createRenderer(canvas, localId) {
     draw(world, alpha, ui) {
       if (ui.mode === 'scene') {
         cutscenes.draw(screen, ui.scene, ui.modeTime, ui.line);
+        drawVotes(screen, ui.online);
         return;
       }
-      if (ui.mode === 'title' || ui.mode === 'intro') {
+      if (['title', 'online', 'lobby', 'intro'].includes(ui.mode)) {
         screen.drawImage(rooms[fight], 0, 0);
         if (fight === 'cameron') audience.draw(screen, performance.now() / 1000);
       } else {
-        drawFight(scene.ctx, world, alpha);
+        drawFight(scene.ctx, world, alpha, ui.names);
         const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
         rect(screen, 0, 0, width, height, '#110e1a');
         screen.drawImage(scene.canvas, dx, dy);
-        hud.draw(screen, world, ui.line);
-        if (ui.debug) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
+        hud.draw(screen, world, ui.line, ui.names);
+        if (ui.debug && world.players.some((p) => p.id === localId)) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
       }
       drawScreen(screen, { ...ui, fight });
+      if (ui.mode === 'intro') drawVotes(screen, ui.online);
+      if (ui.reconnecting) drawText(screen, 'Connection lost. Trying to get back in', width / 2, 130, '#ffd36b', { align: 'center' });
     },
   };
 }

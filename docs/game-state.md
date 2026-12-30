@@ -55,6 +55,11 @@ is a world of its own, with a cutscene in between. Only Cameron has the Monologu
 - `hype` 0 to 100. Full means a standing ovation: the crowd throws roses.
 - New action `bow` (E key), new state `bow`. Leaves you open; pays in hype when done near Cameron.
 
+- `slot` 0 to 3: the player's colour. State `revive` with `reviving`, the friend's id: lasts `CONFIG.coop.revive.duration`.
+
+Together (`world.coop`), a `dead` player is only down. `world.toughness` multiplies the boss's health, and
+`boss.targetId` is who he is after.
+
 ## Events (`world.events`, one tick only)
 
 Existing: `attack {name,color}`, `bossSwing`, `entranceLaunch`, `wallSlam`, `ring`, `sandbagDrop`, `sandbagLand`,
@@ -75,6 +80,7 @@ New, all with `x`, `y`:
 | `proteinSpilled`, `proteinDrunk {heal}` | See `protein` |
 | `pounceLeap`, `pounceLand`, `photoFlash` | |
 | `ballAppears`, `ballThrown`, `ballFetched` | See `ball` |
+| `reviveStart`, `revived {by}` | A friend starts picking someone up / they are back |
 | `outOfLight` | A player took damage outside the spotlight |
 
 Placeholder values may be missing while a feature is being built, so readers must cope with `null` and empty arrays.
