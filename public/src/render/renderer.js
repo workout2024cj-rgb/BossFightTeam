@@ -236,7 +236,7 @@ export function createRenderer(canvas, localId) {
         drawShark(ctx, { ...body, x, y }, clock);
       } else if (world.kj?.minions.includes(body)) drawGuard(ctx, body, x, y, view.walkCycle);
       else {
-        drawPlayer(ctx, body, x, y, view);
+        drawPlayer(ctx, body, x, y, view, world.boss?.armored);
         if (body.state !== 'dead' && body.state !== 'roll' && world.puddles && inPuddle(world, body)) drawFeetInGoo(ctx, x, y, clock, view.walkCycle);
       }
     }
@@ -254,7 +254,7 @@ export function createRenderer(canvas, localId) {
       const y = Math.round(view.y + (p.y - view.y) * alpha);
       ctx.globalAlpha = 0.55;
       if (p.state === 'roll') drawRollBall(ctx, x, y, 0, isInvincible(p), p.slot);
-      else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock), { glow: '#ffffff' });
+      else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock, boss.armored), { glow: '#ffffff' });
       ctx.globalAlpha = 1;
     }
 
@@ -341,7 +341,7 @@ export function createRenderer(canvas, localId) {
     rect(ctx, x - 9, y + 8, Math.ceil((19 * gel) / shots), 2, gel <= 6 && Math.floor(clock * 8) % 2 ? '#ffffff' : '#35d07a');
   }
 
-  function drawPlayer(ctx, p, x, y, { walkCycle }) {
+  function drawPlayer(ctx, p, x, y, { walkCycle }, armed) {
     if (p.state === 'dead') return drawWarrior(ctx, x, y, p, 0, clock);
     // Blinks while protected after a hit
     if (p.safeTicks > 0 && !p.rush && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
@@ -351,7 +351,7 @@ export function createRenderer(canvas, localId) {
       const turn = (p.stateTicks / toTicks(CONFIG.player.roll.duration)) * Math.PI * 4;
       drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p), p.slot);
     } else {
-      stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
+      stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock, armed), {
         flash: p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
         glow: p.counterTicks > 0 || p.state === 'counter' || p.state === 'rush' ? '#8ff0ff' : p.boost > 0 && Math.floor(clock * 12) % 2 ? '#f2ff5a' : null,
       });

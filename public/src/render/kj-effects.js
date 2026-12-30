@@ -138,7 +138,7 @@ export function createKjHandlers(fx, smoke) {
       kick(S.wall);
     },
     ring(e) { chunks(e.x, e.y, 12, SAND, { speed: 130 }); dust(e.x, e.y, 14, smoke, { speed: 150, size: 5 }); wave(e.x, e.y, 26, '#ffffff', 0.18); kick(S.heavy); },
-    sharkGo(e) { burst(e.x, e.y, 24, [...SAND, ...WATER], { angle: UP, spread: 1.6, speed: 190, gravity: 380, life: 0.7, size: 2 }); shout(e.x, e.y - 74, 'Shark', '#1f5a80', '#bff2f0', 0.9); kick(S.heavy); },
+    sharkGo(e) { burst(e.x, e.y, 24, [...SAND, ...WATER], { angle: UP, spread: 1.6, speed: 190, gravity: 380, life: 0.7, size: 2 }); shout(e.x + (e.x < 240 ? 96 : -96), e.y - 40, 'Shark', '#1f5a80', '#bff2f0', 0.9); kick(S.heavy); },
     sharkLaunch(e) { wave(e.x, e.y, 44, '#bff2f0', 0.3); burst(e.x, e.y - 4, 30, WATER, { angle: e.angle + Math.PI, spread: 1.4, speed: 260, gravity: 200, life: 0.6, size: 2 }); dust(e.x, e.y, 14, SAND, { speed: 140, size: 6 }); kick(S.wall); },
     sharkFlop(e) { dust(e.x, e.y, 14, SAND, { speed: 110, size: 6 }); burst(e.x, e.y - 6, 18, WATER, { angle: UP, spread: 2.4, speed: 150, gravity: 340, life: 0.6, size: 2 }); number(e.x, e.y - 36, 'Flop.', '#bff2f0', 2); kick(S.heavy); },
     sharkGone(e) { dust(e.x, e.y, 6, SAND, { speed: 60 }); },
