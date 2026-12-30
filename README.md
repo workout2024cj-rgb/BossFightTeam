@@ -17,7 +17,7 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `public/src/sim/` | Game rules at a fixed 60 Hz. No DOM or canvas, so it also runs in Node |
 | `public/src/input/` | Turns keyboard and mouse into input messages for the simulation |
 | `public/src/render/` | Draws the simulation's state at 480x270 |
-| `public/src/audio/` | Voice clips and generated sound effects |
+| `public/src/audio/` | Voice clips, music and recorded sound effects (`effects.js` says which file plays when) |
 | `public/src/main.js` | Connects them, runs the clock and switches screens |
 | `public/src/scripts.js` | Everything said and written, by fight: `lines.js` is Cameron's, `*-lines.js` one per Christian (spoken conversations, written lines and his stream chat) |
 | `public/src/conversation.js` | Decides which line is spoken when, one at a time |
