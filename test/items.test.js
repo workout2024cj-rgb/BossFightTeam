@@ -9,8 +9,9 @@ import { setup } from './setup.js';
 const P = CONFIG.player;
 const I = CONFIG.items;
 
-const dodged = (x = 240, y = 220) => {
+const dodged = (x = 240, y = 220, rushCooldown = 0) => {
   const s = setup({ x, y });
+  s.p.rushCooldown = rushCooldown;
   s.world.rings.push({ kind: 'ring', x: 240, y: 120, radius: distance(s.p, s.b) - 16, thickness: 10, done: [] });
   s.run(1, { press: ['roll'], move: { x: 1, y: 0 } });
   s.until(() => s.count('lastMomentDodge') === 1, {}, 10);
@@ -18,7 +19,7 @@ const dodged = (x = 240, y = 220) => {
 };
 
 test('counter: a last-moment dodge turns the next light attack into a dash strike', () => {
-  const s = dodged();
+  const s = dodged(240, 220, 100); // too soon for more bullet time
   assert.ok(s.p.counterTicks > 50);
   const { stamina } = s.p;
   const { hp } = s.b;

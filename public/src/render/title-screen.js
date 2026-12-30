@@ -9,7 +9,7 @@ const EACH = 3.5; // seconds per face
 const CONTROLS = [
   ['WASD', 'Move'], ['Mouse', 'Aim'], ['Left click', 'Light attack, 3 hit combo'],
   ['Right click', 'Heavy attack, hold to charge'], ['Shift or F', 'Parry orange attacks'],
-  ['Space', 'Dodge roll, right through red ones'], ['> Light', 'Counter, after a last moment dodge'],
+  ['Space', 'Dodge roll, right through red ones'], ['> Light', 'Slow-mo rush, after a perfect dodge'],
   ['Q', 'Use what you picked up'], ['R', 'Heal'], ['E', 'Bow, revive, or high five a friend'], ['Esc', 'Pause'],
 ];
 const MOOD = {

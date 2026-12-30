@@ -1,6 +1,7 @@
 import { CONFIG, TICK } from './config.js';
 import { createAudio } from './audio/audio.js';
 import { createConversation } from './conversation.js';
+import { createFeel } from './feel.js';
 import { createLobbyForm } from './input/lobby-form.js';
 import { createLocalInput } from './input/local-input.js';
 import { createSession } from './net/session.js';
@@ -10,6 +11,7 @@ import { ENDING, INTO, SCENES } from './scenes.js';
 import { secondsOf } from './script-parts.js';
 import { SCRIPTS } from './scripts.js';
 import { loadSettings, saveSettings } from './settings.js';
+import { rankOf } from './sim/style.js';
 import { createWorld, step } from './sim/world.js';
 
 const LOCAL_ID = 'p1';
@@ -23,6 +25,7 @@ const settings = loadSettings();
 const audio = createAudio(settings);
 const input = createLocalInput(canvas);
 const renderer = createRenderer(canvas, LOCAL_ID);
+const feel = createFeel();
 const stats = { attempts: 0, time: 0, bossHealth: 1 };
 
 let fight = CONFIG.story[0]; // a name from CONFIG.fights
@@ -119,6 +122,7 @@ function startFight(musicPlaying = false) {
 function enterFight() {
   accumulator = 0;
   audio.stopVoice();
+  feel.reset();
   renderer.reset(fight, session?.me ?? LOCAL_ID);
   setMode('fight');
 }
@@ -196,7 +200,6 @@ function followServer(room) {
       if (room.phase === 'won') audio.stopVoice();
       setMode(room.phase);
       if (room.phase === 'won') modeTime = CONFIG.screens.victoryDelay;
-      if (room.phase === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack();
   }
 }
 
@@ -293,20 +296,28 @@ fitCanvas(canvas);
 
 if (form.invited) openOnline("You're invited! Type your name, then press Join");
 
+// The mouse points at the picture, but the knight aims in the room.
+function readInput() {
+  const message = input.read();
+  message.aim = renderer.aimAt(message.aim);
+  message.beat = message.press.length > 0 && audio.pulse().off <= CONFIG.style.beatWindow;
+  return message;
+}
+
 function tick() {
   renderer.beforeStep(world);
-  const message = mode === 'fight' ? input.read() : null;
+  const message = mode === 'fight' ? readInput() : null;
   if (inOnlineGame()) world = session.step(message);
   else step(world, { [LOCAL_ID]: message });
   const line = conversation?.step(world);
   renderer.afterStep(world, conversation?.busy);
   audio.play(world.events);
+  feel.handle(world.events, { me: session?.me ?? LOCAL_ID, online: inOnlineGame() });
   if (line) audio.say(line);
   if (mode === 'fight' && world.outcome && !inOnlineGame()) {
     if (world.outcome === 'win') stats.time += world.tick * TICK; // all stages together
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
     setMode(world.outcome === 'lose' ? 'lost' : 'beaten');
-    if (mode === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack(); // he has earned his song
   }
 }
 
@@ -334,12 +345,15 @@ function frame(now) {
 
   // The room keeps moving behind the death and victory screens.
   if (['fight', 'lost', 'beaten', 'won'].includes(mode) || mode === 'paused' && inOnlineGame()) {
-    accumulator += Math.min(elapsed, CONFIG.sim.maxCatchUp) * (session?.rate ?? 1);
+    accumulator += Math.min(elapsed, CONFIG.sim.maxCatchUp) * (inOnlineGame() ? session.rate : feel.timeScale);
+    feel.step(elapsed, world);
     while (accumulator >= TICK) {
       tick();
       accumulator -= TICK;
     }
   }
+  // The song sinks away with him. The last one has earned his.
+  if (mode === 'beaten' && modeTime > 1.1 && fight !== CONFIG.story.at(-1)) audio.stopTrack();
   if (mode === 'beaten' && !inOnlineGame() && modeTime > CONFIG.christian.beaten) {
     const next = CONFIG.story[CONFIG.story.indexOf(fight) + 1];
     startScene(next ? INTO[next] : ENDING);
@@ -348,12 +362,15 @@ function frame(now) {
     stepScene();
     if (modeTime > scene.seconds && !inOnlineGame()) finishScene();
   }
+  const inRoom = ['fight', 'beaten', 'lost'].includes(mode);
+  const me = world.players.find((p) => p.id === (session?.me ?? LOCAL_ID));
   const line = mode === 'paused' && !inOnlineGame() ? null : sceneLine() ?? conversation?.line;
-  audio.updateMusic({ talking: line?.who === 'boss', muffled: isMuffled(), enraged: world.boss.enraged });
+  audio.updateMusic({ talking: line?.who === 'boss', muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,
     online: onlineView(), names: inOnlineGame() ? namesOf(session.room) : null, reconnecting: session?.reconnecting,
-  });
+    music: audio.pulse(), slowed: inRoom && feel.slowed, impact: inRoom ? feel.impact : null, holding: feel.holding,
+  }, elapsed);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -23,6 +23,6 @@ test('every event of a real fight, and every cutscene cue, that should be heard 
       fight(0.7, seed, (w) => w.events.forEach((e) => { if (!EFFECTS[e.type]?.(e, name)) silent.add(e.type); }), { fight: name });
     }
   }
-  assert.deepEqual([...silent], ['chargeStart']); // charging is only seen
+  assert.deepEqual([...silent].sort(), ['chargeStart', 'slowEnd']); // these are only seen
   for (const { cues } of Object.values(SCENES)) for (const { sound } of cues) if (sound) assert.ok(EFFECTS[sound], sound);
 });

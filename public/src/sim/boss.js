@@ -187,6 +187,14 @@ export function startle(world, { stun, stagger }) {
   return true;
 }
 
+// The end of a rush: he loses his footing and his plan, unless he is helpless already.
+export function staggerBack(world, seconds) {
+  const { boss } = world;
+  if (boss.hp <= 0 || boss.stunned || ['kneel', 'dead', 'fetch'].includes(boss.state)) return;
+  clearHazards(world);
+  setState(boss, 'recover', { wait: seconds, stunned: true, chained: false, chainNext: false });
+}
+
 function walk(boss, angle, step) {
   boss.x += Math.cos(angle) * step;
   boss.y += Math.sin(angle) * step;

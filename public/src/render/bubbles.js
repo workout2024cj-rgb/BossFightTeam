@@ -41,17 +41,17 @@ export function createBubbles(fight) {
       if (bubble && (bubble.time += TICK) > bubble.life) bubble = null;
     },
 
-    draw(ctx, world) {
-      if (!bubble || !world.boss) return;
-      const { boss } = world;
+    // `spot` is where he stands in the picture
+    draw(ctx, boss, spot) {
+      if (!bubble) return;
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
-      let x = Math.round(boss.x - w / 2);
-      let y = Math.round(boss.y - (boss.state === 'dead' ? 60 : tall ? 68 : 56) - h);
+      let x = Math.round(spot.x - w / 2);
+      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : tall ? 68 : 56) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
-        y = Math.max(HUD_BOTTOM, Math.round(boss.y - 50));
-        x = Math.round(boss.x > CONFIG.screen.width / 2 ? boss.x - 24 - w : boss.x + 24);
+        y = Math.max(HUD_BOTTOM, Math.round(spot.y - 50));
+        x = Math.round(spot.x > CONFIG.screen.width / 2 ? spot.x - 24 - w : spot.x + 24);
       }
       x = Math.max(4, Math.min(CONFIG.screen.width - 4 - w, x));
 
@@ -59,7 +59,7 @@ export function createBubbles(fight) {
       rect(ctx, x - 1, y, w + 2, h, OUTLINE);
       rect(ctx, x, y, w, h, '#fdf6e3');
       if (!beside) {
-        const tail = Math.max(x + 4, Math.min(x + w - 8, Math.round(boss.x)));
+        const tail = Math.max(x + 4, Math.min(x + w - 8, Math.round(spot.x)));
         rect(ctx, tail - 1, y + h, 6, 3, OUTLINE);
         rect(ctx, tail, y + h - 1, 4, 3, '#fdf6e3');
         rect(ctx, tail + 1, y + h + 2, 2, 2, OUTLINE);

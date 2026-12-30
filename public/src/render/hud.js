@@ -8,6 +8,7 @@ import { drawPocket } from './items.js';
 import { drawLowHealth } from './low-health.js';
 import { playerColor } from './player-view.js';
 import { OUTLINE, rect } from './pixels.js';
+import { createRankBadge } from './rank-badge.js';
 
 function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail = 0 } = {}) {
   rect(ctx, x - 1, y - 1, w + 2, h + 2, '#0b0a12');
@@ -52,6 +53,7 @@ export function createHud(localId, fight) {
   let critGlow = 0;
   let banner = null; // { text, time, life, color }
   const bubbles = createBubbles(fight);
+  const badge = createRankBadge(localId);
 
   return {
     handle(event, talking) {
@@ -63,6 +65,7 @@ export function createHud(localId, fight) {
       if (event.type === 'ovation') banner.text = words.ovation;
       if (event.type === 'enraged') banner.text = words.acts[1];
       bubbles.handle(event, talking);
+      badge.handle(event);
     },
 
     step(world) {
@@ -73,14 +76,18 @@ export function createHud(localId, fight) {
       hurt = Math.max(0, hurt - TICK);
       if (banner && (banner.time += TICK) > banner.life) banner = null;
       bubbles.step(world);
+      badge.step();
       const player = world.players.find((p) => p.id === localId);
       if (player) playerTrail.step(player.hp / CONFIG.player.maxHp);
       if (world.boss) bossTrail.step(world.boss.hp / world.boss.maxHp);
     },
 
-    draw(ctx, world, line, names) {
+    // `camera` says where in the picture he is
+    draw(ctx, world, line, names, camera) {
       const player = world.players.find((p) => p.id === localId);
       if (player) drawLowHealth(ctx, player, critGlow);
+      if (player) badge.draw(ctx, player, critGlow, camera.nod);
+      if (player && world.slowTicks > 0 && player.rush === CONFIG.player.rush.hits && player.state !== 'counter') drawPrompt(ctx, camera.toScreen(player.x, player.y));
       if (player) drawMine(ctx, player);
       else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
       if (names) drawFriends(ctx, world, names);
@@ -89,10 +96,18 @@ export function createHud(localId, fight) {
         bubbles.hush();
         drawSubtitle(ctx, line);
       }
-      bubbles.draw(ctx, world);
+      if (world.boss) bubbles.draw(ctx, world.boss, camera.toScreen(world.boss.x, world.boss.y));
       drawBanner(ctx);
     },
   };
+
+  // Time stands still for you, but not for long
+  function drawPrompt(ctx, { x, y }) {
+    const below = Math.min(222, Math.round(y) + 14);
+    const color = Math.floor(critGlow * 10) % 2 ? '#ffffff' : '#8ff0ff';
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 2]]) drawText(ctx, 'Click!', Math.round(x) + dx, below + dy, OUTLINE, { scale: 2, align: 'center' });
+    drawText(ctx, 'Click!', Math.round(x), below, color, { scale: 2, align: 'center' });
+  }
 
   function drawMine(ctx, player) {
     const C = CONFIG.player;
@@ -154,7 +169,7 @@ export function createHud(localId, fight) {
 
     const x = 158;
     const w = 220;
-    if (fight === 'bestie') rect(ctx, 152, 0, w + 10, 41, 'rgba(32,18,44,0.82)'); // his sky is too pretty to read on
+    rect(ctx, 152, 0, w + 10, 41, fight === 'bestie' ? 'rgba(32,18,44,0.82)' : 'rgba(12,8,18,0.6)'); // the room moves behind it
     const { name } = CONFIG.fights[fight];
     drawText(ctx, name, x + 1, 4, OUTLINE);
     drawText(ctx, name, x, 3, '#ffffff');

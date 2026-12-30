@@ -35,6 +35,7 @@ export function createHandlers(fx, fight) {
       streaks(e.x, e.y - 8, e.critical ? 22 : e.heavy ? 12 : 6, STEEL, { angle, spread: 1.5, speed: e.critical ? 340 : e.heavy ? 260 : 190 });
       burst(e.x, e.y - 6, e.critical ? 26 : e.heavy ? 12 : 5, ['#ffffff', '#ffd36b', '#ff9a28', '#e5484d'],
         { angle, spread: 2.2, speed: e.critical ? 240 : e.heavy ? 180 : 120, size: e.heavy ? 2 : 1 });
+      if (e.onBeat) { number(e.x + (Math.random() < 0.5 ? -34 : 34), e.y - 34, 'On beat!', '#ff9fcb'); wave(e.x, e.y - 8, 30, '#ff9fcb', 0.2); }
       number(e.x, e.y - 24, e.damage, e.critical ? '#ffd36b' : e.heavy ? '#ffe9b0' : '#ffffff', e.critical ? 3 : e.heavy ? 2 : 1);
       if (e.critical) { wave(e.x, e.y, 60, '#ffd36b', 0.35); wave(e.x, e.y, 40, '#ffffff', 0.25); flash(0.35); }
       kick(e.critical ? S.critical : e.heavy ? S.heavy : S.light);
@@ -51,10 +52,27 @@ export function createHandlers(fx, fight) {
       kick(S.parry);
     },
     lastMomentDodge(e) { wave(e.x, e.y, 26, '#8fd8ff'); streaks(e.x, e.y - 6, 8, ['#8ff0ff', '#ffffff'], { speed: 160 }); number(e.x, e.y - 26, 'Close!', '#8fd8ff'); },
+    slowStart(e) {
+      wave(e.x, e.y - 6, 150, '#8ff0ff', 0.5);
+      wave(e.x, e.y - 6, 90, '#ffffff', 0.35);
+      streaks(e.x, e.y - 6, 18, ['#8ff0ff', '#ffffff'], { speed: 260 });
+    },
+    cut(e) { dust(e.x, e.y + 3, 3, smoke, { speed: 50, size: 3 }); },
+    rushFinish(e) {
+      star(e.x, e.y - 14, 60, '#ffffff', 0.25);
+      streaks(e.x, e.y - 14, 40, ['#8ff0ff', '#ffffff', '#ff2d62'], { speed: 460, life: 0.5 });
+      wave(e.x, e.y - 8, 130, '#8ff0ff', 0.45);
+      wave(e.x, e.y - 8, 80, '#ffffff', 0.3);
+      chunks(e.x, e.y, 14, smoke, { speed: 210 });
+      dust(e.x, e.y, 16, smoke, { speed: 150, size: 6 });
+      shout(e.x, e.y - 62, 'Cooked', '#ff2d62', '#ffe08a', 1);
+      kick(S.critical + 3);
+    },
+    rankUp(e) { if (e.rank > 2) { wave(e.x, e.y - 6, 30, e.rank > 3 ? '#ff4f7e' : '#ffb52e', 0.35); glitter(e.x, e.y + 8, 10); } },
     counter(e) {
       wave(e.x, e.y - 4, 24, '#8ff0ff', 0.2);
       dust(e.x, e.y + 3, 6, smoke, { speed: 60 });
-      number(e.x, e.y - 32, 'Counter!', '#8ff0ff', 2);
+      if (!e.rush) number(e.x, e.y - 32, 'Counter!', '#8ff0ff', 2);
     },
     hurt(e) {
       star(e.x, e.y - 8, 12, '#ff6b76');

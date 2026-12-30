@@ -75,6 +75,17 @@ is a world of its own, with a cutscene in between.
 - `slot` 0 to 3: the player's colour. State `revive` with `reviving`, the friend's id: lasts `CONFIG.coop.revive.duration`.
 
 - **Counter**: a last-moment dodge gives `p.counterTicks` (0.9 s). The next light attack in that time is a dash strike (`p.state = 'counter'`, uses `p.swing`): lunges to him, 55 damage, more stagger. Event `counter`.
+- **Bullet time** (`sim/rush.js`): a last-moment dodge, or 3 parries in a row without being hit, sets `world.slowTicks`. While it runs, the players
+  move every tick and everything else only every 4th (`world.slowPhase` says which), so it works the same online. The one who earned it has `p.rush` cuts:
+  the first light attack is the counter dash, each further one flies through him (`p.state = 'rush'`), the last knocks him out of his attack. `p.rushCooldown` 5 s.
+  Everyone's parry and roll windows stretch meanwhile. Events `slowStart`, `cut {index}`, `rushFinish`, `slowEnd`.
+- **Style** (`sim/style.js`): `p.style` 0 to 100, ranks D to S, up to 15% more damage. Goes up with hits, parries and dodges, fades, and drops when hurt. Event `rankUp {rank}`.
+  The browser marks a press made on the beat of the song with `beat: true`; such a hit gives extra style, not damage. `bossHit` carries `kind` and `onBeat`.
+
+## Presentation (never in the simulation)
+
+`feel.js` decides on slow motion (solo only), short picture freezes (online) and black impact frames. `render/camera.js` follows the fight and moves with
+`audio.pulse()`, which knows the beat from the song's position and hears the bass. The Camera setting scales or turns off all of it.
 - **Items**: one lies on the floor now and then: `world.item = null | { kind, x, y, time, life }`. Walk over it to pocket it (`p.item = kind`), **Q** (action `item`) uses it.
   - `pizza`: +30 health at once.
   - `preworkout`: `p.boost` seconds (6) of free stamina and 25% faster walking.

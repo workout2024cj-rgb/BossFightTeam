@@ -31,7 +31,7 @@ export const CONFIG = {
       cost: 25,
       duration: 0.45,
       invincible: 0.3, // from the start of the roll
-      lastMoment: 0.15, // dodging a hit this soon after pressing roll drains his drama
+      lastMoment: 0.18, // dodging a hit this soon after pressing roll drains his drama
       distance: 78,
       startSpeedFactor: 1.5, // 1.5 = begins 50% above the average speed, ends 50% below
       neutralDirection: 'away', // roll with no movement keys: 'away' from or 'toward' the cursor
@@ -77,6 +77,21 @@ export const CONFIG = {
       time: 0.9, reach: 130, stopAt: 26, // dashes up to `reach` pixels, and stops this far from him
       damage: 55, stagger: 16, windup: 0.14, active: 0.08, recovery: 0.3, cancelAfter: 0.1, range: 42, halfAngle: 1.3,
       safe: 0.24, // invincible while flying in
+    },
+
+    // Bullet time after a perfect dodge or a streak of parries, see sim/rush.js. Seconds as the players feel them.
+    rush: {
+      slow: 4, // the world runs this many times slower than the players
+      time: 0.8, // to decide on the dash
+      rushTime: 1.5, // for everything after the dash
+      parries: 3, // this many in a row earn it as well
+      cooldown: 5, // until then, a perfect dodge only earns the counter
+      reach: 260, // the dash gets there from anywhere near
+      hits: 5, stopAt: 24, turn: 2.35, // each cut goes through him and ends this far round
+      grace: 0.35, // safe this long afterwards
+      stun: 0.9,
+      cut: { damage: 9, stagger: 2, windup: 0.07, active: 0.05, recovery: 0.2, cancelAfter: 0.02, range: 46, halfAngle: 1.6 },
+      finish: { damage: 40, stagger: 12, windup: 0.2, active: 0.07, recovery: 0.4, cancelAfter: 0.15, range: 52, halfAngle: 1.6 },
     },
 
     hurt: { flinch: 0.25, invincible: 0.5, knockback: 190 },
@@ -133,6 +148,22 @@ export const CONFIG = {
       heal: 8,
       stamina: 20,
     },
+  },
+
+  // How the fight looks, see sim/style.js. Fades after a moment without doing anything.
+  style: {
+    max: 100, hold: 2.5, fadePerSecond: 5,
+    ranks: [
+      { letter: 'D', name: 'Damp', from: 0, damage: 1 },
+      { letter: 'C', name: 'Cooking', from: 22, damage: 1.03 },
+      { letter: 'B', name: 'Based', from: 45, damage: 1.06 },
+      { letter: 'A', name: 'Unhinged', from: 68, damage: 1.1 },
+      { letter: 'S', name: 'Sheeeesh', from: 90, damage: 1.15 },
+    ],
+    light: 3, finisher: 5, heavy: 8, critical: 20, counter: 6, cut: 2, rushFinish: 14, parry: 12, dodge: 10, cat: 4,
+    onBeat: 4, // extra for a hit that was pressed on the beat
+    beatWindow: 0.075, // seconds either side of the beat
+    hurt: -40,
   },
 
   boss: {
@@ -304,9 +335,49 @@ export const CONFIG = {
     fleeSpeed: 190,
   },
 
-  hitStop: { light: 0.06, heavy: 0.12, parry: 0.12, hurt: 0.08 },
+  hitStop: { light: 0.06, heavy: 0.12, critical: 0.2, cut: 0.03, rushFinish: 0.2, parry: 0.12, hurt: 0.08 },
 
-  shake: { light: 1.5, heavy: 4, parry: 4, hurt: 5, wall: 7, critical: 8, key: 1, decayPerSecond: 16 },
+  shake: { light: 1.5, heavy: 4, parry: 4, hurt: 5, wall: 7, critical: 9, key: 1 }, // pixels
+
+  // See render/camera.js
+  camera: {
+    zoom: { close: 1.09, slow: 1.26, rush: 1.36, kneel: 1.14, execute: 1.3, victory: 1.5, death: 1.3 },
+    near: 60, far: 190, // distance between player and boss at which it is nearest and widest
+    zoomIn: 9, zoomOut: 5, follow: 6, shakeFade: 7, // rates: higher is quicker
+    beat: { base: 0.012, zoom: 0.014, drop: 2.2, sway: 5, lean: 0.007, styled: 0.9 }, // `styled`: how much more at full style
+    // What a hit does: a jump closer, a tilt, a shove along the blow
+    hits: {
+      light: { punch: 0.012, tilt: 0.003, shove: 2 },
+      finisher: { punch: 0.03, tilt: 0.008, shove: 4 },
+      heavy: { punch: 0.05, tilt: 0.012, shove: 6 },
+      counter: { punch: 0.07, tilt: 0.02, shove: 7 },
+      cut: { punch: 0.03, tilt: 0.022, shove: 4 },
+      critical: { punch: 0.16, tilt: 0.035, shove: 11 },
+      rushFinish: { punch: 0.2, tilt: 0.045, shove: 13 },
+      parry: { punch: 0.06, tilt: 0.014, shove: -4 },
+      hurt: { punch: 0.05, tilt: 0.03, shove: 0 },
+      victory: { punch: 0.2, tilt: 0.03, shove: 0 },
+      rankUp: { punch: 0.02, tilt: 0, shove: 0 },
+    },
+  },
+
+  // See feel.js. Real seconds.
+  feel: {
+    slowScale: 0.55, // on top of the world's own slowness, how fast everything runs in bullet time
+    // Time drops to `scale` for `hold`, then comes back over `ease`. `deep`: the music goes under too.
+    moments: {
+      slowStart: { scale: 0.1, hold: 0.12, ease: 0.25 },
+      rushFinish: { scale: 0.18, hold: 0.22, ease: 0.3 },
+      critical: { scale: 0.15, hold: 0.32, ease: 0.35, deep: true },
+      staggered: { scale: 0.35, hold: 0.14, ease: 0.3 },
+      parry: { scale: 0.45, hold: 0.05, ease: 0.12 },
+      victory: { scale: 0.14, hold: 1.1, ease: 0.7, deep: true },
+    },
+    impacts: { critical: 0.09, rushFinish: 0.09, victory: 0.13 },
+    holds: { parry: 0.06, critical: 0.1, rushFinish: 0.1, heavy: 0.05 }, // online
+    slowRate: 0.8, // the song's speed in bullet time
+    bassPerRank: 1.3, // dB
+  },
 
   render: {
     staminaFlash: 0.3, // bar flash when there isn't enough stamina
@@ -323,28 +394,28 @@ export const CONFIG = {
   // `weights` is how likely each attack is by distance.
   fights: {
     chud: {
-      name: 'Christian the Chud', maxHp: 1500,
+      name: 'Christian the Chud', maxHp: 2250,
       weights: {
         close: { mic: 3, lag: 4, cans: 3, note: 1, bingus: 1, entrance: 0.8 },
         far: { mic: 1, lag: 4, cans: 4, note: 1, bingus: 2, entrance: 1.6 },
       },
     },
     alpha: {
-      name: 'Christian the Alpha', maxHp: 2000, speed: 1.12, healthPerExtra: 0.75, damagePerExtra: 0.2,
+      name: 'Christian the Alpha', maxHp: 2450, speed: 1.12, healthPerExtra: 0.75, damagePerExtra: 0.2,
       weights: {
         close: { mic: 3, flex: 5, slam: 4, sandbags: 1, entrance: 1, protein: 0.9 },
         far: { mic: 1.2, flex: 0.8, slam: 5, sandbags: 1.4, entrance: 2, protein: 1.5 },
       },
     },
     wolf: {
-      name: 'Christian the Werewolf', maxHp: 1230, speed: 1.08, ball: true, healthPerExtra: 0.85, damagePerExtra: 0.24,
+      name: 'Christian the Werewolf', maxHp: 1550, speed: 1.08, ball: true, healthPerExtra: 0.85, damagePerExtra: 0.24,
       weights: {
         close: { mic: 3, dig: 4, moon: 3, pounce: 2, note: 0.8, entrance: 0.8 },
         far: { mic: 1, dig: 4, moon: 3.5, pounce: 3, note: 1, entrance: 1.4 },
       },
     },
     bestie: {
-      name: 'Christian, Your Best Friend', maxHp: 1540, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
+      name: 'Christian, Your Best Friend', maxHp: 2050, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
       weights: {
         close: { mic: 3, tea: 4, fans: 3, photo: 1.8, note: 0.8, entrance: 0.8 },
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },
@@ -381,14 +452,14 @@ export const CONFIG = {
     },
     subtitle: { shortest: 1.2, base: 0.6, perLetter: 0.05 }, // seconds the knight's silent lines stay up
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
-    beaten: 1.7, // seconds in the room before the next scene
+    beaten: 3.1, // seconds in the room before the next scene
   },
 
   // One song per stage, in public/assets/music/. Loop points are in seconds.
   music: {
     volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
     chud: { file: 'phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
-    alpha: { file: 'gym.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4 },
+    alpha: { file: 'gym.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4, beatAt: 8.04 },
     wolf: { file: 'wolf.mp3', start: 48.505, loopStart: 21.563, loopEnd: 86.216, beat: 0.33674 },
     bestie: { file: 'bouncy.mp3', start: 10.468, loopStart: 43.268, loopEnd: 120.068, beat: 0.4 },
   },

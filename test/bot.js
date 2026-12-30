@@ -79,6 +79,8 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     const gap = distance(p, b);
     const toBoss = angleTo(p, b);
 
+    // Bullet time: straight back in, one cut after the other
+    if (!pacifist && world.slowTicks && p.rush && reacts(b.usedAt, `rush${b.attackCount}`)) return p.state === 'rush' && p.stateTicks < p.swing.cancelTicks || p.buffer ? input : act('light');
     let watching = false; // standing still for a swing that is about to land
     if (a?.phase === 'windup' && swipe(b) && touches(swipe(b), p.x, p.y, 6)) {
       const left = (a.windup - a.time) / bossSpeed(b);

@@ -15,16 +15,20 @@ import { createSpriteStage, makeCanvas, rect } from './pixels.js';
 import { BONK_TIME } from './pose-kit.js';
 import { drawNameTag, drawRollBall, drawShadow, drawWarrior } from './player-view.js';
 import { buildBasement } from './basement.js';
+import { createCamera } from './camera.js';
 import { createChat } from './chat.js';
 import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
 import { createCutscenes } from './cutscenes.js';
+import { drainRoom, drawBeatLight, drawEdges, drawImpact, drawSpeedLines } from './drama.js';
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
 import { drawVotes } from './online-screens.js';
 import { drawScreen } from './screens.js';
 import { buildBrunch, buildGym, buildWoods } from './stages.js';
 
 const { width, height } = CONFIG.screen;
+const MOST_WIDTH = 1920; // of the canvas
+const SLOW = CONFIG.player.rush.slow;
 const MOOD_AT = { canThrow: 'since', fanThrow: 'since', crackSlam: 'since', airhorn: 'horn', victory: 'fall' };
 
 // Whole-number scaling keeps every pixel the same size. In small windows that
@@ -36,6 +40,10 @@ export function fitCanvas(canvas) {
   const scale = whole / fit >= 0.8 ? whole : fit;
   const w = Math.floor(width * scale);
   const h = Math.floor(height * scale);
+  // Sharper than the game itself, so that the camera can move smoothly
+  const dots = Math.min(1, MOST_WIDTH / w);
+  canvas.width = Math.round(w * dots);
+  canvas.height = Math.round(h * dots);
   canvas.style.width = `${w / dpr}px`;
   canvas.style.height = `${h / dpr}px`;
   canvas.style.left = `${Math.floor((innerWidth * dpr - w) / 2) / dpr}px`;
@@ -43,8 +51,10 @@ export function fitCanvas(canvas) {
 }
 
 export function createRenderer(canvas, localId) {
-  const screen = canvas.getContext('2d', { alpha: false });
-  screen.imageSmoothingEnabled = false;
+  const output = canvas.getContext('2d', { alpha: false });
+  const { canvas: page, ctx: screen } = makeCanvas(width, height); // menus, scenes and the HUD: everything the camera doesn't move
+  const camera = createCamera();
+  let drained = 0; // how much colour bullet time has taken
   const scene = makeCanvas(width, height); // the room, which can shake under the HUD
   const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildBrunch() };
   const liveRooms = createLiveRooms(rooms);
@@ -66,13 +76,15 @@ export function createRenderer(canvas, localId) {
     fight = name;
     localId = id;
     views = new Map();
-    effects = createEffects(fight);
+    effects = createEffects(fight, camera.kick);
     hud = createHud(localId, fight);
     chat = createChat(fight);
     bossFlash = 0;
     bonk = 0;
     telegraph = 0;
     mood = { since: Infinity, horn: Infinity, fall: Infinity };
+    camera.reset();
+    drained = 0;
   }
   reset();
 
@@ -90,7 +102,7 @@ export function createRenderer(canvas, localId) {
   function stepViews(world) {
     for (const p of world.players) {
       const view = viewOf(p.id, p);
-      view.dash = p.state === 'counter' ? [...(view.dash ?? []), { x: p.x, y: p.y }].slice(-12) : (view.dash ?? []).slice(1);
+      view.dash = p.state === 'counter' || p.state === 'rush' ? [...(view.dash ?? []), { x: p.x, y: p.y }].slice(-18) : (view.dash ?? []).slice(1);
       const speed = Math.hypot(p.vx, p.vy);
       const walking = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
       view.walkCycle = walking && speed > 5 ? view.walkCycle + speed * TICK * 0.16 : 0;
@@ -100,7 +112,7 @@ export function createRenderer(canvas, localId) {
       view.trail = view.trail.filter((g) => g.age < 14).slice(-CONFIG.render.afterimages);
     }
     const { boss } = world;
-    if (!boss) return;
+    if (!boss || world.slowPhase) return;
     const view = viewOf('boss', boss);
     const moved = Math.hypot(boss.x - view.x, boss.y - view.y);
     view.walkCycle = moved > 0.1 ? view.walkCycle + moved * 0.2 : 0;
@@ -140,9 +152,16 @@ export function createRenderer(canvas, localId) {
     stage(ctx, x, y, draw, { glow, flash, glitch: lagging && !flash && Math.floor(clock * 9) % 3 === 0 ? 7 : 0 });
   }
 
-  function drawFight(ctx, world, alpha, names) {
+  // In bullet time everything but the players takes several ticks for one step.
+  const shareOf = (world, body, alpha) =>
+    (world.slowTicks > 0 && !world.players.includes(body) ? ((world.slowPhase ?? 0) + alpha) / SLOW : alpha);
+
+  function drawFight(ctx, world, alpha, names, impact) {
+    if (impact) return drawImpactFrame(ctx, world, impact);
     ctx.drawImage(rooms[fight], 0, 0);
     drawAmbience(ctx, fight, clock);
+    drawBeatLight(ctx, fight, camera.nod);
+    drainRoom(ctx, drained);
     if (mood.fall < 1.7) drawFinalLight(ctx, world.boss);
     markers.drawFloor(ctx, world, clock);
     drawProjectileShadows(ctx, world);
@@ -154,7 +173,7 @@ export function createRenderer(canvas, localId) {
         else drawRollBall(ctx, Math.round(ghost.x), Math.round(ghost.y), 0, true);
       }
       ctx.globalAlpha = 1;
-      drawCounterTrail(ctx, p, view.dash);
+      drawCounterTrail(ctx, view.dash);
     }
     ctx.globalAlpha = 1;
     drawLandedRoses(ctx, world, clock);
@@ -164,8 +183,9 @@ export function createRenderer(canvas, localId) {
     // Whatever stands lower on the screen is in front
     for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
       const view = viewOf(id, body);
-      const x = Math.round(view.x + (body.x - view.x) * alpha);
-      const y = Math.round(view.y + (body.y - view.y) * alpha);
+      const share = shareOf(world, body, alpha);
+      const x = Math.round(view.x + (body.x - view.x) * share);
+      const y = Math.round(view.y + (body.y - view.y) * share);
       if (body === world.boss) {
         if (!body.under) drawShadow(ctx, x, y, fight === 'alpha' || fight === 'wolf' ? 18 : 13);
         drawBossSprite(ctx, body, x, y, view.walkCycle);
@@ -214,6 +234,14 @@ export function createRenderer(canvas, localId) {
     effects.draw(ctx);
   }
 
+  function drawImpactFrame(ctx, world, impact) {
+    drawImpact(ctx, impact, () => {
+      const { boss } = world;
+      stage(ctx, Math.round(boss.x), Math.round(boss.y), (art) => drawChristian(art, fight, boss, 0, clock, 0, mood), { flash: '#ffffff' });
+      for (const p of world.players) if (p.state !== 'dead') stage(ctx, Math.round(p.x), Math.round(p.y), (art) => drawWarrior(art, 0, 0, p, 0, clock), { flash: '#ff2d62', glow: '#0b0712' });
+    });
+  }
+
   // The room steps back for his last moment, with rays turning slowly behind him.
   function drawFinalLight(ctx, boss) {
     const { fall } = mood;
@@ -250,7 +278,7 @@ export function createRenderer(canvas, localId) {
   function drawPlayer(ctx, p, x, y, { walkCycle }) {
     if (p.state === 'dead') return drawWarrior(ctx, x, y, p, 0, clock);
     // Blinks while protected after a hit
-    if (p.safeTicks > 0 && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
+    if (p.safeTicks > 0 && !p.rush && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
     drawShadow(ctx, x, y);
     drawAura(ctx, p, x, y, clock, false);
     if (p.state === 'roll') {
@@ -259,7 +287,7 @@ export function createRenderer(canvas, localId) {
     } else {
       stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
         flash: p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
-        glow: p.counterTicks > 0 || p.state === 'counter' ? '#8ff0ff' : p.boost > 0 && Math.floor(clock * 12) % 2 ? '#f2ff5a' : null,
+        glow: p.counterTicks > 0 || p.state === 'counter' || p.state === 'rush' ? '#8ff0ff' : p.boost > 0 && Math.floor(clock * 12) % 2 ? '#f2ff5a' : null,
       });
     }
     drawAura(ctx, p, x, y, clock, true);
@@ -271,12 +299,16 @@ export function createRenderer(canvas, localId) {
 
     // Remembers where things were, so drawing can blend between two ticks.
     beforeStep(world) {
-      for (const [id, body] of bodies(world)) Object.assign(viewOf(id, body), { x: body.x, y: body.y });
+      const waiting = world.slowTicks > 1 && ((world.slowPhase ?? 0) + 1) % SLOW !== 0;
+      for (const [id, body] of bodies(world)) {
+        if (!waiting || world.players.includes(body)) Object.assign(viewOf(id, body), { x: body.x, y: body.y });
+      }
     },
 
     afterStep(world, talking = false) {
       for (const event of world.events) {
         effects.handle(event);
+        camera.handle(event, localId);
         hud.handle(event, talking);
         chat.handle(event);
         if (event.type === 'bossHit') bossFlash = 0.09;
@@ -295,31 +327,56 @@ export function createRenderer(canvas, localId) {
       for (const key of Object.keys(mood)) mood[key] += TICK;
       if (standing && mood.fall >= 0.98 && world.boss) effects.handle({ type: 'thud', x: world.boss.x, y: world.boss.y });
       if (world.freezeTicks > 0) return;
-      clock += TICK;
+      clock += world.slowTicks > 0 ? TICK * 0.4 : TICK;
       stepViews(world);
     },
 
-    // `ui` is { mode, modeTime, scene, debug, fps, pointer, settings, stats, line }
-    draw(world, alpha, ui) {
+    // Where in the room the mouse points
+    aimAt: ({ x, y }) => camera.toWorld(x, y),
+
+    // `seconds` since the last picture. `ui` is { mode, modeTime, scene, debug, fps, pointer, settings, stats, line, music, slowed, impact, holding }
+    draw(world, alpha, ui, seconds) {
+      const scale = canvas.width / width;
+      const present = () => {
+        output.setTransform(1, 0, 0, 1, 0, 0);
+        output.imageSmoothingEnabled = false;
+        output.drawImage(page, 0, 0, canvas.width, canvas.height);
+      };
       if (ui.mode === 'scene') {
         liveRooms.refresh(performance.now() / 1000);
         cutscenes.draw(screen, ui.scene, ui.modeTime, ui.line);
         drawVotes(screen, ui.online);
-        return;
+        return present();
       }
       if (['title', 'online', 'lobby'].includes(ui.mode)) {
         screen.drawImage(rooms[fight], 0, 0);
         drawAmbience(screen, fight, performance.now() / 1000);
       } else {
-        drawFight(scene.ctx, world, alpha, ui.names);
-        const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
-        screen.drawImage(rooms[fight], 0, 0); // so a shake has no black edges
-        screen.drawImage(scene.canvas, dx, dy);
-        hud.draw(screen, world, ui.line, ui.names);
+        const me = world.players.find((p) => p.id === localId);
+        const strength = ui.settings.shake / 10;
+        const frozen = ui.mode === 'paused' && !ui.names;
+        drained += ((ui.slowed ? 0.85 : 0) - drained) * (1 - Math.exp(-seconds * 12));
+        if (!frozen) camera.update(seconds, world, me, { music: ui.music, slowed: ui.slowed, strength, still: ui.debug });
+        if (!ui.holding) drawFight(scene.ctx, world, alpha, ui.names, strength > 0 ? ui.impact : null);
+        output.imageSmoothingEnabled = false;
+        if (camera.shaking) { // so a shake has no black edges
+          camera.apply(output, scale, 1.12);
+          output.drawImage(rooms[fight], 0, 0);
+        }
+        camera.apply(output, scale);
+        output.drawImage(scene.canvas, 0, 0);
+        screen.clearRect(0, 0, width, height);
+        if (drained > 0.05 && !ui.impact) {
+          const { x, y } = camera.toScreen(me?.x ?? width / 2, me?.y ?? height / 2);
+          drawSpeedLines(screen, x, y, performance.now() / 1000, '#cfe9ff', drained * 0.22 * strength);
+          drawEdges(screen, '#0a1030', 60, drained * 0.8);
+        }
+        if (!ui.impact || !strength) hud.draw(screen, world, ui.line, ui.names, camera);
         if (ui.debug && world.players.some((p) => p.id === localId)) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
       }
       drawScreen(screen, { ...ui, fight });
       if (ui.reconnecting) drawText(screen, 'Connection lost. Trying to get back in', width / 2, 130, '#ffd36b', { align: 'center' });
+      present();
     },
   };
 }

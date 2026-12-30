@@ -8,6 +8,7 @@ import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
 import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
+import { stepSlow } from './rush.js';
 import { distance, keepInArena } from './geometry.js';
 import { between, random } from './random.js';
 
@@ -22,6 +23,8 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     toughness: coop ? 1 + (playerIds.length - 1) * extraPer(fight, 'health') : 1, // multiplies his health
     nextId: 1,
     freezeTicks: 0, // hit-stop: everything holds still while above 0
+    slowTicks: 0, // bullet time left, see rush.js
+    slowPhase: 0,
     players: playerIds.map((id, i) =>
       createPlayer(id, middle + (i - (playerIds.length - 1) / 2) * 30, bottom - 36, i)),
     boss: null,
@@ -58,13 +61,15 @@ export function step(world, inputs) {
   if (!world.boss) return;
   highFives(world);
 
-  const target = chooseTarget(world);
-  stepBoss(world, target);
-  stepCats(world, target);
-  stepHazards(world);
-  stepRoses(world);
-  stepBall(world);
-  stepItems(world);
+  if (!stepSlow(world)) {
+    const target = chooseTarget(world);
+    stepBoss(world, target);
+    stepCats(world, target);
+    stepHazards(world);
+    stepRoses(world);
+    stepBall(world);
+    stepItems(world);
+  }
   separate(world);
 
   if (!world.outcome) {
@@ -106,7 +111,7 @@ function separate({ boss, players }) {
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);
-    if (p.state === 'roll' || p.state === 'dead' || gap >= reach) continue;
+    if (['roll', 'counter', 'rush', 'dead'].includes(p.state) || gap >= reach) continue;
     const angle = gap > 0 ? Math.atan2(p.y - boss.y, p.x - boss.x) : Math.PI / 2;
     p.x = boss.x + Math.cos(angle) * reach;
     p.y = boss.y + Math.sin(angle) * reach;

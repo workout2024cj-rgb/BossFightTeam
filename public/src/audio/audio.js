@@ -32,6 +32,8 @@ export function createAudio(settings) {
   const tracks = {}; // songs by the name of their stage
   let wantedTrack = null; // { name, from, asked } while a song should be playing
   let fightName = CONFIG.story[0];
+  let slowed = false; // bullet time: effects play lower and slower
+  let parries = { count: 0, at: 0 };
   const downloads = new Map();
   const fetchEarly = (url) => {
     const promise = download(url);
@@ -92,7 +94,7 @@ export function createAudio(settings) {
     if (!buffer) return;
     const source = ac.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = speed * (0.96 + Math.random() * 0.08); // never exactly the same twice
+    source.playbackRate.value = speed * (slowed ? 0.78 : 1) * (0.96 + Math.random() * 0.08); // never exactly the same twice
     const gain = ac.createGain();
     gain.gain.value = volume;
     source.connect(gain).connect(master);
@@ -102,6 +104,13 @@ export function createAudio(settings) {
       source.onended = () => longEffects.delete(playing);
     }
     source.start(ac.currentTime + delay);
+  }
+
+  // Parries in quick succession ring higher and higher.
+  function parryStreak() {
+    const now = ac.currentTime;
+    parries = { count: now - parries.at < 5 ? Math.min(6, parries.count + 1) : 0, at: now };
+    return parries.count;
   }
 
   function endLongEffects() {
@@ -145,7 +154,7 @@ export function createAudio(settings) {
       const played = new Set(); // nine sandbags landing at once are one sound, not nine
       for (const event of events) {
         if (played.has(event.type)) continue;
-        EFFECTS[event.type]?.(event, fightName).forEach(playLayer);
+        EFFECTS[event.type]?.(event, fightName, event.type === 'parry' ? parryStreak() : 0).forEach(playLayer);
         if (event.type === 'attack') speak(event.name);
         if (event.type === 'bossHit') grunt(event);
         played.add(event.type);
@@ -161,8 +170,16 @@ export function createAudio(settings) {
       this.stopVoice();
       playClip(`${line.clip}.mp3`, 1.6);
     },
-    updateMusic({ talking, muffled, enraged }) {
-      if (ac) tracks[wantedTrack?.name]?.mix({ talking, muffled, rate: enraged ? CONFIG.music.ragedRate : 1 });
+    updateMusic({ talking, muffled, enraged, slow, rank }) {
+      slowed = slow;
+      const rate = (enraged ? CONFIG.music.ragedRate : 1) * (slow ? CONFIG.feel.slowRate : 1);
+      if (ac) tracks[wantedTrack?.name]?.mix({ talking, muffled, slowed: slow, rate, boost: rank * CONFIG.feel.bassPerRank });
+    },
+    // { beats, bass, off }: where the music is right now. `off` is seconds from the nearest beat.
+    pulse() {
+      const silent = { beats: 0, bass: 0, off: Infinity };
+      if (!ac || ac.state !== 'running') return silent;
+      return tracks[wantedTrack?.name]?.pulse(ac.outputLatency || ac.baseLatency || 0) ?? silent;
     },
     // `from` is the second of the song to start at.
     playTrack(name, from) {

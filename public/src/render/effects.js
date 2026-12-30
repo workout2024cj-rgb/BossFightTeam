@@ -1,4 +1,4 @@
-// Particles, damage numbers, shockwaves, confetti and screen shake.
+// Particles, damage numbers, shockwaves and confetti.
 // Purely visual. What happens at which event is in event-effects.js.
 
 import { CONFIG, TICK } from '../config.js';
@@ -9,7 +9,6 @@ import { OUTLINE, disc, drawTwinkle, makeCanvas, rect } from './pixels.js';
 
 export { isBonk } from './event-effects.js';
 
-const S = CONFIG.shake;
 const { width, height } = CONFIG.screen;
 const CONFETTI = ['#ff5fa8', '#ffd36b', '#5cc8ff', '#8fe08a', '#d9a6ff', '#ffffff'];
 const GLITTER = ['#ffe08a', '#ffffff', '#d9a6ff', '#ff9dcf'];
@@ -35,7 +34,7 @@ const KINDS = {
   block(ctx, p, x, y) { rect(ctx, x, y, p.size * 3, p.size, p.color); },
 };
 
-export function createEffects(fight) {
+export function createEffects(fight, kick) {
   let particles = [];
   let numbers = [];
   let waves = [];
@@ -45,7 +44,6 @@ export function createEffects(fight) {
   let smiles = [];
   let confetti = [];
   let twinkles = [];
-  let shake = 0;
   let flash = 0; // the camera, or a hit worth remembering
 
   const spray = (kind, x, y, count, colors, { speed = 90, angle = 0, spread = Math.PI * 2, life = 0.35, gravity = 0, size = 1, drag = 0.95, floor } = {}) => {
@@ -85,7 +83,7 @@ export function createEffects(fight) {
     shout: (x, y, text, color, back, life = 0.8) => shouts.push({ x, y, text, color, back, life, age: 0 }),
     smile: (x, y, life = 1.1) => smiles.push({ x, y, life, age: 0 }),
     twinkle: (x, y, size, color) => twinkles.push({ x, y, vx: 0, vy: 0, age: 0, life: 0.45, phase: 0, color, big: size }),
-    kick(amount) { shake = Math.max(shake, amount); },
+    kick,
     flash(amount) { flash = Math.max(flash, amount); },
     // From both wings, so the middle of the room stays visible
     celebrate(count) {
@@ -177,7 +175,6 @@ export function createEffects(fight) {
     dust: fx.dust,
     step() {
       flash = Math.max(0, flash - TICK * 4);
-      shake = Math.max(0, shake - S.decayPerSecond * TICK);
       for (const p of particles) moveParticle(p);
       for (const list of [numbers, waves, stars, whirls, shouts, smiles]) for (const thing of list) thing.age += TICK;
       for (const c of confetti) {
@@ -202,10 +199,6 @@ export function createEffects(fight) {
       whirls = alive(whirls);
       shouts = alive(shouts);
       smiles = alive(smiles);
-    },
-    shakeOffset(strength) {
-      const amount = shake * strength;
-      return [Math.round((Math.random() * 2 - 1) * amount), Math.round((Math.random() * 2 - 1) * amount)];
     },
     draw(ctx) {
       drawWaves(ctx);

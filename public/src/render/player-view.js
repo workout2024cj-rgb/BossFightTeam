@@ -40,7 +40,7 @@ export function drawRollBall(ctx, x, y, spin, invincible, slot = 0) {
 }
 
 // Combo hits alternate sides.
-export const swingSide = (p) => (p.swing.heavy || p.swing.index !== 1 ? 1 : -1);
+export const swingSide = (p) => (p.state === 'rush' ? (p.swing.index % 2 ? 1 : -1) : p.swing.heavy || p.swing.index !== 1 ? 1 : -1);
 
 // How far through the slash the blade is, 0 to 1.
 export const swingProgress = (p) =>
@@ -49,6 +49,7 @@ export const swingProgress = (p) =>
 function swordAngle(p) {
   switch (p.state) {
     case 'light':
+    case 'rush':
     case 'heavy': return p.facing + swingSide(p) * p.swing.halfAngle * (swingProgress(p) * 2 - 1);
     case 'counter': return p.facing + swingSide(p) * (1 - swingProgress(p)) * 2.4; // out from behind, then straight at him
     case 'charge': return p.facing - 2.1 - chargeFraction(p) * 0.4;
@@ -128,10 +129,10 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
   const bob = Math.abs(stride) > 1 ? 1 : p.state === 'move' && Math.sin(clock * 4) > 0.6 ? 1 : 0;
   x += shake;
   if (p.state === 'light' || p.state === 'heavy') x += Math.round(lookX * 2);
-  if (p.state === 'counter') { x += Math.round(lookX * 4); y += Math.round(lookY * 3); }
+  if (p.state === 'counter' || p.state === 'rush') { x += Math.round(lookX * 4); y += Math.round(lookY * 3); }
   const angle = swordAngle(p);
   const charged = p.state === 'charge' && chargeFraction(p) >= 1;
-  const blade = charged ? '#ffd36b' : p.state === 'charge' ? '#d7b98a' : isParrying(p) ? '#ffffff' : p.state === 'counter' || p.counterTicks > 0 ? '#8ff0ff' : undefined;
+  const blade = charged ? '#ffd36b' : p.state === 'charge' ? '#d7b98a' : isParrying(p) ? '#ffffff' : p.state === 'counter' || p.state === 'rush' || p.counterTicks > 0 ? '#8ff0ff' : undefined;
   const swordUp = Math.sin(angle) < -0.35;
   const sword = () => drawSword(ctx, x + Math.round(Math.cos(angle) * 4), y - 6 - bob + Math.round(Math.sin(angle) * 2), angle, blade);
 

@@ -13,7 +13,7 @@ const CENTER = { align: 'center' };
 const STAGES = ['Chud', 'Alpha', 'Werewolf', 'Bestie'];
 
 function settingRows(x, y) {
-  return [['volume', 'Volume'], ['music', 'Music'], ['shake', 'Shake']].flatMap(([key, label], row) =>
+  return [['volume', 'Volume'], ['music', 'Music'], ['shake', 'Camera']].flatMap(([key, label], row) =>
     Array.from({ length: 11 }, (_, value) => ({
       id: `${key}:${value}`, setting: key, value, label, x: x + 40 + value * 8, y: y + row * 13, w: 8, h: 11,
     })));

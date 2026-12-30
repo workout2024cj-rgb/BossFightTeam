@@ -3,6 +3,8 @@ import { addDrama, isBeaten, offend, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { useItem } from './items.js';
+import { canRush, finishRush, holdSlow, rushPath } from './rush.js';
+import { stepStyle } from './style.js';
 import { inPuddle } from './stages/chud.js';
 
 const C = CONFIG.player;
@@ -24,7 +26,7 @@ export function createPlayer(id, x, y, slot = 0) {
     ticksSinceSpend: REGEN_DELAY_TICKS,
     heals: C.heal.charges,
     hype: 0, // how much the crowd loves this player
-    state: 'move', // move | roll | light | counter | charge | heavy | parry | heal | bow | revive | hurt | dead
+    state: 'move', // move | roll | light | counter | rush | charge | heavy | parry | heal | bow | revive | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },
     swing: null, // the sword attack in progress
@@ -34,6 +36,11 @@ export function createPlayer(id, x, y, slot = 0) {
     reviving: null, // id of the friend being picked up
     bowCooldown: 0, // ticks until a bow can pay again
     fiveCooldown: 0, // ticks until another high five
+    rush: 0, // cuts left in this bullet time
+    rushCooldown: 0, // ticks until a perfect dodge slows time again
+    parries: 0, // in a row, without being hit
+    style: 0, // see style.js
+    styleHold: 0,
     counterTicks: 0, // time left to turn a last-moment dodge into a counter
     item: null, // the kind in his pocket, see items.js
     boost: 0, // seconds left of the preworkout
@@ -46,7 +53,7 @@ export const swingShape = (p) =>
 
 // The newest press replaces an older one that is still waiting.
 export function bufferPresses(p, input) {
-  for (const action of input.press) p.buffer = { action, ticksLeft: BUFFER_TICKS, refused: false };
+  for (const action of input.press) p.buffer = { action, ticksLeft: BUFFER_TICKS, refused: false, onBeat: input.beat };
 }
 
 export function stepPlayer(world, p, input) {
@@ -69,6 +76,8 @@ export function stepPlayer(world, p, input) {
   if (p.bowCooldown > 0) p.bowCooldown--;
   if (p.fiveCooldown > 0) p.fiveCooldown--;
   if (p.counterTicks > 0) p.counterTicks--;
+  if (p.rushCooldown > 0 && !world.slowTicks) p.rushCooldown--;
+  stepStyle(p);
   p.boost = Math.max(0, p.boost - TICK);
   if (p.comboTicks > 0 && --p.comboTicks === 0) p.combo = 0;
   if (p.ticksSinceSpend > REGEN_DELAY_TICKS && p.state !== 'dead') {
@@ -88,6 +97,7 @@ function finishState(world, p, input) {
     case 'roll': if (t >= ROLL_TICKS) setState(p, 'move'); break;
     case 'light':
     case 'counter':
+    case 'rush':
     case 'heavy': if (t >= p.swing.endTicks) setState(p, 'move'); break;
     case 'parry': if (t >= toTicks(C.parry.window + C.parry.missRecovery)) setState(p, 'move'); break;
     case 'hurt': if (t >= toTicks(C.hurt.flinch)) setState(p, 'move'); break;
@@ -107,8 +117,9 @@ function canStart(world, p, action) {
   if (p.state === 'move') return true;
   if (p.state === 'roll') return action === 'light' && canCounter(world, p) && p.stateTicks >= toTicks(C.roll.invincible);
   if (p.state === 'charge' || p.state === 'revive') return action === 'roll' || action === 'parry';
-  if (p.state === 'light' || p.state === 'heavy' || p.state === 'counter') {
+  if (['light', 'heavy', 'counter', 'rush'].includes(p.state)) {
     if (p.stateTicks < p.swing.cancelTicks) return false;
+    if (action === 'light' && canRush(world, p)) return true;
     return action === 'roll' || action === 'parry' || (action === 'light' && p.state === 'light' && p.combo > 0);
   }
   return false;
@@ -143,8 +154,13 @@ function tryAction(world, p, input) {
       break;
     case 'light': {
       if (canCounter(world, p)) {
-        startCounter(p, world.boss);
-        emit('counter');
+        startCounter(world, p, p.buffer.onBeat);
+        emit('counter', { rush: canRush(world, p) });
+        break;
+      }
+      if (canRush(world, p) && ['counter', 'rush', 'move'].includes(p.state)) {
+        startCut(world, p, p.buffer.onBeat);
+        emit('cut', { index: p.swing.index });
         break;
       }
       if (!pay(C.light.cost)) return;
@@ -152,6 +168,7 @@ function tryAction(world, p, input) {
       const index = p.combo;
       startSwing(p, 'light', C.light.hits[index], C.light.hits[index].damage);
       p.swing.index = index;
+      p.swing.onBeat = p.buffer.onBeat;
       p.swing.finisher = index === C.light.hits.length - 1;
       p.combo = (index + 1) % C.light.hits.length;
       p.comboTicks = p.combo ? p.swing.endTicks + toTicks(C.light.comboMemory) : 0;
@@ -161,6 +178,7 @@ function tryAction(world, p, input) {
     case 'heavy':
       if (!pay(C.heavy.cost)) return;
       p.combo = 0;
+      p.heavyOnBeat = p.buffer.onBeat;
       setState(p, 'charge');
       emit('chargeStart');
       break;
@@ -203,19 +221,32 @@ export const chargeFraction = (p) =>
 function releaseHeavy(p) {
   const charge = chargeFraction(p);
   startSwing(p, 'heavy', C.heavy, Math.round(C.heavy.damage + (C.heavy.chargedDamage - C.heavy.damage) * charge));
-  Object.assign(p.swing, { heavy: true, stagger: CONFIG.boss.stagger.heavy });
+  Object.assign(p.swing, { heavy: true, stagger: CONFIG.boss.stagger.heavy, onBeat: p.heavyOnBeat });
 }
 
 // Flies at him, however far the roll went. Costs nothing.
-function startCounter(p, boss) {
-  const { reach, stopAt, windup, safe, damage } = C.counter;
+function startCounter(world, p, onBeat) {
+  const { boss } = world;
+  holdSlow(world, p);
+  const reach = canRush(world, p) ? C.rush.reach : C.counter.reach;
+  const { stopAt, windup, safe, damage } = C.counter;
   p.facing = angleTo(p, boss);
   p.combo = 0;
   p.counterTicks = 0;
   p.safeTicks = Math.max(p.safeTicks, toTicks(safe));
   const lunge = Math.min(reach, Math.max(0, distance(p, boss) - stopAt)) / windup;
   startSwing(p, 'counter', { ...C.counter, lunge }, damage);
-  Object.assign(p.swing, { stagger: C.counter.stagger, lungeTicks: p.swing.windupTicks });
+  Object.assign(p.swing, { stagger: C.counter.stagger, lungeTicks: p.swing.windupTicks, kind: 'counter', onBeat });
+}
+
+// One cut of the rush, the last one much bigger
+function startCut(world, p, onBeat) {
+  const last = p.rush === 1;
+  const move = last ? C.rush.finish : C.rush.cut;
+  const path = rushPath(p, world.boss, move.windup);
+  startSwing(p, 'rush', { ...move, lunge: 0 }, move.damage);
+  Object.assign(p.swing, { stagger: move.stagger, heavy: last, kind: last ? 'rushFinish' : 'cut', index: C.rush.hits - p.rush, onBeat, ...path });
+  p.rush--;
 }
 
 function startSwing(p, state, move, damage) {
@@ -226,6 +257,7 @@ function startSwing(p, state, move, damage) {
     damage,
     stagger: CONFIG.boss.stagger.light,
     heavy: false,
+    onBeat: false,
     index: 0,
     range: move.range,
     halfAngle: move.halfAngle,
@@ -242,11 +274,16 @@ function startSwing(p, state, move, damage) {
 // Effects that happen part-way through a state.
 function act(world, p) {
   const t = p.stateTicks;
-  if (p.state === 'light' || p.state === 'heavy' || p.state === 'counter') {
+  if (['light', 'heavy', 'counter', 'rush'].includes(p.state)) {
+    if (p.state === 'rush') p.facing = angleTo(p, world.boss);
     if (t === p.swing.windupTicks + 1 && p.state === 'heavy') {
       world.events.push({ type: 'heavySwing', player: p.id });
     }
-    if (t > p.swing.windupTicks && t <= p.swing.activeEnd) swordHits(world, p, p.swing, swingShape(p));
+    if (t > p.swing.windupTicks && t <= p.swing.activeEnd) {
+      const landed = p.swing.done.includes('boss');
+      swordHits(world, p, p.swing, swingShape(p));
+      if (p.swing.kind === 'rushFinish' && !landed && p.swing.done.includes('boss')) finishRush(world, p);
+    }
   }
   if (p.state === 'charge' && t === toTicks(C.heavy.chargeTime)) {
     world.events.push({ type: 'fullyCharged', player: p.id, x: p.x, y: p.y });
@@ -306,6 +343,12 @@ function move(world, p, input) {
     case 'heal': walk(p, input.move, C.heal.walk * pace); break;
     case 'hurt':
     case 'dead': walk(p, STILL, 1, 700); break;
+    case 'rush': {
+      const flying = p.stateTicks < p.swing.windupTicks;
+      p.vx = flying ? p.swing.vx : 0;
+      p.vy = flying ? p.swing.vy : 0;
+      break;
+    }
     case 'light':
     case 'counter':
     case 'heavy': {

@@ -6,6 +6,7 @@ const KEY = 'boss-fight-settings';
 
 export function loadSettings() {
   const settings = { ...CONFIG.settings };
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) settings.shake = 2;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     for (const name of Object.keys(settings)) {

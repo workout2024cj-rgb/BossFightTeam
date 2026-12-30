@@ -3,10 +3,13 @@
 import { CONFIG, toTicks } from '../config.js';
 import { addHype } from './crowd.js';
 import { angleTo, clamp, touches } from './geometry.js';
+import { startSlow } from './rush.js';
+import { addStyle, styleDamage } from './style.js';
 
 const P = CONFIG.player;
 const B = CONFIG.boss;
 const H = CONFIG.crowd;
+const S = CONFIG.style;
 
 export const isBeaten = (boss) => boss.state === 'dead';
 
@@ -61,13 +64,17 @@ export function addStagger(world, amount) {
 // Returns the players who parried it.
 export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnParry = 0, from = shape }) {
   const parried = [];
+  // In bullet time his blows take longer to land, so everyone's timing gets that much more room.
+  const stretch = world.slowTicks > 0 ? P.rush.slow : 1;
+  const parrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window) * stretch;
+  const rolling = (p) => p.state === 'roll' && p.stateTicks <= toTicks(P.roll.invincible) * stretch;
   for (const p of world.players) {
     if (p.state === 'dead' || attack.done.includes(p.id)) continue;
     if (!touches(shape, p.x, p.y, P.hurtRadius)) continue;
     attack.done.push(p.id);
     if (world.cheats.invincible) continue;
 
-    if (parryable && isParrying(p)) {
+    if (parryable && parrying(p)) {
       p.state = 'move';
       p.stateTicks = 0;
       p.safeTicks = toTicks(P.parry.safeAfter);
@@ -76,15 +83,19 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       addStagger(world, staggerOnParry);
       addDrama(world, B.drama.onParry);
       addHype(world, p, H.parry);
+      addStyle(world, p, S.parry);
+      if (++p.parries >= P.rush.parries) startSlow(world, p);
       freeze(world, CONFIG.hitStop.parry);
       world.events.push({ type: 'parry', player: p.id, x: p.x, y: p.y, angle: p.facing });
       parried.push(p);
-    } else if (isInvincible(p)) {
+    } else if (isInvincible(p) || rolling(p)) {
       if (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.lastMoment)) {
         addDrama(world, B.drama.onLastMomentDodge);
         addHype(world, p, H.lastMomentDodge);
+        addStyle(world, p, S.dodge);
         p.counterTicks = toTicks(P.counter.time);
         world.events.push({ type: 'lastMomentDodge', player: p.id, x: p.x, y: p.y });
+        startSlow(world, p);
       }
     } else {
       hurtPlayer(world, p, damage, from);
@@ -114,6 +125,9 @@ function hurtPlayer(world, p, amount, from) {
   p.safeTicks = toTicks(P.hurt.flinch + P.hurt.invincible);
   addDrama(world, B.drama.onHit);
   addHype(world, p, H.hurt);
+  addStyle(world, p, S.hurt);
+  p.rush = 0;
+  p.parries = 0;
   freeze(world, CONFIG.hitStop.hurt);
   world.events.push({ type: p.hp > 0 ? 'hurt' : 'death', player: p.id, x: p.x, y: p.y, damage });
 }
@@ -164,23 +178,26 @@ export function swordHits(world, p, swing, shape) {
 
   const critical = swing.heavy && boss.state === 'kneel' && boss.criticalReady;
   if (critical) boss.criticalReady = false;
-  const damage = critical ? B.stagger.criticalDamage : swing.damage;
+  const damage = Math.round((critical ? B.stagger.criticalDamage : swing.damage) * styleDamage(p));
   boss.hp = Math.max(0, boss.hp - damage);
   addStagger(world, swing.stagger);
   offend(world, p, damage);
   if (critical) addHype(world, p, H.critical);
   if (swing.finisher) addHype(world, p, H.comboFinisher);
   if (boss.hp === 0) addHype(world, p, H.knockout);
-  freeze(world, swing.heavy ? CONFIG.hitStop.heavy : CONFIG.hitStop.light);
+  const kind = critical ? 'critical' : swing.kind ?? (swing.heavy ? 'heavy' : swing.finisher ? 'finisher' : 'light');
+  addStyle(world, p, S[kind] + (swing.onBeat ? S.onBeat : 0));
+  freeze(world, CONFIG.hitStop[kind] ?? CONFIG.hitStop.light);
   const angle = angleTo(p, boss);
   world.events.push({
     type: 'bossHit', player: p.id, x: boss.x - Math.cos(angle) * 8, y: boss.y - Math.sin(angle) * 8 - 14,
-    angle, damage, heavy: swing.heavy, critical,
+    angle, damage, heavy: swing.heavy, critical, kind, index: swing.index, onBeat: swing.onBeat,
   });
 }
 
 export function killCat(world, cat, p) {
   cat.dead = true;
   addHype(world, p, H.catDeath);
+  addStyle(world, p, S.cat);
   world.events.push({ type: 'catDeath', player: p.id, x: cat.x, y: cat.y });
 }

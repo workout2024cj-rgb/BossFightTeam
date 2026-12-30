@@ -32,11 +32,12 @@ export function drawAura(ctx, p, x, y, clock, front) {
 }
 
 // The path of the dash, thin at the start
-export function drawCounterTrail(ctx, p, points = []) {
+export function drawCounterTrail(ctx, points = []) {
   if (points.length < 2) return;
-  const across = [-Math.sin(p.facing), Math.cos(p.facing)];
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
+    const long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const across = [-(b.y - a.y) / long, (b.x - a.x) / long];
     const share = i / points.length;
     const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2));
     for (let k = 0; k < steps; k++) {
