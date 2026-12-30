@@ -1,7 +1,7 @@
 // How Christian holds himself during the two attacks that only one of his forms has.
 // Same words as christian-view.js. `since` tells how long ago he last let go of something.
 
-import { eruption, fanRadius } from './attack-shapes.js';
+import { CONFIG } from '../config.js';
 import { tremble } from './boss-poses.js';
 import * as P from './christian-props.js';
 import { OUTLINE, limb, rect } from './pixels.js';
@@ -33,7 +33,7 @@ export const MOVES = {
       }
       const frame = Math.floor(clock * 7) % 3;
       const hands = [[[-25, -25], [25, -25]], [[-13, -11], [22, -36]], [[-22, -36], [13, -11]]][frame]; // the first is a T-pose
-      return { back: false, look: 0, lift: 0, stride: frame - 1 ? 3 : 0, face: frame ? 'smirk' : 'gasp', left: hands[0], right: hands[1], front: (ctx) => loading(ctx, clock, -58) };
+      return { back: false, look: 0, lift: 0, stride: frame - 1 ? 3 : 0, face: frame ? 'smirk' : 'gasp', left: hands[0], right: hands[1], front: (ctx) => loading(ctx, clock, -65) };
     },
 
     // Overarm, one after the other. The spare cans are in the pocket. All of them.
@@ -94,7 +94,7 @@ export const MOVES = {
         const up = Math.min(1, (attack.time ?? 0) / 0.25);
         return { face: 'belt', back: false, left: [-24, -50], right: [24, -50], stride: 5, air: Math.round(Math.sin((0.25 + up * 0.75) * Math.PI) * 30) };
       }
-      return { face: 'smirk', sink: 80, buried: attack.phase === 'rise' ? eruption(attack) : 0 };
+      return { face: 'smirk', sink: 80, buried: attack.phase === 'rise' ? winding({ ...attack, phase: 'windup' }) : 0 };
     },
 
     moon: ({ attack }, clock) => ({
@@ -116,7 +116,7 @@ export const MOVES = {
       const hand = across ? [-9, -34] : [13, -30];
       return {
         back: false, face: 'smirk', right: hand, left: [-14, -18], lean: across ? -3 : 0,
-        front(ctx) { for (let i = -1; i < 2; i++) P.drawFan(ctx, hand[0], hand[1], (across ? -2.4 : -0.9) + i * 0.5, 0.35 + progress * 0.2, fanRadius() + 4); },
+        front(ctx) { for (let i = -1; i < 2; i++) P.drawFan(ctx, hand[0], hand[1], (across ? -2.4 : -0.9) + i * 0.5, 0.35 + progress * 0.2, CONFIG.boss.attacks.fans.radius + 4); },
       };
     },
 

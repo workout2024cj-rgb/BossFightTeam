@@ -1,7 +1,6 @@
 // What each event of the fight looks like. `fx` are the tools from effects.js.
 
 import { CONFIG } from '../config.js';
-import { digCircle, flexCircle } from './attack-shapes.js';
 
 const S = CONFIG.shake;
 const A = CONFIG.boss.attacks;
@@ -14,7 +13,7 @@ const SPLASH = {
 };
 const BUBBLES = ['#ffb347', '#fff0c9', '#ffffff'];
 const SOIL = ['#6b4d38', '#8a6a4c', '#3e2c23', '#4f8a5c'];
-const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8069'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#a698bd', '#8c7ea6'], cameron: ['#8a7a78', '#6d5e5e'] };
+const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#a698bd', '#8c7ea6'], cameron: ['#8a7a78', '#6d5e5e'] };
 const STEEL = ['#ffffff', '#fff2b8', '#ffd36b'];
 
 // His own sandbag landed on him. No sword hits this softly.
@@ -130,10 +129,10 @@ export function createHandlers(fx, fight) {
 
     // The two attacks of each stage
     lagBlink(e) { for (const [dx, color] of [[-4, '#ff2d62'], [4, '#5cc8ff'], [0, '#ffffff']]) fx.blocks(e.x + dx, e.y - 22, 9, color); wave(e.x, e.y - 4, 22, '#c9d2ff', 0.2); },
-    lagSwipe(e) { fx.whirl(e.x, e.y - 4, (A.lag?.radius ?? 44) - 4, '#ffffff', '#ffc27a'); dust(e.x, e.y, 8, smoke, { speed: 120 }); kick(S.light); },
+    lagSwipe(e) { fx.whirl(e.x, e.y - 4, A.lag.radius - 4, '#ffffff', '#ffc27a'); dust(e.x, e.y, 8, smoke, { speed: 120 }); kick(S.light); },
     canThrow(e) { burst(e.x + 14, e.y - 42, 6, SPLASH.chud, { speed: 80, life: 0.3 }); },
     canBurst(e) {
-      const r = A.cans?.radius ?? 18;
+      const r = A.cans.radius;
       star(e.x, e.y - 3, 14, '#d6ffe6');
       wave(e.x, e.y, r, '#b6ffd6', 0.25);
       burst(e.x, e.y - 2, 20, ['#2fd07a', '#b6ffd6', '#8fe08a', '#ffffff'], { angle: UP, spread: 2.8, speed: 170, gravity: 340, life: 0.6, size: 2 });
@@ -149,7 +148,7 @@ export function createHandlers(fx, fight) {
     },
     crackRun(e) { if (e.x !== undefined) dust(e.x, e.y, 6, smoke, { speed: 90 }); kick(S.heavy); },
     flexPulse(e) {
-      const { radius } = flexCircle({ x: e.x, y: e.y });
+      const { radius } = A.flex;
       wave(e.x, e.y, radius, '#ffd36b', 0.3);
       wave(e.x, e.y, radius * 0.8, '#ffffff', 0.22);
       for (const side of [-1, 1]) fx.twinkle(e.x + side * 24, e.y - 50, 5, '#ffffff');
@@ -159,7 +158,7 @@ export function createHandlers(fx, fight) {
     flexHurt(e) { number(e.x, e.y - 72, 'My feelings!', '#8fd8ff', 2); burst(e.x, e.y - 48, 18, ['#8fd8ff', '#e4f6ff'], { angle: UP, spread: 2.4, speed: 110, gravity: 260, life: 0.8, size: 2 }); },
     digDown(e) { chunks(e.x, e.y, 16, SOIL, { speed: 130 }); dust(e.x, e.y, 10, smoke, { speed: 80, size: 5 }); },
     digErupt(e) {
-      const { radius } = digCircle({ x: e.x, y: e.y });
+      const { radius } = A.dig;
       wave(e.x, e.y, radius, '#ffffff', 0.25);
       wave(e.x, e.y, radius * 0.7, '#d9b48a', 0.3);
       chunks(e.x, e.y - 2, 30, SOIL, { speed: 230 });
@@ -179,7 +178,7 @@ export function createHandlers(fx, fight) {
     itemUsed(e) {
       if (e.kind === 'pizza') {
         burst(e.x, e.y - 10, 20, ['#ffc23d', '#d8432f', '#ffe08a'], { angle: UP, spread: 2.2, speed: 100, gravity: 140, life: 0.7, size: 2 });
-        number(e.x, e.y - 28, `+${e.heal ?? CONFIG.items?.pizza?.heal ?? 30}`, '#8fe08a', 2);
+        number(e.x, e.y - 28, `+${CONFIG.items.pizza.heal}`, '#8fe08a', 2);
       } else if (e.kind === 'preworkout') {
         wave(e.x, e.y - 6, 34, '#f2ff5a', 0.35);
         streaks(e.x, e.y - 8, 18, ['#f2ff5a', '#ffffff', '#9c7bff'], { speed: 240 });
@@ -193,6 +192,7 @@ export function createHandlers(fx, fight) {
       kick(S.wall);
     },
     highFive(e) {
+      star(e.x, e.y - 34, 74, '#ffd36b', 0.3);
       shout(e.x, e.y - 34, 'High five!', '#ff4f9a', '#fff2b8', 1.1);
       wave(e.x, e.y - 20, 46, '#ffffff', 0.35);
       streaks(e.x, e.y - 20, 20, STEEL, { speed: 300 });

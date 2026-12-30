@@ -1,5 +1,6 @@
 // What can be going on around a player: a counter waiting, a boost, sticky shoes.
 
+import { CONFIG, toTicks } from '../config.js';
 import { rect } from './pixels.js';
 import { drawTwinkle } from './props.js';
 
@@ -26,7 +27,7 @@ export function drawAura(ctx, p, x, y, clock, front) {
   const beat = (clock * 5) % 1;
   drawTwinkle(ctx, tipX, tipY, beat < 0.5 ? 5 : 3, '#8ff0ff');
   drawTwinkle(ctx, tipX, tipY, 2, '#ffffff');
-  const left = Math.min(1, p.counterTicks / 54);
+  const left = Math.min(1, p.counterTicks / toTicks(CONFIG.player.counter.time));
   rect(ctx, x - 8, y + 9, 17, 3, '#0b0a12');
   rect(ctx, x - 7, y + 10, Math.ceil(15 * left), 1, '#8ff0ff');
 }

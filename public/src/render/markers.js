@@ -2,10 +2,11 @@
 // be dodged. Red also has moving stripes, so the two never depend on colour alone.
 
 import { CONFIG } from '../config.js';
-import { entranceLane, micArc, pounceSpot } from '../sim/attacks.js';
+import { entranceLane, micArc } from '../sim/attacks.js';
 import { pounceLane } from '../sim/cats.js';
 import { angleDiff } from '../sim/geometry.js';
 import { swingShape } from '../sim/player.js';
+import { pounceSpot } from '../sim/stages/wolf.js';
 import { paintNewAttacks, paintPuddles } from './attack-markers.js';
 import { ORANGE, RED, createFloorPaint, tint } from './floor-paint.js';
 import { swingProgress, swingSide } from './player-view.js';
@@ -33,6 +34,7 @@ function partOf(s, progress) {
 
 export function createMarkers() {
   const paint = createFloorPaint();
+  const scars = new Map(); // cracks that have run their course stay visible a little longer
 
   // Outline plus a fill that grows from the attacker. When it reaches the edge, it hits.
   // Several shapes together get one common outline.
@@ -45,7 +47,7 @@ export function createMarkers() {
     if (color === RED) for (const s of list) paint.stripes(s, tint(color, 0.38 * faint), { grow: -1.1, drift: Math.floor(clock * 16) });
     if (progress > 0) for (const s of list) paint.fill(partOf(s, Math.min(1, progress)), tint(color, 0.52 * faint), -1.1);
   }
-  const tools = { ...paint, area };
+  const tools = { ...paint, area, scars };
 
   // What an attack with a plain wind-up looks like at this moment
   const windup = (a) => (a.phase === 'active' ? [1, {}] : [a.time / a.windup, { left: a.windup - a.time }]);

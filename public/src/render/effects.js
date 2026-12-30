@@ -4,7 +4,7 @@
 import { CONFIG, TICK } from '../config.js';
 import { createHandlers } from './event-effects.js';
 import { drawText, textWidth } from './font.js';
-import { OUTLINE, makeCanvas, rect } from './pixels.js';
+import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 import { drawCup, drawNote, drawTomato, drawTwinkle } from './props.js';
 
 export { isBonk } from './event-effects.js';
@@ -30,9 +30,9 @@ const KINDS = {
   },
   puff(ctx, p, x, y, t) {
     const r = Math.max(1, Math.round(p.size * (t < 0.25 ? 0.6 + t * 1.6 : 1 - (t - 0.25))));
-    ctx.fillStyle = p.color;
-    ctx.fillRect(x - r, y - r + 1, r * 2, r * 2 - 2);
-    if (r > 1) ctx.fillRect(x - r + 1, y - r, r * 2 - 2, r * 2);
+    ctx.globalAlpha = 0.85 - t * 0.5;
+    disc(ctx, x, y, r, p.color);
+    ctx.globalAlpha = 1;
   },
   chunk(ctx, p, x, y) { rect(ctx, x - 1, y - 1, p.size + 2, p.size + 2, OUTLINE); rect(ctx, x, y, p.size, p.size, p.color); },
   block(ctx, p, x, y) { rect(ctx, x, y, p.size * 3, p.size, p.color); },
@@ -57,7 +57,7 @@ export function createEffects(fight = 'cameron') {
       const a = angle + (Math.random() - 0.5) * spread;
       const v = speed * (0.35 + Math.random() * 0.65);
       particles.push({
-        kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gravity, drag, floor, life: life * (0.6 + Math.random() * 0.4), age: 0,
+        kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gravity, drag, floor: floor && floor + Math.random() * 14 - 6, life: life * (0.6 + Math.random() * 0.4), age: 0,
         color: pick(colors), size: size + (Math.random() < 0.3 ? 1 : 0),
       });
     }
@@ -284,23 +284,22 @@ function drawNumber(ctx, n) {
 const pictures = new Map();
 function shoutPicture({ text, color, back }) {
   if (pictures.has(text)) return pictures.get(text);
-  const w = Math.ceil((textWidth(text, 2) / 2 + 16) * 1.4) * 2;
+  const w = (Math.ceil(textWidth(text, 2) / 2) + 26) * 2;
   const { canvas, ctx } = makeCanvas(w, 56);
   const points = (grow) => Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * Math.PI * 2;
-    const spike = i % 2 ? 1 : 1.36;
-    return [w / 2 + Math.cos(a) * ((w / 2.8) * spike - 5 + grow), 28 + Math.sin(a) * (18 * spike - 3 + grow)];
+    const spike = (i % 2 ? 0 : i % 4 ? 9 : 6) + grow;
+    return [w / 2 + Math.cos(a) * (w / 2 - 14 + spike), 28 + Math.sin(a) * (15 + spike)];
   });
   for (const [grow, paint] of [[3, OUTLINE], [1, color], [-3, back]]) {
     const edge = points(grow);
     ctx.fillStyle = paint;
     for (let y = 0; y < 56; y++) {
-      // The outline crosses each row twice
       const cuts = edge.map(([x1, y1], i) => {
         const [x2, y2] = edge[(i + 1) % edge.length];
         return (y1 <= y) === (y2 <= y) ? null : x1 + ((y - y1) / (y2 - y1)) * (x2 - x1);
-      }).filter((x) => x !== null);
-      if (cuts.length) ctx.fillRect(Math.round(Math.min(...cuts)), y, Math.round(Math.max(...cuts)) - Math.round(Math.min(...cuts)), 1);
+      }).filter((x) => x !== null).sort((a, b) => a - b).map(Math.round);
+      for (let i = 1; i < cuts.length; i += 2) ctx.fillRect(cuts[i - 1], y, cuts[i] - cuts[i - 1], 1);
     }
   }
   drawText(ctx, text, w / 2 + 1, 24, OUTLINE, { align: 'center', scale: 2 });

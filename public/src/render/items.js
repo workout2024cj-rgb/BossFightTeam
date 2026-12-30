@@ -75,7 +75,7 @@ export function drawFloorItem(ctx, item, clock) {
 // The pocket in the corner: what is in it, the key that uses it, and how long the boost lasts
 export function drawPocket(ctx, x, y, player, pulse) {
   const { item } = player;
-  const boost = player.boost > 0 ? player.boost / (CONFIG.items?.preworkout?.duration ?? 6) : 0;
+  const boost = player.boost > 0 ? player.boost / CONFIG.items.preworkout.time : 0;
   const ready = Boolean(ART[item]);
   const lit = ready && Math.sin(pulse * 6) > 0;
   rect(ctx, x - 1, y - 1, 21, 23, '#0b0a12');

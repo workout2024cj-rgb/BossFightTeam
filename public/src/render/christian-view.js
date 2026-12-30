@@ -104,9 +104,9 @@ function drawTorso(ctx, drop, pose) {
       for (let i = 1; i < joints.length; i++) limb(ctx, joints[i - 1][0] + dx, joints[i - 1][1] + dy, joints[i][0] + dx, joints[i][1] + dy, size, color);
     };
     along(0, 0, F.arm + 2, OUTLINE);
-    if (bulk) disc(ctx, side * (sx + 6), sy + drop - 3, 4 + bulk, OUTLINE); // the biceps has its own biceps
+    if (bulk) disc(ctx, side * (sx + 6), sy + drop - 5, 4 + bulk, OUTLINE); // the biceps has its own biceps
     along(0, 0, F.arm, F.sleeve);
-    if (bulk) { disc(ctx, side * (sx + 6), sy + drop - 3, 3 + bulk, F.sleeve); rect(ctx, side * (sx + 6) - 2, sy + drop - 5 - bulk, 4, 1, F.light); }
+    if (bulk) { disc(ctx, side * (sx + 6), sy + drop - 5, 3 + bulk, F.sleeve); rect(ctx, side * (sx + 6) - 2, sy + drop - 7 - bulk, 4, 1, F.light); }
     along(-1, -1, 1, F.light);
     disc(ctx, hx, hy + drop, F.claws ? 5 : 3, OUTLINE);
     disc(ctx, hx, hy + drop, F.claws ? 4 : 2, F.hand);

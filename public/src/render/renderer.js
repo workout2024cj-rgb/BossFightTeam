@@ -1,10 +1,10 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
 import { isInvincible } from '../sim/combat.js';
 import { distance } from '../sim/geometry.js';
+import { inPuddle } from '../sim/stages/chud.js';
 import { createAudience } from './audience.js';
 import { BONK_TIME, drawBoss, drawRope } from './boss-view.js';
 import { drawCat } from './cat-view.js';
-import { inPuddle } from './attack-shapes.js';
 import { drawAmbience, drawAtmosphere } from './ambience.js';
 import { drawDebug } from './debug.js';
 import { drawText } from './font.js';
