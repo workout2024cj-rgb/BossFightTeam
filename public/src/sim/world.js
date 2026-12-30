@@ -6,6 +6,8 @@ import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
 import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
+import { stepLarkHazards } from './kj/hazards.js';
+import { enterLark, stepLark } from './kj/lark.js';
 import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { stepSlow } from './rush.js';
@@ -32,6 +34,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     pounceIn: 0,
     ...noHazards(),
     ball: null, // the werewolf's tennis ball
+    kj: null, // everything that is only in KJ Lark's fights, see kj/lark.js
     roses: [], // thrown by the crowd, picked up by players
     item: null, // { kind, x, y, time, life } on the floor
     itemIn: 0, // seconds until the next one
@@ -40,6 +43,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
+  if (boss && CONFIG.fights[fight].kj) enterLark(world);
   world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
@@ -49,7 +53,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
 export function step(world, inputs) {
   world.tick++;
   world.events = [];
-  const watching = world.boss?.state === 'mom'; // everybody stops for his mom
+  const watching = isScene(world.boss); // everybody stops for his mom, or for Santa
   const clean = (p) => watching ? watch(world, p, cleanInput(inputs[p.id])) : cleanInput(inputs[p.id]);
 
   if (world.freezeTicks > 0) {
@@ -64,9 +68,13 @@ export function step(world, inputs) {
 
   if (!stepSlow(world)) {
     const target = chooseTarget(world);
-    stepBoss(world, target);
-    stepCats(world, target);
-    if (world.boss.state === 'mom') return;
+    if (world.kj) stepLark(world, target);
+    else {
+      stepBoss(world, target);
+      stepCats(world, target);
+    }
+    if (isScene(world.boss)) return;
+    if (world.kj) stepLarkHazards(world);
     stepHazards(world);
     stepRoses(world);
     stepBall(world);
@@ -79,6 +87,8 @@ export function step(world, inputs) {
     else if (world.players.every((p) => p.state === 'dead')) world.outcome = 'lose';
   }
 }
+
+const isScene = (boss) => ['mom', 'santa'].includes(boss?.state);
 
 // All a player can do during a cutscene is ask to skip it, with the bow key.
 function watch({ boss }, p, input) {
@@ -117,7 +127,8 @@ export function removePlayer(world, id) {
 
 // Players can't stand inside him, but they can roll through him.
 function separate({ boss, players }) {
-  if (boss.state === 'dead' || boss.under || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
+  if (boss.state === 'dead' || boss.under || boss.perched || boss.air > 0) return;
+  if (boss.attack?.phase === 'active' && ['entrance', 'pounce', 'ride', 'tackle'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);

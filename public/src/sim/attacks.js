@@ -149,9 +149,11 @@ export const ATTACKS = {
   },
 };
 
-function spawnRing(world, boss) {
-  world.rings.push({ kind: 'ring', x: boss.x, y: boss.y, radius: A.note.startRadius, thickness: A.note.thickness, done: [] });
+export function spawnRing(world, boss) {
+  const ring = { kind: 'ring', x: boss.x, y: boss.y, radius: A.note.startRadius, thickness: A.note.thickness, done: [] };
+  world.rings.push(ring);
   world.events.push({ type: 'ring', x: boss.x, y: boss.y });
+  return ring;
 }
 
 // One sandbag aims at each player, so standing still is never safe. The others land at

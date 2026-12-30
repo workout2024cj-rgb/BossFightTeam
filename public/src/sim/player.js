@@ -1,5 +1,5 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
-import { addDrama, isBeaten, offend, swordHits } from './combat.js';
+import { addDrama, isBeaten, offend, outOfReach, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { useItem } from './items.js';
@@ -111,7 +111,7 @@ function finishState(world, p, input) {
 }
 
 // Right after a last-moment dodge, with him there to be hit
-const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !boss.under && !isBeaten(boss);
+const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !outOfReach(boss) && !isBeaten(boss);
 
 function canStart(world, p, action) {
   if (p.state === 'move') return true;
