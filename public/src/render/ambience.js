@@ -2,6 +2,7 @@
 // on the wall and under the markers; `drawAtmosphere` floats above the fight, faint and near the edges.
 
 import { CONFIG } from '../config.js';
+import { KJ_AIR, KJ_WALLS } from './kj-ambience.js';
 import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 
 const { width } = CONFIG.screen;
@@ -32,6 +33,8 @@ const spot = (ctx, art, x, y, alpha = 1) => {
 };
 
 const WALLS = {
+  ...KJ_WALLS,
+
   chud(ctx, t) {
     // Three screens: a game, a chat, and a video about someone else playing the game
     rect(ctx, 305, 40, 31, 12, '#2a7fc4'); rect(ctx, 305, 48, 31, 4, '#2fae6a');
@@ -118,6 +121,8 @@ const WALLS = {
 };
 
 const AIR = {
+  ...KJ_AIR,
+
   // Dust in the light from the stairs
   chud(ctx, t) {
     for (let i = 0; i < 14; i++) {
@@ -161,17 +166,3 @@ const AIR = {
 
 export const drawAmbience = (ctx, fight, clock) => WALLS[fight]?.(ctx, clock);
 export const drawAtmosphere = (ctx, fight, clock) => AIR[fight]?.(ctx, clock);
-
-// Copies of the rooms that keep moving, for the cutscenes
-export function createLiveRooms(rooms) {
-  const live = Object.fromEntries(Object.keys(rooms).map((name) => [name, makeCanvas(width, CONFIG.screen.height)]));
-  return {
-    canvases: Object.fromEntries(Object.entries(live).map(([name, { canvas }]) => [name, canvas])),
-    refresh(clock) {
-      for (const [name, { ctx }] of Object.entries(live)) {
-        ctx.drawImage(rooms[name], 0, 0);
-        drawAmbience(ctx, name, clock);
-      }
-    },
-  };
-}

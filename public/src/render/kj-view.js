@@ -75,7 +75,7 @@ function drawLegs(ctx, form, { stride = 0, sit = false, dangle = 0 }) {
 
 /**
  * pose: face, look, back, left, right (hands), stride, lift, lean, sway, hatOff, head [x, y], air, shake,
- * sit (on the floor), lying (on his back), stilts { hip, left, right }, behind(ctx) and front(ctx)
+ * sit (on the floor), lying (1: head to the right, -1: to the left), stilts { hip, left, right }, behind(ctx) and front(ctx)
  */
 export function drawKj(ctx, form, pose = {}) {
   const F = KJ_FORMS[form];
@@ -84,7 +84,7 @@ export function drawKj(ctx, form, pose = {}) {
   ctx.translate(pose.shake ?? 0, -(pose.air ?? 0));
   pose.behind?.(ctx);
   if (stilts) { drawStilts(ctx, stilts.hip, stilts.left, stilts.right); ctx.translate(Math.round(stilts.hip[0]), Math.round(stilts.hip[1])); }
-  if (pose.lying) { ctx.translate(Math.round(-F.head / 2), -5); ctx.rotate(-Math.PI / 2); }
+  if (pose.lying) { ctx.scale(-pose.lying, 1); ctx.translate(Math.round(-F.head / 2), -5); ctx.rotate(-Math.PI / 2); }
   drawLegs(ctx, form, pose);
   ctx.translate(lean, lift + (sit ? LEGS[form][4] - 5 : 0));
   const arm = ([hx, hy], s) => {
@@ -103,5 +103,25 @@ export function drawKj(ctx, form, pose = {}) {
   drawKjHead(ctx, head[0], F.head + (form === 'lord' ? 1 : 0) + head[1], { form, ...pose, back });
   if (form === 'juggler' || form === 'seal') for (const [h, s] of [[left, -1], [right, 1]]) if (h[1] < F.head + 12 && Math.abs(h[0]) < 10) arm(h, s); // hands on or in front of his face
   pose.front?.(ctx);
+  ctx.restore();
+}
+
+// Push-ups, seen from the side. `down` 0 to 1. His form is excellent.
+export function drawProne(ctx, { dir, down, clock }) {
+  const [cloth, boot] = LEGS.seal;
+  const y = Math.round(-15 + down * 9);
+  ctx.save();
+  ctx.scale(dir, 1);
+  const bend = Math.round(down * 6);
+  const arm = (x, c) => { limb(ctx, x, y + 2, x - bend, y + 5 - Math.round(down * 6), 6, OUTLINE); limb(ctx, x - bend, y + 5 - Math.round(down * 6), x + 1, 0, 6, OUTLINE); limb(ctx, x, y + 2, x - bend, y + 5 - Math.round(down * 6), 4, c); limb(ctx, x - bend, y + 5 - Math.round(down * 6), x + 1, 0, 4, c); rect(ctx, x - 1, -2, 6, 4, OUTLINE); rect(ctx, x, -1, 4, 2, '#23262c'); };
+  arm(14, '#33452c');
+  limb(ctx, -8, y + 3, -31, -4, 9, OUTLINE); limb(ctx, -8, y + 3, -31, -4, 7, cloth); limb(ctx, -10, y + 1, -29, -6, 1, '#71875a');
+  rect(ctx, -36, -8, 6, 10, OUTLINE); rect(ctx, -35, -7, 4, 8, boot);
+  limb(ctx, -7, y + 1, 12, y - 1, 16, OUTLINE); limb(ctx, -7, y + 1, 12, y - 1, 14, cloth); limb(ctx, -3, y, 9, y - 1, 12, '#2c3130'); limb(ctx, -8, y - 5, 12, y - 7, 1, '#71875a');
+  for (const [x, dy] of [[-10, 2], [-6, 5], [-14, 0]]) rect(ctx, x, y + dy, 3, 2, '#33452c');
+  rect(ctx, -1, y - 5, 8, 3, '#8fae6a');
+  arm(9, cloth);
+  drawKjHead(ctx, 21, y - 14 + (down > 0.9 ? 1 : 0), { form: 'seal', face: down < 0.4 ? 'shout' : 'stern', look: 1 });
+  if (Math.sin(clock * 5) > 0) { rect(ctx, 29, y - 12, 1, 2, '#8fd8ff'); rect(ctx, 11, y - 14, 1, 2, '#8fd8ff'); } // sweat
   ctx.restore();
 }

@@ -11,12 +11,13 @@ import { toAlpha } from './scene-alpha.js';
 import { toBestie } from './scene-bestie.js';
 import { chudIntro } from './scene-chud.js';
 import { ending } from './scene-ending.js';
+import { kjEnding, kjSanta, lordIntro, toJuggler, toSeal } from './kj-scenes-draft.js';
 import { bars } from './scene-fx.js';
 import { toWolf } from './scene-wolf.js';
 import { drawSubtitle } from './subtitles.js';
 
 const { width, height } = CONFIG.screen;
-const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending };
+const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending, lordIntro, toJuggler, kjSanta, toSeal, kjEnding };
 
 // The big art is built when it is first drawn, which would stutter at every cut. So while
 // the browser is idle, look at a few moments of each scene ahead of time.
@@ -55,7 +56,7 @@ export function createCutscenes() {
   }
 
   return {
-    draw(screen, name, t, line) {
+    draw(screen, name, t, line, skip = 'Click or Enter to skip') {
       const { ctx } = frame;
       ctx.globalAlpha = 1;
       rect(ctx, 0, 0, width, height, '#000000');
@@ -64,13 +65,13 @@ export function createCutscenes() {
       through(screen, camera);
       camera?.over?.(screen);
       const { card, cardEnd = Infinity } = scene.shots;
-      if (t < card || t >= cardEnd) bars(screen);
+      if (!(t >= card && t < cardEnd)) bars(screen);
       if (line) {
         const w = Math.min(420, textWidth(line.text) + 20);
         drawSubtitle(screen, line, { x: Math.round(240 - w / 2), y: height - 27, w });
       }
       rect(screen, width - 94, 3, 92, 11, '#00000088');
-      drawText(screen, 'Click or Enter to skip', width - 6, 6, '#8f88a6', { align: 'right' });
+      drawText(screen, skip, width - 6, 6, '#8f88a6', { align: 'right' });
     },
   };
 }

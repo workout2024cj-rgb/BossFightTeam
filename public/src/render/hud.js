@@ -1,9 +1,10 @@
 import { CONFIG, TICK } from '../config.js';
 import { SCRIPTS } from '../scripts.js';
 import { drawChristianPortrait } from './christian-head.js';
+import { drawFace } from './portrait.js';
 import { drawSubtitle } from './subtitles.js';
 import { createBubbles } from './bubbles.js';
-import { drawText } from './font.js';
+import { drawText, textWidth } from './font.js';
 import { drawPocket } from './items.js';
 import { drawLowHealth } from './low-health.js';
 import { playerColor } from './player-view.js';
@@ -18,6 +19,8 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
   rect(ctx, x, y, filled, h, color);
   rect(ctx, x, y, filled, 1, shine);
 }
+
+const HINT_FOR = 7; // seconds, then he is on his own
 
 const BANNERS = {
   revived: { text: 'Back up!', color: '#8fe08a', life: 1 },
@@ -51,6 +54,9 @@ export function createHud(localId, fight) {
   let hurt = 0; // and so do your bars
   let tauntTime = 0;
   let critGlow = 0;
+  let hintTime = 0; // how long this hint has been up
+  let hinting = null;
+  let hinted = 0; // his armour just stopped a sword
   let banner = null; // { text, time, life, color }
   const bubbles = createBubbles(fight);
   const badge = createRankBadge(localId);
@@ -61,6 +67,8 @@ export function createHud(localId, fight) {
       if (event.type === 'hurt' || event.type === 'death') tauntTime = 1.4;
       if (event.type === 'hurt' && event.player === localId) hurt = 0.25;
       if (event.type === 'bossHit') ouch = event.critical || event.heavy ? 0.3 : 0.14;
+      if (event.type === 'swordBounces' && event.player === localId) hinted = 1.2;
+      if (event.type === 'wallHit') ouch = 0.2;
       if (BANNERS[event.type]) banner = { ...BANNERS[event.type], time: 0 };
       if (event.type === 'ovation') banner.text = words.ovation;
       if (event.type === 'enraged') banner.text = words.acts[1];
@@ -73,6 +81,8 @@ export function createHud(localId, fight) {
       tauntTime = Math.max(0, tauntTime - TICK);
       critGlow += TICK;
       ouch = Math.max(0, ouch - TICK);
+      hinted = Math.max(0, hinted - TICK);
+      hintTime += TICK;
       hurt = Math.max(0, hurt - TICK);
       if (banner && (banner.time += TICK) > banner.life) banner = null;
       bubbles.step(world);
@@ -91,7 +101,8 @@ export function createHud(localId, fight) {
       if (player) drawMine(ctx, player);
       else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
       if (names) drawFriends(ctx, world, names);
-      if (world.boss) drawBossBars(ctx, world.boss);
+      if (world.boss) drawBossBars(ctx, world.boss, world.kj);
+      if (world.kj) drawHint(ctx, world, player);
       if (line) {
         bubbles.hush();
         drawSubtitle(ctx, line);
@@ -153,24 +164,41 @@ export function createHud(localId, fight) {
   function portraitFace(boss) {
     if (boss.state === 'fetch') return 'happy';
     if (boss.state === 'mom') return 'crying';
-    if (['kneel', 'dead'].includes(boss.state)) return 'crying';
+    if (['kneel', 'dead', 'fall'].includes(boss.state)) return 'crying';
     if (boss.stunned || ouch > 0.06) return 'staggered';
     if (boss.attack?.name === 'note') return 'singing';
     if (tauntTime > 0 || boss.divaTime > 0 || boss.state === 'taunt') return 'taunting';
     return 'normal';
   }
 
-  function drawBossBars(ctx, boss) {
+  // What to do while a sword can't reach him
+  function hintFor({ boss, kj }, player) {
+    if (boss.piano) return 'Only his own balls can hurt him. Send them back!';
+    if (boss.perched) return 'Send the cannonballs back, or break the wall!';
+    if (boss.armored) return player?.gel ? 'Click to shoot. Fill his gel bar!' : kj.blasters.length ? 'Swords bounce off. Grab the blaster!' : hinted > 0 ? 'Swords bounce off. Use gel!' : null;
+    return null;
+  }
+  function drawHint(ctx, world, player) {
+    const text = hintFor(world, player);
+    if (text !== hinting) { hinting = text; hintTime = 0; }
+    if (!text || banner || hintTime > HINT_FOR && !hinted) return;
+    const x = CONFIG.screen.width / 2;
+    const w = textWidth(text) + 10;
+    rect(ctx, Math.round(x - w / 2), 228, w, 11, 'rgba(18,10,20,0.78)');
+    drawText(ctx, text, x, 231, Math.floor(critGlow * 3) % 2 ? '#ffffff' : '#ffd36b', { align: 'center' });
+  }
+
+  function drawBossBars(ctx, boss, kj) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
     const act = boss.enraged ? 2 : 1;
     const px = 114 + (ouch > 0 ? (Math.floor(ouch * 40) % 2) * 4 - 2 : 0);
-    drawChristianPortrait(ctx, px, 4, portraitFace(boss), act, fight);
+    (CONFIG.fights[fight].kj ? drawFace : drawChristianPortrait)(ctx, px, 4, portraitFace(boss), act, fight);
     if (ouch > 0.1) rect(ctx, px, 4, 36, 36, 'rgba(255,255,255,0.35)');
 
     const x = 158;
     const w = 220;
-    rect(ctx, 152, 0, w + 10, 41, fight === 'bestie' ? 'rgba(32,18,44,0.82)' : 'rgba(12,8,18,0.6)'); // the room moves behind it
+    rect(ctx, 152, 0, w + 10, 41, fight === 'bestie' || kj ? 'rgba(32,18,44,0.82)' : 'rgba(12,8,18,0.6)'); // the room moves behind it
     const { name } = CONFIG.fights[fight];
     drawText(ctx, name, x + 1, 4, OUTLINE);
     drawText(ctx, name, x, 3, '#ffffff');
@@ -178,8 +206,11 @@ export function createHud(localId, fight) {
     bar(ctx, x, 12, w, 8, boss.hp / boss.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail.value });
     const critical = boss.state === 'kneel' && boss.criticalReady;
     const blink = critical && Math.floor(critGlow * 8) % 2 === 0;
-    bar(ctx, x, 24, w - 46, 4, critical ? 1 : boss.stagger / B.stagger.max, blink ? '#ffffff' : '#e0a92e', '#ffe08a');
-    drawText(ctx, critical ? 'Heavy now!' : 'Stagger', x + w - 42, 23, critical ? '#ffffff' : '#e0a92e');
+    const wall = boss.perched && kj?.wall;
+    const [label, share, color, shine] = wall ? ['Wall', wall.hp / wall.maxHp, '#8d95b0', '#d8deee']
+      : boss.armored ? ['Gel', boss.stagger / B.stagger.max, '#35d07a', '#b6ffd6'] : ['Stagger', boss.stagger / B.stagger.max, '#e0a92e', '#ffe08a'];
+    bar(ctx, x, 24, w - 46, 4, critical ? 1 : share, blink ? '#ffffff' : color, shine);
+    drawText(ctx, critical ? 'Heavy now!' : label, x + w - 42, 23, critical ? '#ffffff' : color);
     bar(ctx, x, 33, w - 46, 4, boss.drama / B.drama.max, diva ? '#d9a6ff' : '#8d5cff', '#e3c9ff');
     drawText(ctx, diva ? words.diva : words.drama, x + w - 42, 32, '#b58cff');
   }

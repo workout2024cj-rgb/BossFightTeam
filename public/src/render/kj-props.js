@@ -78,14 +78,14 @@ export function drawMinion(ctx, x, y, { step = 0, aim = 0, stab = 0, angle = 0, 
   if (!scared && armed && Math.sin(angle) >= -0.3) spear();
 }
 
-// `pressed` is the key that is down. Origin: the middle of its front edge.
+// `pressed` is the key that is down, of 16. Origin: the middle of its front edge.
 export function drawKeyboard(ctx, x, y, { pressed = -1, bow = false } = {}) {
-  rect(ctx, x - 25, y - 12, 51, 14, OUTLINE); rect(ctx, x - 24, y - 11, 49, 12, '#34324a'); rect(ctx, x - 24, y - 11, 49, 1, '#6d6a90');
-  for (let i = 0; i < 12; i++) { const down = i === pressed; rect(ctx, x - 24 + i * 4 + 1, y - 7 + (down ? 1 : 0), 3, 7, down ? BALLS[i % 5] : '#ffffff'); }
-  for (let i = 0; i < 11; i++) if (i % 7 !== 2 && i % 7 !== 6) rect(ctx, x - 20 + i * 4, y - 7, 2, 4, OUTLINE);
-  for (let i = 0; i < 4; i++) rect(ctx, x - 20 + i * 4, y - 9, 2, 1, BALLS[i]);
-  rect(ctx, x + 8, y - 10, 13, 2, '#8fe08a');
-  if (bow) { rect(ctx, x - 1, y - 12, 4, 14, '#e5263c'); disc(ctx, x - 4, y - 14, 3, '#e5263c'); disc(ctx, x + 6, y - 14, 3, '#e5263c'); rect(ctx, x - 1, y - 15, 4, 4, '#ff7a86'); }
+  rect(ctx, x - 34, y - 13, 69, 15, OUTLINE); rect(ctx, x - 33, y - 12, 67, 13, '#34324a'); rect(ctx, x - 33, y - 12, 67, 1, '#7d79a6'); rect(ctx, x - 33, y, 67, 1, '#211f33');
+  for (let i = 0; i < 16; i++) { const down = i === pressed; rect(ctx, x - 32 + i * 4, y - 7 + (down ? 1 : 0), 3, 7, down ? BALLS[i % 5] : '#ffffff'); rect(ctx, x - 32 + i * 4, y - 1, 3, 1, down ? '#ffffff' : '#c9c4dc'); }
+  for (let i = 0; i < 15; i++) if (![2, 6].includes(i % 7)) rect(ctx, x - 29 + i * 4, y - 7, 2, 4, OUTLINE);
+  for (let i = 0; i < 5; i++) rect(ctx, x - 29 + i * 4, y - 10, 2, 2, BALLS[i]);
+  rect(ctx, x + 12, y - 11, 16, 3, '#1c3b2a'); for (let i = 0; i < 7; i++) rect(ctx, x + 13 + i * 2, y - 9 - ((i * 5 + Math.max(0, pressed)) % 3), 1, 1, '#8fe08a');
+  if (bow) { for (const s of [-1, 1]) { rect(ctx, x + s * 4 - 3, y - 16, 7, 6, OUTLINE); rect(ctx, x + s * 4 - 2, y - 15, 5, 4, '#e5263c'); rect(ctx, x + s * 4 - 1, y - 14, 2, 1, '#ff7a86'); } rect(ctx, x - 2, y - 15, 5, 5, OUTLINE); rect(ctx, x - 1, y - 14, 3, 3, '#ff7a86'); }
 }
 
 // Stilts from `hip`, where he stands on them, to two feet, all [x, y] with the floor at y = 0
@@ -97,6 +97,14 @@ export function drawStilts(ctx, [hx, hy], left, right) {
     for (let k = 0.12; k < 0.95; k += 0.16) limb(ctx, x + (fx - x) * k, hy + (fy - hy) * k, x + (fx - x) * (k + 0.06), hy + (fy - hy) * (k + 0.06), 3, Math.round(k * 100) % 32 < 16 ? RED : BLUE);
     rect(ctx, fx - 5, fy - 3, 11, 5, OUTLINE); rect(ctx, fx - 4, fy - 2, 9, 2, '#3a3850'); rect(ctx, fx - 4, fy - 2, 9, 1, '#6d6a90'); // shoes, for the look
     rect(ctx, x - 5, hy - 1, 11, 4, OUTLINE); rect(ctx, x - 4, hy, 9, 2, GOLD);
+  }
+}
+
+// What is left of them
+export function drawBrokenStilts(ctx) {
+  for (const [x1, y1, x2, y2, c] of [[-32, 2, -14, -3, RED], [12, 4, 33, -2, BLUE], [-24, -7, -12, 5, BLUE], [18, -8, 28, 5, RED]]) {
+    limb(ctx, x1, y1, x2, y2, 5, OUTLINE); limb(ctx, x1, y1, x2, y2, 3, '#b87a40'); limb(ctx, (x1 + x2) / 2 - 1, (y1 + y2) / 2, (x1 + x2) / 2 + 2, (y1 + y2) / 2, 3, c);
+    rect(ctx, x2, y2 - 2, 2, 1, '#e3a765'); rect(ctx, x2 + 1, y2 + 1, 2, 1, '#e3a765'); // splinters
   }
 }
 
@@ -168,3 +176,17 @@ export function drawWhiteFlag(ctx, x, y, clock) {
   limb(ctx, x, y, x, y - 20, 3, OUTLINE); rect(ctx, x, y - 20, 1, 20, '#b98050');
   for (let i = 0; i < 13; i++) { const wave = Math.round(Math.sin(clock * 6 - i * 0.6) * 1.5 * (i / 12)); rect(ctx, x + 1 + i, y - 21 + wave, 1, 10, OUTLINE); rect(ctx, x + 1 + i, y - 20 + wave, 1, 8, i % 5 > 3 ? '#d8d3e4' : '#ffffff'); }
 }
+
+// What his own people throw, for the player. 12 x 12, around (x, y).
+export const KJ_SNACKS = {
+  lord(ctx, x, y) { // a turkey leg
+    limb(ctx, x - 3, y + 3, x - 5, y + 5, 3, OUTLINE); disc(ctx, x + 1, y - 1, 4, OUTLINE); disc(ctx, x + 1, y - 1, 3, '#b8622c'); rect(ctx, x, y - 3, 3, 1, '#e59a55'); rect(ctx, x - 1, y - 2, 1, 2, '#e59a55'); limb(ctx, x - 2, y + 2, x - 4, y + 4, 1, '#fff6e0'); rect(ctx, x - 5, y + 4, 1, 1, '#ffffff');
+  },
+  juggler(ctx, x, y) { // popcorn
+    rect(ctx, x - 4, y - 1, 9, 7, OUTLINE); for (let i = 0; i < 7; i++) rect(ctx, x - 3 + i, y, 1, 5, i % 2 ? '#ffffff' : '#e5263c');
+    for (const [dx, dy] of [[-3, -2], [0, -3], [3, -2]]) disc(ctx, x + dx, y + dy, 2, OUTLINE); for (const [dx, dy] of [[-3, -2], [0, -3], [3, -2]]) { disc(ctx, x + dx, y + dy, 1, '#fff0c0'); rect(ctx, x + dx, y + dy, 1, 1, '#ffd24a'); }
+  },
+  seal(ctx, x, y) { // a coconut with a straw
+    disc(ctx, x, y + 1, 5, OUTLINE); disc(ctx, x, y + 1, 4, '#7d5230'); rect(ctx, x - 3, y - 2, 7, 2, '#fff6e0'); rect(ctx, x - 2, y + 1, 1, 2, '#a87646'); limb(ctx, x + 1, y - 2, x + 3, y - 6, 1, '#ff5a5f'); rect(ctx, x - 4, y - 4, 3, 2, '#ff8ac0');
+  },
+};

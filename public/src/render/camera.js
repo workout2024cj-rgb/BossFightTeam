@@ -3,10 +3,12 @@
 
 import { CONFIG } from '../config.js';
 import { clamp } from '../sim/geometry.js';
+import { AROUND } from './kj-stages.js';
 
 const { width, height } = CONFIG.screen;
 const C = CONFIG.camera;
 const TURN = Math.PI * 2;
+const BACK = { zoom: 0.85, y: 108 }; // steps back while he is up on the wall, so that he stays clear of his own health bar
 
 export function createCamera() {
   let x, y, zoom, trauma, punch, tilt, shove, clock, view;
@@ -29,6 +31,7 @@ export function createCamera() {
     if (boss.state === 'dead') return { x: boss.x, y: boss.y - 24, zoom: C.zoom.victory };
     if (boss.state === 'mom' && boss.time > CONFIG.mom.leaves + 0.6) return { x: boss.x, y: boss.y - 12, zoom: C.zoom.mom };
     if (boss.state === 'mom') return boss.time < 1.7 ? { x: 165, y: 60, zoom: C.zoom.mom } : { x: width / 2, y: height / 2, zoom: 1 };
+    if (boss.perched || ['fall', 'climb'].includes(boss.state)) return { x: width / 2 + ((me?.x ?? 240) - 240) * 0.08, y: BACK.y, zoom: BACK.zoom };
     if (!me) return { x: width / 2, y: height / 2, zoom: 1 };
     if (me.state === 'dead') return { x: me.x, y: me.y, zoom: world.players.length > 1 ? 1 : C.zoom.death };
     if (me.state === 'rush' || me.state === 'counter') return { ...mid(0.5), zoom: C.zoom.rush };
@@ -79,15 +82,16 @@ export function createCamera() {
       const calm = strength * (slowed ? 0.25 : 1) * energy;
       const wobble = (speed, phase) => Math.sin(clock * speed + phase) * 0.6 + Math.sin(clock * speed * 2.3 + phase * 1.7) * 0.4;
 
-      const full = Math.max(1, zoom + strength * punch + calm * (C.beat.base + nod * C.beat.zoom));
+      const full = Math.max(BACK.zoom, zoom + strength * punch + calm * (C.beat.base + nod * C.beat.zoom));
       const angle = strength * tilt + calm * sway * C.beat.lean;
-      // Never past the edge of the room, a turned picture included
+      // Never past the edge of the room, a turned picture included. Further back there is more to see than the room.
+      const more = clamp((1 - full) / (1 - BACK.zoom), 0, 1);
       const halfW = width / 2 / full + Math.abs(angle) * height * 0.5;
       const halfH = height / 2 / full + Math.abs(angle) * width * 0.5;
-      const keep = (value, half, size) => (half * 2 >= size ? size / 2 : clamp(value, half, size - half));
+      const keep = (value, half, size, around) => (half * 2 >= size + around * 2 ? size / 2 : clamp(value, half - around, size + around - half));
       view = {
-        x: keep(x + calm * sway * C.beat.sway, halfW, width),
-        y: keep(y + calm * nod * C.beat.drop, halfH, height),
+        x: keep(x + calm * sway * C.beat.sway, halfW, width, AROUND.x * more),
+        y: keep(y + calm * nod * C.beat.drop, halfH, height, AROUND.y * more),
         zoom: full,
         angle: halfW * 2 >= width || halfH * 2 >= height ? angle * 0.5 : angle,
         dx: strength * (wobble(71, 0) * trauma + shove.x),

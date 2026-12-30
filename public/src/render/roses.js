@@ -4,13 +4,14 @@ import { TICK } from '../config.js';
 import { drawShadow } from './player-view.js';
 import { OUTLINE, drawTwinkle, makeCanvas } from './pixels.js';
 import { SNACKS } from './christian-props.js';
+import { KJ_SNACKS } from './kj-props.js';
 
 const LAND = 0.5; // seconds in the air; from then on it can be picked up
 const BLINK = 1.5; // blinks for this long before it wilts
 const FROM_Y = 258;
 
 const pictures = {};
-for (const [fight, draw] of Object.entries(SNACKS)) {
+for (const [fight, draw] of Object.entries({ ...SNACKS, ...KJ_SNACKS })) {
   const { canvas, ctx } = makeCanvas(12, 12);
   draw(ctx, 6, 6);
   pictures[fight] = canvas;
