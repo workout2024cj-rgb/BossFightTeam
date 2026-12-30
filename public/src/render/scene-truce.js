@@ -74,8 +74,11 @@ function truce(ctx, t, from, line) {
   // It takes a while to run off
   for (const [x, y, c, light] of [[-26, -44, '#2fae68', '#8fffc0'], [30, -36, '#2f86e0', '#a8e4ff'], [34, 22, '#2fae68', '#8fffc0']]) {
     const long = 10 + since * 4;
-    const drip = (grow) => tube([[x - 7, y, 4 + grow], [x, y - 2, 6 + grow], [x + 6, y + 1, 4 + grow], [x + 1, y + long * 0.6, 3 + grow], [x + 1, y + long, 4 + grow]]);
-    fillShape(ctx, drip(1), '#14101c', 236, 146, 1.36); fillShape(ctx, drip(0), c, 236, 146, 1.36); fillShape(ctx, oval(x - 3, y - 3, 2.4, 1.4), light, 236, 146, 1.36);
+    // a round splat, with two runs of different lengths
+    const parts = (grow) => [oval(x, y, 8 + grow, 5 + grow), tube([[x - 4, y, 2.6 + grow], [x - 4, y + long * 0.55, 2 + grow]]), tube([[x + 2, y, 2.8 + grow], [x + 2, y + long, 2.4 + grow]])];
+    for (const part of parts(1)) fillShape(ctx, part, '#14101c', 236, 146, 1.36);
+    for (const part of parts(0)) fillShape(ctx, part, c, 236, 146, 1.36);
+    fillShape(ctx, oval(x - 3, y - 3, 2.4, 1.4), light, 236, 146, 1.36);
   }
   motes(ctx, t, { color: '#ffe6a8', count: 30, alpha: 0.7, speed: 12 });
   vignette(ctx, 0.6);

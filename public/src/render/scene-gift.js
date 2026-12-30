@@ -84,7 +84,7 @@ function chimney(ctx, t, from, kick) {
   drawBigKj(ctx, 84 + (since > 0.5 ? Math.sin(t * 40) * near : 0), 132, { form: 'juggler', s: 0.72, legs: false, rim: { color: '#ffb85a', width: 2, side: [1, -0.4] }, face: { mood: 'gasp', lids: 1 + near * 0.35, big: 1 + near * 0.25, look: [look, 0], brow: { up: 2 + near * 4, angry: -1 } } });
   drawBigKnight(ctx, 404, 140, { s: 0.92, look: [-0.9, 0], rim: { color: '#ffb85a', width: 2, side: [-1, -0.4] }, squint: 0.15 });
   vignette(ctx, 0.8);
-  const over = (screen) => { if (since > 0.3) caption(screen, 'Was that always there?', 396, 48, { back: '#14101c' }); };
+  const over = (screen) => { if (since > 0.3) caption(screen, 'Chimney: new', 240, 40, { back: '#14101c' }); };
   return { zoom: 1 + smooth(near) * 0.16, at: [240, 160], over };
 }
 
