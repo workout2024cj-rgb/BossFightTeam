@@ -1,7 +1,7 @@
 // What KJ Lark fights with, and who helps him. Origins are noted per thing.
 
-import { OUTLINE, disc, limb, makeCanvas, rect } from './pixels.js';
-import { BLUE, GOLD, RED, SHADE, SKIN } from './kj-head.js';
+import { OUTLINE, disc, limb, rect } from './pixels.js';
+import { BLUE, GOLD, RED, SKIN } from './kj-head.js';
 
 export const BALLS = ['#ff5a5f', '#ffd24a', '#4fc3ff', '#6fdc7a', '#c77dff'];
 
@@ -26,27 +26,56 @@ export function drawCannonball(ctx, x, y, hot) {
   disc(ctx, x, y, 5, OUTLINE); disc(ctx, x, y, 4, '#3c3e4c'); rect(ctx, x - 2, y - 2, 2, 1, '#a5a9bb'); rect(ctx, x - 2, y - 1, 1, 1, '#a5a9bb');
 }
 
-// Points down at you. (x, y) is the wheel axle; `kick` 0 to 1 is the recoil.
-export function drawCannon(ctx, x, y, { kick = 0, flash = false } = {}) {
-  const d = y - Math.round(kick * 4);
-  rect(ctx, x - 6, d - 9, 13, 17, OUTLINE); rect(ctx, x - 7, d + 5, 15, 5, OUTLINE); disc(ctx, x, d - 9, 5, OUTLINE);
-  disc(ctx, x, d - 9, 4, '#4b4e5e'); rect(ctx, x - 5, d - 9, 11, 16, '#4b4e5e'); rect(ctx, x - 4, d - 9, 2, 15, '#8088a0');
-  rect(ctx, x - 5, d - 3, 11, 1, GOLD); rect(ctx, x - 6, d + 6, 13, 3, '#666b80'); rect(ctx, x - 3, d + 7, 7, 2, '#0d0b12');
-  for (const s of [-10, 8]) { rect(ctx, x + s - 1, y - 6, 5, 12, OUTLINE); rect(ctx, x + s, y - 5, 3, 10, '#9a6236'); rect(ctx, x + s, y - 1, 3, 2, '#5f3a20'); }
-  if (flash) { disc(ctx, x, d + 15, 7, '#ff9b3d'); disc(ctx, x, d + 14, 5, '#ffe08a'); disc(ctx, x, d + 13, 2, '#ffffff'); }
+// In its gun port, aimed at whoever is on the floor. (x, y) is the middle of the port; `kick` 0 to 1 is the
+// recoil, `heat` 0 to 1 how close it is to going off.
+export function drawCannon(ctx, x, y, { angle = Math.PI / 2, kick = 0, heat = 0, clock = 0 } = {}) {
+  const [cos, sin] = [Math.cos(angle), Math.max(0.55, Math.sin(angle))];
+  const back = kick * 5;
+  const at = (d) => [x + Math.round(cos * (d - back)), y + Math.round(sin * (d - back))];
+  for (const s of [-1, 1]) { disc(ctx, x + s * 9, y + 3, 6, OUTLINE); disc(ctx, x + s * 9, y + 3, 5, '#8a5a32'); disc(ctx, x + s * 9, y + 3, 3, '#5f3a20'); rect(ctx, x + s * 9, y - 1, 1, 9, '#b98050'); rect(ctx, x + s * 9 - 4, y + 3, 9, 1, '#b98050'); disc(ctx, x + s * 9, y + 3, 1, GOLD); }
+  const [ax, ay] = at(-7);
+  const [bx, by] = at(10);
+  limb(ctx, ax, ay, bx, by, 15, OUTLINE); limb(ctx, ax, ay, bx, by, 13, '#3d404f'); limb(ctx, ax - 3, ay, bx - 3, by, 4, '#5b6076'); limb(ctx, ax - 4, ay, bx - 4, by, 1, '#a5acc4');
+  for (const d of [-4, 4]) { const [cx, cy] = at(d); rect(ctx, cx - 7, cy - 1, 15, 3, '#8a6a20'); rect(ctx, cx - 7, cy - 1, 15, 1, GOLD); }
+  disc(ctx, bx, by, 8, OUTLINE); disc(ctx, bx, by, 7, '#5b6076'); disc(ctx, bx - 1, by - 1, 6, '#7a8098'); disc(ctx, bx, by, 5, '#0d0b12');
+  if (heat <= 0) return;
+  // The fuse burns down, and the ball inside starts to glow
+  disc(ctx, bx, by, Math.round(1 + heat * 3), heat > 0.75 && Math.floor(clock * 20) % 2 ? '#fff2b8' : '#ff7a2a'); disc(ctx, bx, by, Math.round(heat * 2), '#ffd36b');
+  const [fx, fy] = at(-9 - (1 - heat) * 4);
+  rect(ctx, fx, fy - 3, 1, 4, '#e8dcc0'); rect(ctx, fx - 1, fy - 5, 3, 3, '#ffd36b'); if (Math.floor(clock * 24) % 2) { rect(ctx, fx - 3, fy - 4, 7, 1, '#ffffff'); rect(ctx, fx, fy - 7, 1, 7, '#ffffff'); }
 }
 
-// A guard in a big helmet and a small amount of armour. Origin: floor.
-export function drawMinion(ctx, x, y, { step = 0, stab = 0 } = {}) {
-  for (const s of [-1, 1]) { const up = Math.max(0, s * step); rect(ctx, x + s * 3 - 2, y - 5 - up, 5, 6, OUTLINE); rect(ctx, x + s * 3 - 1, y - 4 - up, 3, 4, '#5a6078'); }
-  rect(ctx, x - 7, y - 15, 15, 12, OUTLINE); rect(ctx, x - 6, y - 14, 13, 10, BLUE); rect(ctx, x, y - 14, 7, 10, RED);
-  rect(ctx, x - 2, y - 11, 5, 5, GOLD); rect(ctx, x - 1, y - 10, 1, 3, RED); rect(ctx, x - 1, y - 8, 3, 1, RED); // L, for Lark
-  disc(ctx, x, y - 19, 7, OUTLINE); disc(ctx, x, y - 19, 6, '#aeb6ca'); rect(ctx, x - 4, y - 23, 3, 1, '#ffffff');
-  rect(ctx, x - 6, y - 19, 13, 3, OUTLINE); rect(ctx, x - 4, y - 18, 2, 1, '#ffffff'); rect(ctx, x + 2, y - 18, 2, 1, '#ffffff');
-  rect(ctx, x, y - 16, 1, 4, OUTLINE); rect(ctx, x - 1, y - 29, 3, 4, OUTLINE); rect(ctx, x, y - 29, 1, 3, RED);
-  const h = Math.round(stab * 6);
-  rect(ctx, x + 8 + h, y - 32, 3, 31, OUTLINE); rect(ctx, x + 9 + h, y - 27, 1, 25, '#9a6236'); rect(ctx, x + 8 + h, y - 31, 3, 5, '#dfe6ee');
-  rect(ctx, x + 6, y - 12, 4 + h, 3, SKIN);
+// A guard in a big helmet and a small amount of armour. Origin: floor. `aim` pulls the spear back (0 to 1), `stab`
+// is how far it is out, `angle` where it points, `scared` drops it altogether.
+export function drawMinion(ctx, x, y, { step = 0, aim = 0, stab = 0, angle = 0, scared = false, clock = 0 } = {}) {
+  const dir = Math.cos(angle) < 0 ? -1 : 1;
+  const bob = Math.abs(step) > 1 ? 1 : 0;
+  const armed = aim > 0 || stab > 0;
+  const box = (dx, dy, w, h, c) => rect(ctx, dir > 0 ? x + dx : x - dx - w + 1, y + dy - bob, w, h, c);
+  const spear = () => {
+    const reach = armed ? -aim * 7 + stab * 9 : 0;
+    const [cos, sin] = armed ? [Math.cos(angle), Math.sin(angle)] : [0, -1];
+    const [hx, hy] = armed ? [x + cos * 5, y - 9 - bob + sin * 3] : [x + dir * 9, y - 10 - bob];
+    const at = (d) => [Math.round(hx + cos * (d + reach)), Math.round(hy + sin * (d + reach))];
+    limb(ctx, ...at(-10), ...at(17), 3, OUTLINE); limb(ctx, ...at(14), ...at(20), 5, OUTLINE);
+    limb(ctx, ...at(-9), ...at(15), 1, '#b98050'); limb(ctx, ...at(14), ...at(19), 3, '#dfe6ee'); limb(ctx, ...at(19), ...at(21), 1, '#ffffff');
+    const [gx, gy] = at(0); disc(ctx, gx, gy, 2, OUTLINE); disc(ctx, gx, gy, 1, SKIN);
+  };
+  for (const s of [-1, 1]) { const up = Math.max(0, Math.round(s * step)); rect(ctx, x + s * 3 - 2, y - 5 - up, 5, 6, OUTLINE); rect(ctx, x + s * 3 - 1, y - 4 - up, 3, 4, '#5a6078'); rect(ctx, x + s * 3 - 1, y - 1 - up, 3, 1, '#8a4a2c'); }
+  if (!scared && (!armed || Math.sin(angle) < -0.3)) spear();
+  box(-7, -15, 15, 12, OUTLINE); box(-6, -14, 7, 10, BLUE); box(1, -14, 6, 10, RED); box(-6, -14, 13, 1, '#6d86e8'); box(-6, -6, 13, 1, GOLD);
+  rect(ctx, x - 2, y - 12 - bob, 5, 5, GOLD); rect(ctx, x - 1, y - 11 - bob, 1, 3, RED); rect(ctx, x - 1, y - 9 - bob, 3, 1, RED); // L, for Lark
+  if (scared) for (const s of [-1, 1]) { const wave = Math.round(Math.sin(clock * 26 + s) * 2); limb(ctx, x + s * 6, y - 12, x + s * 10, y - 22 + wave, 4, OUTLINE); limb(ctx, x + s * 6, y - 12, x + s * 10, y - 22 + wave, 2, SKIN); }
+  // The helmet is a size too large, so it bounces on its own
+  const h = y - 19 - bob * 2;
+  disc(ctx, x, h, 7, OUTLINE); disc(ctx, x, h, 6, '#8f98b0'); disc(ctx, x - 1, h - 1, 5, '#aeb6ca'); rect(ctx, x - 4, h - 4, 3, 1, '#ffffff'); rect(ctx, x - 6, h + 3, 13, 1, GOLD);
+  rect(ctx, x - 6, h, 13, 3, OUTLINE);
+  const look = dir * (armed ? 1 : 0);
+  for (const e of [-4, 2]) { rect(ctx, x + e + look, h + (scared ? 0 : 1), 2, scared ? 2 : 1, armed ? '#ffb347' : '#ffffff'); }
+  rect(ctx, x, h + 3, 1, 4, OUTLINE);
+  const flutter = Math.round(Math.sin(clock * 9 + x) * 1);
+  rect(ctx, x - 1, h - 11, 3, 5, OUTLINE); rect(ctx, x, h - 10, 1, 4, RED); rect(ctx, x + (dir > 0 ? -4 : 1), h - 11 + flutter, 4, 3, OUTLINE); rect(ctx, x + (dir > 0 ? -3 : 1), h - 10 + flutter, 3, 1, '#e5505f');
+  if (!scared && armed && Math.sin(angle) >= -0.3) spear();
 }
 
 // `pressed` is the key that is down. Origin: the middle of its front edge.
@@ -59,14 +88,15 @@ export function drawKeyboard(ctx, x, y, { pressed = -1, bow = false } = {}) {
   if (bow) { rect(ctx, x - 1, y - 12, 4, 14, '#e5263c'); disc(ctx, x - 4, y - 14, 3, '#e5263c'); disc(ctx, x + 6, y - 14, 3, '#e5263c'); rect(ctx, x - 1, y - 15, 4, 4, '#ff7a86'); }
 }
 
-// Stilts from the floor up to `top`
-export function drawStilts(ctx, top, { left = 0, right = 0 } = {}) {
-  for (const [s, foot] of [[-1, left], [1, right]]) {
-    const x = s * 6;
-    limb(ctx, x, top, x + foot, 0, 5, OUTLINE); limb(ctx, x, top, x + foot, -1, 3, '#c98a4c');
-    for (let k = 0.15; k < 1; k += 0.2) rect(ctx, Math.round(x + foot * k) - 1, Math.round(top * (1 - k)), 3, 2, k % 0.4 < 0.2 ? RED : BLUE);
-    rect(ctx, x + foot - 4, -2, 9, 4, OUTLINE); rect(ctx, x + foot - 3, -1, 7, 2, '#15141c');
-    rect(ctx, x - 4, top - 1, 9, 3, OUTLINE); rect(ctx, x - 3, top, 7, 1, GOLD);
+// Stilts from `hip`, where he stands on them, to two feet, all [x, y] with the floor at y = 0
+export function drawStilts(ctx, [hx, hy], left, right) {
+  for (const [s, [fx, fy]] of [[-1, left], [1, right]]) {
+    const x = Math.round(hx + s * 6);
+    limb(ctx, x, hy, fx, fy, 5, OUTLINE);
+    limb(ctx, x, hy, fx, fy, 3, '#b87a40'); limb(ctx, x - 1, hy, fx - 1, fy, 1, '#e3a765');
+    for (let k = 0.12; k < 0.95; k += 0.16) limb(ctx, x + (fx - x) * k, hy + (fy - hy) * k, x + (fx - x) * (k + 0.06), hy + (fy - hy) * (k + 0.06), 3, Math.round(k * 100) % 32 < 16 ? RED : BLUE);
+    rect(ctx, fx - 5, fy - 3, 11, 5, OUTLINE); rect(ctx, fx - 4, fy - 2, 9, 2, '#3a3850'); rect(ctx, fx - 4, fy - 2, 9, 1, '#6d6a90'); // shoes, for the look
+    rect(ctx, x - 5, hy - 1, 11, 4, OUTLINE); rect(ctx, x - 4, hy, 9, 2, GOLD);
   }
 }
 
@@ -78,6 +108,19 @@ export function drawGelBlaster(ctx, x, y, dir = 1) {
   r(-1, -11, 7, 6, '#c8f5ff'); for (const [a, b] of [[0, -8], [2, -9], [4, -8], [1, -7], [3, -7]]) r(a, b, 1, 1, '#35d07a');
 }
 
+// The same toy held in two hands and pointed anywhere. `long` is his: it has a stock, a scope and a budget.
+export function drawGelGun(ctx, x, y, angle, long = false) {
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const side = cos < 0 ? -1 : 1;
+  const line = (from, to, off, size, c) => limb(ctx, x + cos * from - sin * off * side, y + sin * from + cos * off * side, x + cos * to - sin * off * side, y + sin * to + cos * off * side, size, c);
+  const [tail, tip] = long ? [-12, 24] : [-5, 15];
+  line(tail, tip, 0, 7, OUTLINE); line(3, 7, -5, 8, OUTLINE); line(tip, tip + 3, 0, 6, OUTLINE); line(1, 2, 4, 5, OUTLINE);
+  line(1, 2, 4, 3, '#1f6fc0'); line(tail, tip, 0, 5, '#2fa8ff'); line(tail + 1, tip - 1, -1.5, 1, '#9fdcff'); line(5, tip - 3, 1, 1, '#ffffff');
+  line(4, 6, -5, 5, '#c8f5ff'); line(4, 6, -4, 3, '#35d07a'); line(tip + 1, tip + 3, 0, 4, '#ff8a2a');
+  if (long) { line(tail, tail + 4, 1, 5, '#1b4f8a'); line(11, 17, -5, 4, OUTLINE); line(12, 16, -5, 2, '#5cf0a0'); line(17, 20, 3, 3, '#1f6fc0'); }
+}
+
+// His is blue, the player's is green
 export function drawGel(ctx, x, y, i = 0) { disc(ctx, x, y, 2, i % 2 ? '#1f9f5c' : '#1f7fc0'); rect(ctx, x - 1, y - 1, 2, 2, i % 2 ? '#7dffb0' : '#9fe6ff'); }
 
 export function drawGrenade(ctx, x, y) {
@@ -105,51 +148,23 @@ export function drawSanta(ctx, x, y, { clock = 0, gift = true } = {}) {
   if (gift) drawKeyboard(ctx, x, t - 14, { bow: true });
 }
 
-// KJ SHARK. Swims to the right from (x, y), its middle; `flop` 0 to 1 is how badly it is going on land.
-let tank;
-export function drawKjShark(ctx, x, y, { clock = 0, flop = 0, dir = 1 } = {}) {
-  // Drawn upright first, so that he stays in one piece when he tips over
-  tank ??= makeCanvas(120, 80);
-  tank.ctx.clearRect(0, 0, 120, 80);
-  tank.ctx.save();
-  tank.ctx.translate(66, 42);
-  paintShark(tank.ctx, clock, flop);
-  tank.ctx.restore();
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.translate(x, y - Math.round(Math.abs(Math.sin(clock * 11)) * 9 * flop));
-  ctx.scale(dir, 1);
-  if (flop) ctx.rotate(Math.round(Math.sin(clock * 11) * 3) * 0.13 * flop);
-  ctx.drawImage(tank.canvas, -66, -42);
-  ctx.restore();
+export function drawSpyglass(ctx, x, y, dir) {
+  const r = (dx, dy, w, h, c) => rect(ctx, dir >= 0 ? x + dx : x - dx - w + 1, y + dy, w, h, c);
+  r(-1, -2, 7, 5, OUTLINE); r(5, -3, 7, 7, OUTLINE); r(0, -1, 6, 3, '#8a5a1f'); r(0, -1, 6, 1, GOLD); r(6, -2, 5, 5, GOLD); r(6, -2, 5, 1, '#fff0b8'); r(10, -1, 1, 3, '#bfe8ff');
 }
 
-function paintShark(ctx, clock, flop) {
-  const TOP = '#2f7fa8'; const DARK = '#1f5a80'; const BELLY = '#bfe6ee'; const LIGHT = '#6fc0dc';
-  const wag = Math.round(Math.sin(clock * 16) * 4);
-  const shape = (grow, color) => { // the body tapers off towards the tail
-    ctx.fillStyle = color;
-    for (let i = -34; i <= 14; i++) { const h = Math.round(3 + 13 * Math.sin(((i + 38) / 58) * Math.PI * 0.62) ** 1.2) + grow; ctx.fillRect(i, -h + 1, 1, h * 2 - 1); }
-  };
-  for (const [g, c] of [[1, OUTLINE], [0, DARK]]) { // tail and fins
-    for (let i = 0; i < 16; i++) { const w = 3 + Math.floor(i / 3) + g * 2; rect(ctx, -36 - Math.floor(i * 0.7) - g, -i - 1 + wag * (i / 15) - g, w, 1 + g * 2, c); rect(ctx, -36 - Math.floor(i * 0.55) - g, i * 0.8 + wag * (i / 15) - g, w - 1, 1 + g * 2, c); }
-    for (let i = 0; i < 16; i++) rect(ctx, -12 - Math.floor(i * 0.6) - g, -13 - i - g, 14 - Math.floor(i * 0.8) + g * 2, 1 + g * 2, c);
-  }
-  shape(1, OUTLINE); shape(0, TOP);
-  ctx.save(); ctx.beginPath(); ctx.rect(-40, 4, 60, 20); ctx.clip(); shape(0, BELLY); ctx.restore();
-  for (const [a, b, w] of [[-26, -4, 9], [-14, -9, 12], [-20, -1, 7], [-6, -6, 6], [-31, 0, 5]]) rect(ctx, a, b, w, 1, LIGHT);
-  for (const k of [-4, -1, 2]) rect(ctx, k, -4, 1, 9, DARK); // gills
-  for (const [g, c] of [[1, OUTLINE], [0, DARK]]) for (let i = 0; i < 13; i++) rect(ctx, -6 - Math.floor(i * 0.7) - g, 9 + i - g, 12 - Math.floor(i * 0.7) + g * 2, 1 + g * 2, c);
-  // The front half is KJ
-  const hx = 17;
-  disc(ctx, hx, 0, 17, OUTLINE); disc(ctx, hx, 0, 16, SKIN);
-  ctx.save(); ctx.beginPath(); ctx.rect(hx - 17, -18, 35, 11); ctx.clip(); disc(ctx, hx, 0, 16, '#7a5c48'); ctx.restore();
-  for (let i = 0; i < 40; i++) rect(ctx, hx - 11 + ((i * 11) % 23), -14 + (i % 6), 1, 1, '#a07d64');
-  rect(ctx, hx - 8, -7, 19, 1, SKIN); rect(ctx, hx - 13, -7, 2, 5, '#7a5c48');
-  rect(ctx, hx - 15, -2, 4, 7, OUTLINE); rect(ctx, hx - 14, -1, 3, 5, SHADE);
-  for (const e of [-6, 5]) { rect(ctx, hx + e, -5, 6, 1, '#6b4730'); rect(ctx, hx + e, -2, 5, 3, '#ffffff'); rect(ctx, hx + e, -3, 5, 1, SHADE); rect(ctx, hx + e + 2, -2, 2, 3, '#34506e'); }
-  rect(ctx, hx + 2, -1, 1, 5, SHADE); rect(ctx, hx + 1, 4, 4, 1, SHADE);
-  if (flop) { rect(ctx, hx - 1, 7, 7, 5, '#c9656a'); rect(ctx, hx, 8, 5, 3, '#5d1f27'); } else { // the small, knowing smile, then every tooth he has
-    rect(ctx, hx - 7, 6, 17, 6, '#5d1f27'); for (let i = 0; i < 8; i++) { rect(ctx, hx - 7 + i * 2, 6, 1, 2, '#fffaf0'); rect(ctx, hx - 6 + i * 2, 10, 1, 2, '#fffaf0'); } rect(ctx, hx - 8, 5, 1, 2, '#c9656a'); rect(ctx, hx + 10, 5, 1, 2, '#c9656a');
-  }
+// A juggling pin with one end on fire
+export function drawFirePin(ctx, x, y, turn, clock) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const at = (d) => [x + cos * d, y + sin * d];
+  limb(ctx, ...at(-8), ...at(7), 5, OUTLINE); limb(ctx, ...at(1), ...at(6), 8, OUTLINE);
+  limb(ctx, ...at(-7), ...at(6), 3, '#f2e3cf'); limb(ctx, ...at(1), ...at(5), 6, '#ffffff'); limb(ctx, ...at(-3), ...at(-1), 3, '#e5263c'); limb(ctx, ...at(2), ...at(3), 6, '#e5263c');
+  const [fx, fy] = at(9).map(Math.round);
+  const lick = Math.floor(clock * 14 + x) % 3;
+  disc(ctx, fx, fy - 1, 4, '#ff5a1f'); disc(ctx, fx, fy - 2 - (lick > 1 ? 1 : 0), 3, '#ff9b3d'); disc(ctx, fx, fy - 2, 1, '#fff2b8'); rect(ctx, fx - 1 + lick, fy - 8 - lick, 2, 3, '#ff9b3d'); rect(ctx, fx - 2, fy - 6, 1, 2, '#ffd36b');
+}
+
+export function drawWhiteFlag(ctx, x, y, clock) {
+  limb(ctx, x, y, x, y - 20, 3, OUTLINE); rect(ctx, x, y - 20, 1, 20, '#b98050');
+  for (let i = 0; i < 13; i++) { const wave = Math.round(Math.sin(clock * 6 - i * 0.6) * 1.5 * (i / 12)); rect(ctx, x + 1 + i, y - 21 + wave, 1, 10, OUTLINE); rect(ctx, x + 1 + i, y - 20 + wave, 1, 8, i % 5 > 3 ? '#d8d3e4' : '#ffffff'); }
 }
