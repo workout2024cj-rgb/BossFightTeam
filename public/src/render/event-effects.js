@@ -20,7 +20,7 @@ const STEEL = ['#ffffff', '#fff2b8', '#ffd36b'];
 export const isBonk = (e) => e.type === 'bossHit' && e.damage === A.sandbags.bonkDamage;
 
 export function createHandlers(fx, fight) {
-  const { burst, streaks, dust, chunks, star, number, wave, shout, kick, flash, celebrate, singNotes, glitter, heckle } = fx;
+  const { burst, streaks, dust, chunks, star, number, wave, shout, smile, kick, flash, celebrate, singNotes, glitter, heckle } = fx;
   const smoke = DUST[fight] ?? DUST.cameron;
 
   const H = {
@@ -192,8 +192,9 @@ export function createHandlers(fx, fight) {
       kick(S.wall);
     },
     highFive(e) {
-      star(e.x, e.y - 34, 74, '#ffd36b', 0.3);
-      shout(e.x, e.y - 34, 'High five!', '#ff4f9a', '#fff2b8', 1.1);
+      star(e.x, e.y - 48, 58, '#fff2b8', 0.25);
+      smile(e.x, e.y - 48);
+      number(e.x, e.y - 84, 'High five!', '#ffd36b', 2);
       wave(e.x, e.y - 20, 46, '#ffffff', 0.35);
       streaks(e.x, e.y - 20, 20, STEEL, { speed: 300 });
       burst(e.x, e.y - 20, 26, ['#ff5fa8', '#ffd36b', '#5cc8ff', '#8fe08a'], { speed: 170, gravity: 120, life: 1, size: 2 });

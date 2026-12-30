@@ -228,16 +228,14 @@ export function createRenderer(canvas, localId) {
     const { fall } = mood;
     const fade = Math.min(1, fall * 5) * Math.min(1, (1.7 - fall) * 3);
     rect(ctx, 0, 0, width, height, `rgba(10,6,20,${0.66 * fade})`);
-    ctx.fillStyle = `rgba(255,226,150,${0.3 * fade})`;
+    ctx.fillStyle = `rgba(255,226,150,${0.2 * fade})`;
+    ctx.beginPath();
     for (let ray = 0; ray < 12; ray++) {
       const a = (ray / 12) * Math.PI * 2 + fall * 0.5;
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      for (let d = 20; d < 230; d += 4) {
-        const size = 3 + d * 0.1;
-        ctx.fillRect(Math.round(boss.x + cos * d - size / 2), Math.round(boss.y - 20 + sin * d - size / 2), size, 4);
-      }
+      ctx.moveTo(boss.x, boss.y - 20);
+      for (const side of [-0.09, 0.09]) ctx.lineTo(boss.x + Math.cos(a + side) * 480, boss.y - 20 + Math.sin(a + side) * 480);
     }
+    ctx.fill();
   }
 
   // Bounces where it lies, so it can't be missed. In his mouth it is drawn with him.
@@ -342,7 +340,7 @@ export function createRenderer(canvas, localId) {
       } else {
         drawFight(scene.ctx, world, alpha, ui.names);
         const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
-        rect(screen, 0, 0, width, height, '#110e1a');
+        screen.drawImage(rooms[fight], 0, 0); // so a shake has no black edges
         screen.drawImage(scene.canvas, dx, dy);
         hud.draw(screen, world, ui.line, ui.names);
         if (ui.debug && world.players.some((p) => p.id === localId)) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);

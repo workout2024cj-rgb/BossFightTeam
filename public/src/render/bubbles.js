@@ -70,7 +70,7 @@ export function createBubbles(fight = 'cameron') {
       const upright = boss.time < 2.9 || (boss.time > 3.4 && boss.time < 3.95);
       const lying = boss.state === 'dead' || (boss.state === 'fakeDeath' && !upright);
       let x = Math.round(boss.x - w / 2);
-      let y = Math.round(boss.y - (lying ? 30 : tall ? 68 : 56) - h);
+      let y = Math.round(boss.y - (boss.state === 'dead' ? 60 : lying ? 30 : tall ? 68 : 56) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
         y = Math.max(HUD_BOTTOM, Math.round(boss.y - 50));

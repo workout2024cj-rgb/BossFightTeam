@@ -4,6 +4,7 @@
 import { CONFIG, TICK } from '../config.js';
 import { createHandlers } from './event-effects.js';
 import { drawText, textWidth } from './font.js';
+import { drawSillyStar } from './silly-star.js';
 import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 import { drawCup, drawNote, drawTomato, drawTwinkle } from './props.js';
 
@@ -46,6 +47,7 @@ export function createEffects(fight = 'cameron') {
   let stars = [];
   let whirls = [];
   let shouts = [];
+  let smiles = [];
   let confetti = [];
   let notes = [];
   let thrown = [];
@@ -87,6 +89,7 @@ export function createEffects(fight = 'cameron') {
     whirl: (x, y, reach, color, edge) => whirls.push({ x, y, reach, color, edge, life: 0.22, age: 0 }),
     number: (x, y, text, color, scale = 1) => numbers.push({ x, y, text, color, scale, age: 0 }),
     shout: (x, y, text, color, back, life = 0.8) => shouts.push({ x, y, text, color, back, life, age: 0 }),
+    smile: (x, y, life = 1.1) => smiles.push({ x, y, life, age: 0 }),
     twinkle: (x, y, size, color) => notes.push({ x, y, vx: 0, vy: 0, age: 0, life: 0.45, phase: 0, color, twinkle: true, big: size }),
     kick(amount) { shake = Math.max(shake, amount); },
     flash(amount) { flash = Math.max(flash, amount); },
@@ -208,7 +211,7 @@ export function createEffects(fight = 'cameron') {
       flash = Math.max(0, flash - TICK * 4);
       shake = Math.max(0, shake - S.decayPerSecond * TICK);
       for (const p of particles) moveParticle(p);
-      for (const list of [numbers, waves, stars, whirls, shouts]) for (const thing of list) thing.age += TICK;
+      for (const list of [numbers, waves, stars, whirls, shouts, smiles]) for (const thing of list) thing.age += TICK;
       for (const c of confetti) {
         c.age += TICK;
         c.vx *= 0.97;
@@ -235,6 +238,7 @@ export function createEffects(fight = 'cameron') {
       stars = alive(stars);
       whirls = alive(whirls);
       shouts = alive(shouts);
+      smiles = alive(smiles);
     },
     shakeOffset(strength) {
       const amount = shake * strength;
@@ -245,6 +249,7 @@ export function createEffects(fight = 'cameron') {
       if (flash > 0) rect(ctx, 0, 0, width, height, `rgba(255,255,255,${flash * 0.45})`);
       for (const p of particles) KINDS[p.kind](ctx, p, Math.round(p.x), Math.round(p.y), p.age / p.life);
       drawStars(ctx);
+      for (const s of smiles) drawSillyStar(ctx, s.x, s.y, s.age / s.life);
       for (const c of confetti) {
         const edgeOn = Math.sin(c.age * 11 + c.phase) > 0.3;
         rect(ctx, Math.round(c.x), Math.round(c.y), 2, edgeOn ? 1 : 2, c.color);

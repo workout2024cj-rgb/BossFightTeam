@@ -24,7 +24,7 @@ export function buildGym() {
   for (const x of [91, 166, 240, 315, 390]) { rect(x, top, 1, FLOOR_HEIGHT, '#232329'); rect(x + 1, top, 1, FLOOR_HEIGHT, '#36363f'); }
   for (const y of [109, 154, 199]) { rect(left, y, FLOOR_WIDTH, 1, '#232329'); rect(left, y + 1, FLOOR_WIDTH, 1, '#36363f'); }
   const radius = (x, y) => Math.hypot(x - 240, (y - 154) * 1.15);
-  blend([190, 140, 50], (x, y) => { // a barbell in a circle: his coat of arms
+  blend([104, 118, 150], (x, y) => { // a barbell in a circle: his coat of arms
     const d = radius(x, y);
     if (d > 60 && d < 64 || d > 54 && d < 55.5) return 0.34;
     const [dx, dy] = [Math.abs(x - 240), Math.abs(y - 154)];

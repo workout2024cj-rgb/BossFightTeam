@@ -66,8 +66,8 @@ const WALLS = {
     // Strip lights, one of which has been about to die since 2019
     [[60, 0], [240, 1], [410, 2]].forEach(([x, i]) => {
       const off = i === 2 && (flickers(t, 3) || t % 7 < 0.12);
-      rect(ctx, x - 22, 0, 44, 3, OUTLINE);
-      rect(ctx, x - 20, 0, 40, 2, off ? '#5b5966' : '#fff6da');
+      if (i !== 1) rect(ctx, x - 22, 0, 44, 3, OUTLINE); // the middle one would be behind his name
+      if (i !== 1) rect(ctx, x - 20, 0, 40, 2, off ? '#5b5966' : '#fff6da');
       if (!off) spot(ctx, WARM, 90 + i * 150, 120);
     });
     // The belt still runs and the display still counts
