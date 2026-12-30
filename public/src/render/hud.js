@@ -1,5 +1,7 @@
 import { CONFIG, TICK } from '../config.js';
 import { drawPortrait } from './boss-view.js';
+import { drawChudPortrait } from './chud-head.js';
+import { drawSubtitle } from './subtitles.js';
 import { createBubbles } from './bubbles.js';
 import { drawText } from './font.js';
 import { OUTLINE, rect } from './pixels.js';
@@ -13,27 +15,35 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
   rect(ctx, x, y, filled, 1, shine);
 }
 
+// What the same meters are called in each fight
+const WORDS = {
+  cameron: { crowd: 'Crowd', drama: 'Drama', diva: 'Diva mode', acts: ['Act I', 'Act II', 'Act III'], ovation: 'Ovation!' },
+  christian: { crowd: 'Chat', drama: 'Aura', diva: 'Aura farming', acts: ['Casual', 'Ranked', ''], ovation: 'Pizza rolls!' },
+};
 const BANNERS = {
   encore: { text: 'Encore!', color: '#ff4f9a', life: 1.7, big: true },
   ovation: { text: 'Ovation!', color: '#ff9fcb', life: 1.1 },
   enraged: { text: 'Act II', color: '#ff6b76', life: 1.2 },
 };
 
-export function createHud(localId) {
+export function createHud(localId, fight = 'cameron') {
+  const words = WORDS[fight];
   let staminaFlash = 0;
   let playerTrail = 1; // recent damage drains out of the bars slowly
   let bossTrail = 1;
   let tauntTime = 0;
   let critGlow = 0;
   let banner = null; // { text, time, life, color }
-  const bubbles = createBubbles();
+  const bubbles = createBubbles(fight);
 
   return {
-    handle(event) {
+    handle(event, talking) {
       if (event.type === 'noStamina' && event.player === localId) staminaFlash = CONFIG.render.staminaFlash;
       if (event.type === 'hurt' || event.type === 'death') tauntTime = 1.4;
       if (BANNERS[event.type]) banner = { ...BANNERS[event.type], time: 0 };
-      bubbles.handle(event);
+      if (event.type === 'ovation') banner.text = words.ovation;
+      if (event.type === 'enraged') banner.text = words.acts[1];
+      bubbles.handle(event, talking);
     },
 
     step(world) {
@@ -48,13 +58,13 @@ export function createHud(localId) {
       if (world.boss) bossTrail = ease(bossTrail, world.boss.hp / CONFIG.boss.maxHp);
     },
 
-    draw(ctx, world) {
+    draw(ctx, world, line) {
       const player = world.players.find((p) => p.id === localId);
       const C = CONFIG.player;
       const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
       rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the front row
       bar(ctx, 8, 246, 110, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
-      drawText(ctx, 'Crowd', 125, 246, '#ff9fcb');
+      drawText(ctx, words.crowd, 125, 246, '#ff9fcb');
       bar(ctx, 8, 253, 110, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail });
       const flashing = staminaFlash > 0 && Math.floor(staminaFlash * 20) % 2 === 0;
       bar(ctx, 8, 263, 110, 4, player.stamina / C.stamina.max, '#4fae5a', '#8fe08a', { back: flashing ? '#e8e2f5' : undefined });
@@ -66,6 +76,10 @@ export function createHud(localId) {
         if (i < player.heals) rect(ctx, x + 2, 256, 1, 7, '#ffdca8');
       }
       if (world.boss) drawBossBars(ctx, world.boss);
+      if (line) {
+        bubbles.hush();
+        drawSubtitle(ctx, line);
+      }
       bubbles.draw(ctx, world);
       drawBanner(ctx, world);
     },
@@ -96,13 +110,14 @@ export function createHud(localId) {
   function drawBossBars(ctx, boss) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
-    drawPortrait(ctx, 114, 4, portraitFace(boss), boss.encore ? 3 : boss.enraged ? 2 : 1);
+    (fight === 'christian' ? drawChudPortrait : drawPortrait)(ctx, 114, 4, portraitFace(boss), boss.encore ? 3 : boss.enraged ? 2 : 1);
 
     const x = 158;
     const w = 220;
-    drawText(ctx, B.name, x + 1, 4, OUTLINE);
-    drawText(ctx, B.name, x, 3, '#ffffff');
-    const act = boss.encore ? 'Act III' : boss.enraged ? 'Act II' : 'Act I';
+    const { name } = CONFIG.fights[fight];
+    drawText(ctx, name, x + 1, 4, OUTLINE);
+    drawText(ctx, name, x, 3, '#ffffff');
+    const act = words.acts[boss.encore ? 2 : boss.enraged ? 1 : 0];
     drawText(ctx, act, x + w, 3, '#ff6b76', { align: 'right' });
     bar(ctx, x, 12, w, 8, boss.hp / B.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail });
     const critical = boss.state === 'kneel' && boss.criticalReady;
@@ -110,6 +125,6 @@ export function createHud(localId) {
     bar(ctx, x, 24, w - 46, 4, critical ? 1 : boss.stagger / B.stagger.max, blink ? '#ffffff' : '#e0a92e', '#ffe08a');
     drawText(ctx, critical ? 'Heavy now!' : 'Stagger', x + w - 42, 23, critical ? '#ffffff' : '#e0a92e');
     bar(ctx, x, 33, w - 46, 4, boss.drama / B.drama.max, diva ? '#d9a6ff' : '#8d5cff', '#e3c9ff');
-    drawText(ctx, diva ? 'Diva mode' : 'Drama', x + w - 42, 32, '#b58cff');
+    drawText(ctx, diva ? words.diva : words.drama, x + w - 42, 32, '#b58cff');
   }
 }

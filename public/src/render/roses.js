@@ -3,6 +3,7 @@
 import { TICK } from '../config.js';
 import { drawShadow } from './player-view.js';
 import { OUTLINE, makeCanvas } from './pixels.js';
+import { drawPizzaRoll } from './chud-props.js';
 import { drawRose, drawTwinkle } from './props.js';
 
 const LAND = 0.5; // seconds in the air; from then on it can be picked up
@@ -11,6 +12,10 @@ const FROM_Y = 258;
 
 const flower = makeCanvas(12, 12);
 drawRose(flower.ctx, 6, 6);
+
+const roll = makeCanvas(12, 12);
+drawPizzaRoll(roll.ctx, 6, 6);
+const art = (world) => (world.fight === 'christian' ? roll : flower).canvas;
 
 export function drawLandedRoses(ctx, world, clock) {
   for (const rose of world.roses ?? []) {
@@ -26,7 +31,7 @@ export function drawLandedRoses(ctx, world, clock) {
       ctx.fillRect(Math.round(x + Math.cos(a) * pulse), Math.round(y + 2 + Math.sin(a) * pulse * 0.6), 1, 1);
     }
     drawShadow(ctx, x, y, 4);
-    ctx.drawImage(flower.canvas, x - 6, y - 7);
+    ctx.drawImage(art(world), x - 6, y - 7);
     const glint = (clock * 1.3 + rose.id * 0.37) % 1;
     if (glint < 0.3) drawTwinkle(ctx, x + 2, y - 4, glint < 0.1 || glint > 0.2 ? 1 : 3, '#ffffff');
   }
@@ -45,7 +50,7 @@ export function drawFlyingRoses(ctx, world) {
     ctx.save();
     ctx.translate(Math.round(fromX + (rose.x - fromX) * t), Math.round(y));
     ctx.rotate(Math.floor(t * 8) * (Math.PI / 2)); // quarter turns keep the pixels whole
-    ctx.drawImage(flower.canvas, -6, -6);
+    ctx.drawImage(art(world), -6, -6);
     ctx.restore();
   }
 }

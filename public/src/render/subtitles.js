@@ -1,0 +1,27 @@
+// Whatever is being said out loud, in the strip below the arena where it hides nothing.
+
+import { drawText, textWidth } from './font.js';
+import { OUTLINE, rect } from './pixels.js';
+
+const SPEAKER = {
+  boss: { name: 'Christian', color: '#ff8ab0' },
+  knight: { name: 'You', color: '#8fd8ff' },
+};
+
+export function wrapText(text, max) {
+  const rows = [''];
+  for (const word of text.split(' ')) {
+    const longer = rows.at(-1) ? `${rows.at(-1)} ${word}` : word;
+    if (textWidth(longer) > max) rows.push(word);
+    else rows[rows.length - 1] = longer;
+  }
+  return rows;
+}
+
+export function drawSubtitle(ctx, { who, text }, { x = 168, y = 246, w = 308 } = {}) {
+  const { name, color } = SPEAKER[who];
+  rect(ctx, x, y, w, 24, OUTLINE);
+  rect(ctx, x, y, 2, 24, color);
+  drawText(ctx, name, x + 6, y + 2, color);
+  wrapText(text, w - 14).forEach((row, i) => drawText(ctx, row, x + 6, y + 10 + i * 7, '#ffffff'));
+}

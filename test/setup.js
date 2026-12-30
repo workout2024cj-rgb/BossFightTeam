@@ -4,8 +4,8 @@ import { createWorld, step } from '../public/src/sim/world.js';
 import { createBot } from './bot.js';
 
 // A fight where the boss stands still at (240, 120) unless told to attack.
-export function setup({ attack, x = 240, y = 160, seed = 3 } = {}) {
-  const world = createWorld(['p1'], { boss: true, seed });
+export function setup({ attack, x = 240, y = 160, seed = 3, fight } = {}) {
+  const world = createWorld(['p1'], { boss: true, seed, fight });
   const p = world.players[0];
   const b = world.boss;
   Object.assign(b, { x: 240, y: 120, wait: attack ? 0 : 1e9 });
@@ -30,7 +30,7 @@ export function setup({ attack, x = 240, y = 160, seed = 3 } = {}) {
 export function fight(skill, seed, onTick, options) {
   let state = seed * 7919;
   const rand = () => { state = (state * 16807 + 11) % 2147483647; return state / 2147483647; };
-  const world = createWorld(['p1'], { boss: true, seed });
+  const world = createWorld(['p1'], { boss: true, seed, fight: options?.fight });
   const bot = createBot(skill, rand, options);
   while (!world.outcome && world.tick < 60 * 600) {
     step(world, { p1: bot(world) });

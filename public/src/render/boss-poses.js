@@ -14,10 +14,10 @@ export const BONK_TIME = 0.6; // seconds he stays squashed by his own sandbag
 const TWO_PI = Math.PI * 2;
 const MIC = CONFIG.boss.attacks.mic;
 
-const tremble = (clock, speed = 60) => Math.round(Math.sin(clock * speed));
+export const tremble = (clock, speed = 60) => Math.round(Math.sin(clock * speed));
 
 // Where the microphone is at the end of its cable, relative to the floor point
-function micSpot(a, clock) {
+export function micSpot(a, clock) {
   const reach = MIC.range - 6;
   const side = a.index % 2 ? -1 : 1;
   if (a.phase === 'active') {
@@ -34,7 +34,7 @@ function micSpot(a, clock) {
   return [Math.cos(spin) * 24, Math.sin(spin) * 7 - 56];
 }
 
-function dizzyStars(ctx, clock, y) {
+export function dizzyStars(ctx, clock, y) {
   for (let i = 0; i < 3; i++) {
     const angle = clock * 5 + (i / 3) * TWO_PI;
     drawTwinkle(ctx, Math.round(Math.cos(angle) * 13), Math.round(Math.sin(angle) * 3) + y, 1, '#ffd36b');

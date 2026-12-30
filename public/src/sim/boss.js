@@ -82,10 +82,11 @@ export function stepBoss(world, target) {
   keepInArena(boss, B.bodyRadius);
 }
 
-// The first death is an act. The second one isn't.
+// Cameron's first death is an act. The second one isn't.
 function collapse(world, boss) {
-  const event = boss.encore ? 'victory' : 'fakeDeath';
-  setState(boss, boss.encore ? 'dead' : 'fakeDeath', {
+  const final = boss.encore || !CONFIG.fights[world.fight].encore;
+  const event = final ? 'victory' : 'fakeDeath';
+  setState(boss, final ? 'dead' : 'fakeDeath', {
     stagger: 0, drama: 0, divaTime: 0, enraged: true, criticalReady: false, chained: false, chainNext: false,
   });
   clearHazards(world);
@@ -185,7 +186,7 @@ function pickAttack(world, boss, target, exclude = []) {
     return forced;
   }
   const weights = { ...(distance(boss, target) < B.closeRange ? B.weights.close : B.weights.far) };
-  for (const name of exclude) delete weights[name];
+  for (const name of [...exclude, ...CONFIG.fights[world.fight].without]) delete weights[name];
   // Big attacks never repeat. The swing may, once.
   if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;

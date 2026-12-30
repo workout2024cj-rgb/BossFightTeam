@@ -2,8 +2,10 @@
 
 import { CONFIG, TICK } from '../config.js';
 import { LINES, MONOLOGUES, pick } from '../lines.js';
+import { LINES as CHUD_LINES } from '../chud-lines.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, rect } from './pixels.js';
+import { wrapText } from './subtitles.js';
 
 const MAX_WIDTH = 124;
 const LINE_HEIGHT = 7;
@@ -13,24 +15,15 @@ const HUD_BOTTOM = 42;
 const CHANCE = { parry: 0.45, hurt: 0.6, catDeath: 0.6, healed: 0.7 };
 const URGENT = new Set(['enraged', 'monologueInterrupted', 'fakeDeath', 'encore', 'victory', 'death', 'staggered', 'critical']);
 
-function wrap(text) {
-  const rows = [''];
-  for (const word of text.split(' ')) {
-    const longer = rows.at(-1) ? `${rows.at(-1)} ${word}` : word;
-    if (textWidth(longer) > MAX_WIDTH) rows.push(word);
-    else rows[rows.length - 1] = longer;
-  }
-  return rows;
-}
-
-export function createBubbles() {
+export function createBubbles(fight = 'cameron') {
+  const script = fight === 'christian' ? CHUD_LINES : LINES;
   let bubble = null; // { rows, length, time, life, urgent }
   let speech = null; // the Monologue being performed
   let spoken = -1;
 
   function say(text, life = 1.6 + text.length * 0.025, urgent = false) {
     if (bubble?.urgent && !urgent && bubble.time < 1.2) return;
-    bubble = { rows: wrap(text), length: text.length, time: 0, life, urgent };
+    bubble = { rows: wrapText(text, MAX_WIDTH), length: text.length, time: 0, life, urgent };
   }
 
   function perform(world) {
@@ -51,10 +44,14 @@ export function createBubbles() {
   }
 
   return {
-    handle(event) {
+    hush() { bubble = null; },
+    // While someone is talking out loud, nothing written competes with it.
+    handle(event, talking) {
+      if (talking) return;
       const type = event.type === 'bossHit' && event.critical ? 'critical' : event.type;
-      if (!LINES[type] || Math.random() > (CHANCE[type] ?? 1)) return;
-      say(pick(LINES[type]), type === 'fakeDeath' ? 3.6 : undefined, URGENT.has(type));
+      const lines = type === 'attack' ? script.attack?.[event.name] : script[type];
+      if (!lines || Math.random() > (CHANCE[type] ?? 1)) return;
+      say(pick(lines), type === 'fakeDeath' ? 3.6 : undefined, URGENT.has(type));
     },
 
     step(world) {

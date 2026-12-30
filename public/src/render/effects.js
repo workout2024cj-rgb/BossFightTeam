@@ -17,7 +17,8 @@ const THROWN = { tomato: drawTomato, cup: drawCup };
 // His own sandbag landed on him. No sword hits this softly.
 export const isBonk = (e) => e.type === 'bossHit' && e.damage === CONFIG.boss.attacks.sandbags.bonkDamage;
 
-export function createEffects() {
+export function createEffects(fight = 'cameron') {
+  const theatre = fight === 'cameron';
   let particles = [];
   let numbers = [];
   let waves = [];
@@ -50,11 +51,13 @@ export function createEffects() {
   };
   // From both wings, so the middle of the stage stays visible
   const celebrate = (count) => {
+    if (!theatre) return;
     popper(6, 190, count, -0.75);
     popper(width - 6, 190, count, -Math.PI + 0.75);
   };
   // To both sides, so they never cover his open mouth
   const singNotes = (x, y, count) => {
+    if (!theatre) return;
     const first = Math.random() < 0.5 ? 0 : 1;
     for (let i = first; i < count + first; i++) {
       const side = i % 2 ? 1 : -1;
@@ -68,6 +71,7 @@ export function createEffects() {
   };
   // The crowd has opinions. Everything lands on Cameron.
   const heckle = (x, y, count) => {
+    if (!theatre) return;
     for (let i = 0; i < count; i++) {
       const toX = x + (Math.random() - 0.5) * 22;
       thrown.push({
@@ -122,7 +126,7 @@ export function createEffects() {
       burst(e.x, e.y, 7, ['#e6d6b0', '#c4ad80', '#8a6840'], { speed: 90, angle: -Math.PI / 2, spread: 2.6, gravity: 260, life: 0.45, size: 2 });
       kick(S.key);
     },
-    ring(e) { singNotes(e.x, e.y - 34, 9); burst(e.x, e.y - 34, 14, NOTE_COLORS, { speed: 150, life: 0.4 }); kick(S.heavy); },
+    ring(e) { singNotes(e.x, e.y - 34, 9); burst(e.x, e.y - 34, 14, theatre ? NOTE_COLORS : ['#2fd07a', '#b6ffd6', '#8fe08a'], { speed: 150, life: 0.4 }); kick(S.heavy); },
     catSpawn(e) { burst(e.x, e.y - 4, 10, ['#eeb2a2', '#ffffff'], { speed: 70 }); },
     catDeath(e) { burst(e.x, e.y - 4, 18, ['#eeb2a2', '#cf8b80', '#ffffff'], { speed: 140, size: 2 }); kick(S.light); },
     healed(e) { burst(e.x, e.y - 6, 18, ['#ff9b3d', '#ffd36b'], { angle: -Math.PI / 2, spread: 1.4, speed: 80, life: 0.7 }); number(e.x, e.y - 26, `+${CONFIG.player.heal.amount}`, '#8fe08a'); },

@@ -12,6 +12,11 @@ import { createSpriteStage, makeCanvas, rect } from './pixels.js';
 import { drawSandbag } from './props.js';
 import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
 import { buildRoom } from './room.js';
+import { buildBasement } from './basement.js';
+import { createChat } from './chat.js';
+import { drawLaundry } from './chud-props.js';
+import { drawChud } from './chud-view.js';
+import { createCutscenes } from './cutscenes.js';
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
 import { drawScreen } from './screens.js';
 
@@ -36,7 +41,9 @@ export function createRenderer(canvas, localId) {
   const screen = canvas.getContext('2d', { alpha: false });
   screen.imageSmoothingEnabled = false;
   const scene = makeCanvas(width, height); // the theatre, which can shake under the HUD
-  const room = buildRoom();
+  const rooms = { cameron: buildRoom(), christian: buildBasement() };
+  const cutscenes = createCutscenes(rooms.christian);
+  let fight = 'christian';
   const markers = createMarkers();
   const stage = createSpriteStage(192, 96, 120);
   let views;
@@ -48,11 +55,12 @@ export function createRenderer(canvas, localId) {
   let bonk = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
 
-  function reset() {
+  function reset(name = fight) {
+    fight = name;
     views = new Map();
-    effects = createEffects();
-    hud = createHud(localId);
-    audience = createAudience();
+    effects = createEffects(fight);
+    hud = createHud(localId, fight);
+    audience = fight === 'christian' ? createChat() : createAudience();
     bossFlash = 0;
     bonk = 0;
     telegraph = 0;
@@ -112,12 +120,13 @@ export function createRenderer(canvas, localId) {
     if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
-    drawRope(ctx, boss, x, y, clock);
-    stage(ctx, x, y, (art) => drawBoss(art, boss, walkCycle, clock, bonk), { glow, flash });
+    if (fight === 'cameron') drawRope(ctx, boss, x, y, clock);
+    const draw = fight === 'christian' ? drawChud : drawBoss;
+    stage(ctx, x, y, (art) => draw(art, boss, walkCycle, clock, bonk), { glow, flash });
   }
 
   function drawFight(ctx, world, alpha) {
-    ctx.drawImage(room, 0, 0);
+    ctx.drawImage(rooms[fight], 0, 0);
     markers.drawFloor(ctx, world, clock);
     for (const p of world.players) {
       for (const ghost of viewOf(p.id, p).trail) {
@@ -140,7 +149,7 @@ export function createRenderer(canvas, localId) {
       } else if (world.cats.includes(body)) {
         drawShadow(ctx, x, y, 5);
         const flash = body.state === 'aim' && Math.floor(clock * 14) % 2 === 0;
-        stage(ctx, x, y, (art) => drawCat(art, body, clock), { glow: flash ? '#ff9a28' : null });
+        stage(ctx, x, y, (art) => drawCat(art, body, clock, fight === 'christian'), { glow: flash ? '#ff9a28' : null });
       } else {
         drawPlayer(ctx, body, x, y, view, inTheDark(world, body));
       }
@@ -163,7 +172,7 @@ export function createRenderer(canvas, localId) {
 
     for (const bag of world.sandbags) {
       const left = 1 - bag.time / CONFIG.boss.attacks.sandbags.warning;
-      drawSandbag(ctx, Math.round(bag.x), Math.round(bag.y - left * 170));
+      (fight === 'christian' ? drawLaundry : drawSandbag)(ctx, Math.round(bag.x), Math.round(bag.y - left * 170));
     }
     drawFlyingRoses(ctx, world);
     audience.draw(ctx, clock, world);
@@ -212,10 +221,10 @@ export function createRenderer(canvas, localId) {
       for (const [id, body] of bodies(world)) Object.assign(viewOf(id, body), { x: body.x, y: body.y });
     },
 
-    afterStep(world) {
+    afterStep(world, talking = false) {
       for (const event of world.events) {
         effects.handle(event);
-        hud.handle(event);
+        hud.handle(event, talking);
         audience.handle(event);
         if (event.type === 'bossHit') bossFlash = 0.09;
         if (isBonk(event)) bonk = BONK_TIME;
@@ -233,20 +242,24 @@ export function createRenderer(canvas, localId) {
       stepViews(world);
     },
 
-    // `ui` is { mode, modeTime, debug, fps, pointer, settings, stats }
+    // `ui` is { mode, modeTime, debug, fps, pointer, settings, stats, line }
     draw(world, alpha, ui) {
+      if (fight === 'christian' && (ui.mode === 'intro' || ui.mode === 'outro')) {
+        cutscenes.draw(screen, ui.mode === 'intro' ? 'chudIntro' : 'chudEnd', ui.modeTime, ui.line);
+        return;
+      }
       if (ui.mode === 'title' || ui.mode === 'intro') {
-        screen.drawImage(room, 0, 0);
-        audience.draw(screen, performance.now() / 1000);
+        screen.drawImage(rooms[fight], 0, 0);
+        if (fight === 'cameron') audience.draw(screen, performance.now() / 1000);
       } else {
         drawFight(scene.ctx, world, alpha);
         const [dx, dy] = ui.mode === 'paused' ? [0, 0] : effects.shakeOffset(ui.settings.shake / 10);
         rect(screen, 0, 0, width, height, '#110e1a');
         screen.drawImage(scene.canvas, dx, dy);
-        hud.draw(screen, world);
+        hud.draw(screen, world, ui.line);
         if (ui.debug) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);
       }
-      drawScreen(screen, ui);
+      drawScreen(screen, { ...ui, fight });
     },
   };
 }

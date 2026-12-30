@@ -64,7 +64,20 @@ const COSTUMES = [
   },
 ];
 
-export function drawCat(ctx, cat, clock) {
+const HEADSETS = ['#ff5c8a', '#5cc8ff', '#8fe08a'];
+// Christian's Discord kittens: the same cat, now with a role badge
+const MEMBERS = HEADSETS.map((color, i) => (ctx, head) => {
+  rect(ctx, head.x - 1, head.y - 1, 7, 2, OUTLINE);
+  rect(ctx, head.x, head.y - 1, 5, 1, color);
+  rect(ctx, head.x - 1, head.y + 1, 2, 4, OUTLINE);
+  rect(ctx, head.x - 1, head.y + 2, 1, 2, color);
+  if (i) return;
+  rect(ctx, head.x - 8, head.y + 3, 5, 6, OUTLINE); // moderator
+  rect(ctx, head.x - 7, head.y + 4, 3, 3, '#5fd07a');
+  rect(ctx, head.x - 6, head.y + 7, 1, 1, '#5fd07a');
+});
+
+export function drawCat(ctx, cat, clock, online = false) {
   const left = Math.cos(cat.angle) < 0;
   const leaping = cat.state === 'leap';
   const hop = cat.state === 'circle' && Math.sin(clock * 16 + cat.id) > 0 ? 1 : 0;
@@ -75,5 +88,6 @@ export function drawCat(ctx, cat, clock) {
   drawGrid(ctx, rows, COLORS, -8, top);
   const head = { x: leaping ? 4 : 3, y: top + 1 };
   const flutter = leaping ? -2 : Math.sin(clock * 10 + cat.id) > 0 ? 1 : 0;
-  COSTUMES[(cat.id ?? 0) % COSTUMES.length](ctx, head, top + (leaping ? 4 : 6), flutter);
+  const costumes = online ? MEMBERS : COSTUMES;
+  costumes[(cat.id ?? 0) % costumes.length](ctx, head, top + (leaping ? 4 : 6), flutter);
 }

@@ -247,6 +247,42 @@ export const CONFIG = {
     sandbags: 'chud_clip_5.mp3',
   },
 
+  // Who you can fight. Both share the combat numbers above.
+  fights: {
+    cameron: { name: 'Drama King Cameron', encore: true, without: [] },
+    christian: { name: 'Christian the Chud', encore: false, without: ['monologue'] },
+  },
+
+  // Christian's clips, in public/assets/voice/. `seconds` is how long each one lasts.
+  christian: {
+    grunts: ['chud/grunt_1.mp3', 'chud/grunt_3.mp3', 'chud/grunt_5.mp3', 'chud/grunt_6.mp3', 'chud/grunt_7.mp3', 'chud/grunt_9.mp3'],
+    attacks: { mic: 'chud/grunt_8.mp3', entrance: 'chud/cry_1.mp3', sandbags: 'chud/grunt_2.mp3', note: 'chud/grunt_4.mp3' },
+    hitGruntChance: 0.35,
+    clips: {
+      lit: { file: 'chud/lit.mp3', seconds: 4.4 },
+      subway: { file: 'chud/subway.mp3', seconds: 4.4 },
+      longsword: { file: 'chud/longsword.mp3', seconds: 2.8 },
+      banned: { file: 'chud/banned.mp3', seconds: 4.3 },
+      kittens: { file: 'chud/kittens.mp3', seconds: 8.1 },
+      howl: { file: 'chud/cry_2.mp3', seconds: 1.2 },
+      transform: { file: 'chud/cry_3.mp3', seconds: 3.9 },
+      loneWolf: { file: 'alpha/lone_wolf.mp3', seconds: 6.4 },
+      smell: { file: 'knight/smell.mp3', seconds: 1.9 },
+      greatsword: { file: 'knight/greatsword.mp3', seconds: 1.3 },
+      wait: { file: 'knight/wait.mp3', seconds: 2.3 },
+      typed: { file: 'knight/typed.mp3', seconds: 2.1 },
+      twelve: { file: 'knight/twelve.mp3', seconds: 2.3 },
+      pizza: { file: 'knight/pizza.mp3', seconds: 2.4 },
+      mother: { file: 'knight/mother.mp3', seconds: 1.9 },
+      socks: { file: 'knight/socks.mp3', seconds: 3.4 },
+      bill: { file: 'knight/bill.mp3', seconds: 2.2 },
+      glowing: { file: 'knight/glowing.mp3', seconds: 1.6 },
+    },
+    music: { file: 'phonk.mp3', drop: 12.58, loopStart: 17.78, loopEnd: 88.18, volume: 0.6, underVoice: 0.4, ragedRate: 1.05 },
+    talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
+    beaten: 1.7, // seconds in the room before the ending scene
+  },
+
   settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10
 };
 

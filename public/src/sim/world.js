@@ -7,11 +7,12 @@ import { cleanInput } from './input-message.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { distance, keepInArena } from './geometry.js';
 
-export function createWorld(playerIds, { boss = false, seed = 1 } = {}) {
+export function createWorld(playerIds, { boss = false, seed = 1, fight = 'cameron' } = {}) {
   const { left, top, right, bottom } = CONFIG.arena;
   const middle = (left + right) / 2;
   const world = {
     tick: 0,
+    fight, // a name from CONFIG.fights
     seed,
     nextId: 1,
     freezeTicks: 0, // hit-stop: everything holds still while above 0

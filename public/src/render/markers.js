@@ -131,7 +131,7 @@ export function createMarkers() {
         ctx.putImageData(image, 0, 0);
         target.drawImage(canvas, 0, 0);
       }
-      for (const ring of world.rings) rideNotes(target, ring);
+      if (world.fight === 'cameron') for (const ring of world.rings) rideNotes(target, ring);
       if (world.spotlight) dimHouse(target, world.spotlight);
     },
   };

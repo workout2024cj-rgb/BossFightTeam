@@ -1,7 +1,9 @@
 // Everything that isn't the fight itself: title, intro, pause, death and victory.
 
 import { CONFIG } from '../config.js';
-import { REVIEWS, TIPS } from '../lines.js';
+import * as cameronLines from '../lines.js';
+import * as chudLines from '../chud-lines.js';
+import { drawChudPortraitOnly } from './chud-head.js';
 import { drawChairBack, drawChairSeat, drawPortraitOnly, drawSitting } from './boss-view.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
@@ -11,7 +13,7 @@ const CENTER = { align: 'center' };
 const CONTROLS = [
   ['WASD', 'Move'], ['Mouse', 'Aim'], ['Left click', 'Light attack, 3 hit combo'],
   ['Right click', 'Heavy attack, hold to charge'], ['Shift or F', 'Parry orange attacks'],
-  ['Space', 'Dodge roll'], ['R', 'Heal'], ['E', 'Bow for the crowd'], ['Esc', 'Pause'],
+  ['Space', 'Dodge roll'], ['R', 'Heal'], ['E', 'Bow. It annoys him'], ['Esc', 'Pause'],
 ];
 
 const intro = makeCanvas(80, 80);
@@ -27,7 +29,11 @@ function settingRows(x, y) {
 // What can be clicked on each screen
 export function buttonsFor(mode) {
   switch (mode) {
-    case 'title': return [{ id: 'start', text: 'Curtain up', x: 222, y: 102, w: 90, h: 18 }, ...settingRows(222, 226)];
+    case 'title': return [
+      { id: 'start', text: 'Enter the basement', x: 222, y: 102, w: 100, h: 18 },
+      { id: 'cameron', text: "Cameron's show", x: 332, y: 102, w: 80, h: 18, quiet: true },
+      ...settingRows(222, 226),
+    ];
     case 'paused': return [
       { id: 'resume', text: 'Resume', x: 195, y: 88, w: 90, h: 18 },
       { id: 'restart', text: 'Restart fight', x: 195, y: 112, w: 90, h: 18 },
@@ -45,8 +51,8 @@ function drawButtons(ctx, mode, pointer, settings) {
     const hover = pointer.x >= b.x && pointer.x < b.x + b.w && pointer.y >= b.y && pointer.y < b.y + b.h;
     if (b.text) {
       rect(ctx, b.x, b.y, b.w, b.h, OUTLINE);
-      rect(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, hover ? '#ee6f78' : '#c2374a');
-      rect(ctx, b.x + 1, b.y + b.h - 3, b.w - 2, 2, '#8f2c3b');
+      rect(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, hover ? '#ee6f78' : b.quiet ? '#4a4168' : '#c2374a');
+      rect(ctx, b.x + 1, b.y + b.h - 3, b.w - 2, 2, b.quiet ? '#332c4c' : '#8f2c3b');
       drawText(ctx, b.text, b.x + b.w / 2, b.y + 6, '#ffffff', CENTER);
       continue;
     }
@@ -68,13 +74,15 @@ function heading(ctx, text, y, color, scale) {
 const shade = (ctx, alpha) => rect(ctx, 0, 0, width, height, `rgba(11,9,18,${alpha})`);
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 
-export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
+export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats, fight }) {
+  const { REVIEWS, TIPS } = fight === 'christian' ? chudLines : cameronLines;
+  const who = fight === 'christian' ? 'Christian' : 'Cameron';
   if (mode === 'title') {
     shade(ctx, 0.62);
     portrait.ctx.clearRect(0, 0, 36, 36);
-    drawPortraitOnly(portrait.ctx, 0, 0, modeTime % 5 > 4 ? 'taunting' : 'normal');
+    drawChudPortraitOnly(portrait.ctx, 0, 0, modeTime % 5 > 4 ? 'taunting' : 'normal');
     ctx.drawImage(portrait.canvas, 12, height - 180, 180, 180);
-    for (const [text, y, color] of [['Fight', 24, '#ffffff'], ['Cameron', 58, '#ff6b76']]) {
+    for (const [text, y, color] of [['Fight', 24, '#ffffff'], ['Christian', 58, '#ff6b76']]) {
       drawText(ctx, text, 226, y + 4, OUTLINE, { scale: 6 });
       drawText(ctx, text, 222, y, color, { scale: 6 });
     }
@@ -93,7 +101,7 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
     shade(ctx, Math.min(0.75, t * 3));
     heading(ctx, 'You got cooked', 62, '#ff4f5e', 6);
     heading(ctx, `Attempt ${stats.attempts}`, 104, '#ffffff', 2);
-    heading(ctx, `Cameron had ${Math.max(1, Math.ceil(stats.bossHealth * 100))}% health left`, 120, '#cfc8e6', 2);
+    heading(ctx, `${who} had ${Math.max(1, Math.ceil(stats.bossHealth * 100))}% health left`, 120, '#cfc8e6', 2);
     const [quote, critic] = REVIEWS[stats.attempts % REVIEWS.length];
     drawText(ctx, `"${quote}"`, width / 2, 144, '#ffd36b', CENTER);
     drawText(ctx, `- ${critic}`, width / 2, 153, '#a99a6a', CENTER);
@@ -102,11 +110,12 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats }) {
     const t = modeTime - CONFIG.screens.victoryDelay;
     if (t < 0) return;
     shade(ctx, Math.min(0.78, t * 2));
-    heading(ctx, 'Cameron defeated', 62, '#ffd36b', 5);
+    heading(ctx, `${who} defeated`, 62, '#ffd36b', 5);
     heading(ctx, `Time ${clock(stats.time)}`, 106, '#ffffff', 2);
     heading(ctx, `${stats.attempts} ${stats.attempts === 1 ? 'attempt' : 'attempts'}`, 124, '#ffffff', 2);
-    drawText(ctx, 'You received a standing ovation. Cameron is telling people it was for him.', width / 2, 144, '#cfc8e6', CENTER);
-    const teaser = "He's hitting the gym...";
+    const verdict = fight === 'christian' ? 'His chat gained four hundred viewers. All of them are on your side.' : 'You received a standing ovation. Cameron is telling people it was for him.';
+    drawText(ctx, verdict, width / 2, 144, '#cfc8e6', CENTER);
+    const teaser = fight === 'christian' ? 'Stage 2: The Alpha. Soon...' : "He's hitting the gym...";
     const typed = Math.floor((t - CONFIG.screens.teaserDelay) * 14);
     if (typed > 0) {
       const x = (width - textWidth(teaser, 3)) / 2;

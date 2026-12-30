@@ -5,6 +5,10 @@ Rendering, sound and menus only read this. They never change it. Rules live in `
 **Setting:** a school theatre stage, with a live audience along the front edge. The boss is
 Drama King Cameron, a theatre kid who treats the fight as his one-man show.
 
+**Fights:** `world.fight` is `cameron` or `christian` (see `CONFIG.fights`). They share these rules and names;
+only the look, sound and words differ. Christian has no Monologue, fake death or encore. In his basement `mic` is a
+controller, `note` an energy drink burp, `entrance` a gaming chair, `sandbags` laundry, and roses are pizza rolls.
+
 ## Boss (`world.boss`)
 
 `state`: `stalk | approach | attack | recover | kneel | taunt | fakeDeath | encore | dead`
