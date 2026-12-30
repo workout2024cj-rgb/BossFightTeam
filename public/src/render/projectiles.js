@@ -5,8 +5,7 @@ import { drawFan } from './christian-props.js';
 import { drawShadow } from './player-view.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
 
-const { top, bottom } = CONFIG.arena;
-const { width } = CONFIG.screen;
+const { left, top, right, bottom } = CONFIG.arena;
 const FRAMES = 8;
 
 function frames(size, paint) {
@@ -75,9 +74,10 @@ export function drawProjectiles(ctx, world, clock) {
 export function drawShafts(ctx, world, clock) {
   for (const beam of world.beams ?? []) {
     const on = beam.time >= beam.warning;
-    const x = Math.round(beam.x - beam.halfWidth);
-    const w = Math.round(beam.halfWidth * 2);
-    if (x > width || x + w < 0) continue;
+    // Some wait outside the walls until they are swept in
+    const x = Math.max(left, Math.round(beam.x - beam.halfWidth));
+    const w = Math.min(right, Math.round(beam.x + beam.halfWidth)) - x;
+    if (w <= 0) continue;
     ctx.fillStyle = `rgba(214,228,255,${on ? 0.2 : 0.07})`;
     ctx.fillRect(x, 0, w, bottom);
     if (!on) continue;

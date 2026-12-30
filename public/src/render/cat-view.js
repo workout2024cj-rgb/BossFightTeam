@@ -79,15 +79,21 @@ const MEMBERS = HEADSETS.map((color, i) => (ctx, head) => {
 
 export function drawCat(ctx, cat, clock, online = false) {
   const left = Math.cos(cat.angle) < 0;
-  const leaping = cat.state === 'leap';
+  const fleeing = cat.state === 'flee';
+  const bound = fleeing && Math.sin(clock * 24 + cat.id) > 0; // flat out, in leaps
+  const leaping = cat.state === 'leap' || bound;
   const hop = cat.state === 'circle' && Math.sin(clock * 16 + cat.id) > 0 ? 1 : 0;
   const crouch = cat.state === 'aim' ? 2 : 0;
   const rows = leaping ? LEAP : crouch ? STAND.toSpliced(6, 2) : STAND;
-  const top = (leaping ? -12 : -8 + crouch) - hop;
+  const top = (bound ? -10 : leaping ? -12 : -8 + crouch) - hop;
   if (left) ctx.scale(-1, 1);
   drawGrid(ctx, rows, COLORS, -8, top);
   const head = { x: leaping ? 4 : 3, y: top + 1 };
   const flutter = leaping ? -2 : Math.sin(clock * 10 + cat.id) > 0 ? 1 : 0;
   const costumes = online ? MEMBERS : COSTUMES;
   costumes[(cat.id ?? 0) % costumes.length](ctx, head, top + (leaping ? 4 : 6), flutter);
+  if (!fleeing) return;
+  rect(ctx, head.x - 1, top - 9, 4, 8, OUTLINE);
+  rect(ctx, head.x, top - 8, 2, 4, '#ffd36b');
+  rect(ctx, head.x, top - 3, 2, 1, '#ffd36b');
 }
