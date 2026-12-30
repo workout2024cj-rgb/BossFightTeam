@@ -8,8 +8,8 @@ Reference photos are never committed or served.
 | Owner | Files |
 |---|---|
 | Gameplay | `public/src/sim/**`, `test/**` except the music and scene tests, the `kj` part of `config.js` |
-| Art | `public/src/render/**` |
-| Leader | everything else: `main.js`, `scenes.js`, `kj-scenes.js`, `*-lines.js`, `scripts.js`, `audio/**`, `server/**`, the rest of `config.js`, assets, docs |
+| Art | `public/src/render/**`, except the menus below |
+| Leader | the menus (`render/screens.js`, `title-screen.js`, `online-screens.js`, `result-screens.js`, `subtitles.js`), and everything else: `main.js`, `scenes.js`, `kj-scenes.js`, `*-lines.js`, `scripts.js`, `audio/**`, `server/**`, the rest of `config.js`, assets, docs |
 
 Need a change in someone else's file? Say so in your report, or message the leader. Don't edit it.
 
