@@ -5,6 +5,9 @@ const { clips, subtitle } = CONFIG.christian;
 export const secondsOf = (line) => line.seconds ?? clips[line.clip];
 export const mom = (clip, text) => ({ who: 'mom', clip, text });
 export const boss = (clip, text) => ({ who: 'boss', clip, text });
+// A line he still has to record: silent, with a subtitle, until its clip is listed in CONFIG.christian.clips.
+export const later = (clip, text, seconds = Math.max(1.6, 0.9 + 0.055 * text.length)) =>
+  (clips[clip] ? boss(clip, text) : { who: 'boss', text, seconds });
 // The knight never speaks out loud: these are read, so longer ones stay up longer.
 export const knight = (text) => ({
   who: 'knight', text, seconds: Math.max(subtitle.shortest, subtitle.base + subtitle.perLetter * text.length),

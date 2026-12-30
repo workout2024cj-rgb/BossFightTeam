@@ -1,6 +1,6 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
+A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and the maid. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
 
 ```bash
 npm install

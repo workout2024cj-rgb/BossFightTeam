@@ -3,7 +3,6 @@
 
 import { CONFIG } from '../config.js';
 import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
-import { cityWindows } from './stages.js';
 
 const { width } = CONFIG.screen;
 const { left, top, right, bottom } = CONFIG.arena;
@@ -102,26 +101,19 @@ const WALLS = {
   },
 
   bestie(ctx, t) {
-    // Clouds, birds, and windows as people get home
-    for (const [i, y, w] of [[0, 9, 34], [1, 20, 26], [2, 14, 42]]) {
-      const x = Math.round((i * 190 + t * (3 + i)) % (width + 80)) - 60;
-      rect(ctx, x, y, w, 3, '#ffd9cf'); rect(ctx, x + 6, y - 2, w - 16, 3, '#ffe9df'); rect(ctx, x + 3, y + 3, w - 9, 1, '#f7b3b0');
+    // Bunting that sways, a neon heart, steam, and a plush that saw something
+    for (let k = 0; k < 40; k++) {
+      const x = k * 12;
+      const y = Math.round(1 + Math.sin(((k % 10) / 10) * Math.PI) * 5 + Math.sin(t * 1.5 + k) * 0.7);
+      rect(ctx, x, y, 12, 1, '#ffffff');
+      const c = ['#ff7ab8', '#ffe08a', '#8fd8ff', '#ffffff'][k % 4];
+      rect(ctx, x + 3, y + 1, 7, 2, c); rect(ctx, x + 4, y + 3, 5, 2, c); rect(ctx, x + 6, y + 5, 1, 1, c);
     }
-    for (let i = 0; i < 4; i++) { const x = Math.round((t * 13 + i * 9) % 620) - 40; const y = 16 + (i % 3) * 4; const flap = Math.floor(t * 6 + i) % 2; rect(ctx, x - 2, y - flap, 2, 1, '#8a5a78'); rect(ctx, x, y, 1, 1, '#8a5a78'); rect(ctx, x + 1, y - flap, 2, 1, '#8a5a78'); }
-    cityWindows.forEach(([x, y], i) => {
-      if (noise(i + Math.floor(t * 0.12 + noise(i)) * 13) > 0.45) rect(ctx, x, y, 2, 2, '#fff0b8');
-    });
-    // String lights sway, and take turns being bright
-    for (let i = 0; i < 5; i++) for (let k = 0; k < 24; k++) {
-      const u = k / 24;
-      const x = i * 96 + k * 4;
-      const y = Math.round(3 + Math.sin(u * Math.PI) * (10 + Math.sin(t * 1.3 + i) * 1.5));
-      rect(ctx, x, y, 4, 1, '#6b4a6b');
-      if (k % 3 !== 1) continue;
-      const on = Math.sin(t * 2.2 + i * 2 + k) > -0.5;
-      if (on) rect(ctx, x, y, 5, 5, 'rgba(255,240,170,0.35)');
-      rect(ctx, x + 1, y + 1, 3, 3, on ? '#fff8d0' : '#e8b878'); rect(ctx, x + 2, y + 4, 1, 1, '#ffd36b');
-    }
+    const lit = !flickers(t, 5);
+    for (const [dx, dy, w] of [[1, 0, 3], [7, 0, 3], [0, 1, 11], [0, 2, 11], [1, 3, 9], [2, 4, 7], [3, 5, 5], [4, 6, 3], [5, 7, 1]]) rect(ctx, 398 + dx, 14 + dy * 2, w, 2, lit ? (Math.sin(t * 5) > 0 ? '#ff4f9c' : '#ff7ab8') : '#a8607c');
+    if (lit) rect(ctx, 392, 9, 23, 26, 'rgba(255,120,190,0.18)');
+    for (const x of [85, 93, 344, 394]) for (let i = 0; i < 3; i++) { const p = (t * 0.7 + i / 3 + x) % 1; rect(ctx, Math.round(x + Math.sin(p * 7 + i) * 2), Math.round((x < 100 ? 34 : 41) - p * 12), 1, 2, `rgba(255,255,255,${(0.6 * (1 - p)).toFixed(2)})`); }
+    if (t % 6 < 0.15) for (const x of [354, 404]) rect(ctx, x, 41, 4, 2, x < 380 ? '#ffffff' : '#8a8398');
   },
 };
 
@@ -155,13 +147,14 @@ const AIR = {
       rect(ctx, x, y, 1, 1, '#eaff8a');
     }
   },
-  // Petals from the planters
+  // Something is always sparkling. Nobody knows why.
   bestie(ctx, t) {
-    for (let i = 0; i < 12; i++) {
-      const x = ((i * 73 + t * (11 + (i % 4) * 3)) % (width + 20)) - 10;
-      const y = 50 + ((i * 59 + t * (7 + (i % 3) * 3)) % 194);
-      const edge = Math.sin(t * 4 + i) > 0 ? 2 : 1;
-      rect(ctx, Math.round(x + Math.sin(t * 1.5 + i) * 5), Math.round(y), edge, 1, i % 3 ? 'rgba(255,170,200,0.6)' : 'rgba(255,240,200,0.6)');
+    for (let i = 0; i < 14; i++) {
+      const p = (t * 0.22 + noise(i)) % 1;
+      const x = Math.round(20 + noise(i + 40 + Math.floor(t * 0.22 + noise(i)) * 7) * 440);
+      const y = Math.round(236 - noise(i + 80) * 130 - p * 40);
+      const c = `rgba(255,${i % 2 ? 170 : 225},${i % 2 ? 210 : 235},${(0.65 * Math.sin(p * Math.PI)).toFixed(2)})`;
+      if (i % 2) { rect(ctx, x, y, 2, 1, c); rect(ctx, x + 3, y, 2, 1, c); rect(ctx, x, y + 1, 5, 1, c); rect(ctx, x + 1, y + 2, 3, 1, c); rect(ctx, x + 2, y + 3, 1, 1, c); } else { rect(ctx, x, y - 1, 1, 3, c); rect(ctx, x - 1, y, 3, 1, c); }
     }
   },
 };

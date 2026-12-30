@@ -415,7 +415,7 @@ export const CONFIG = {
       },
     },
     bestie: {
-      name: 'Christian, Your Best Friend', maxHp: 2050, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
+      name: 'Christian-chan, Maid of Honor', maxHp: 2050, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
       weights: {
         close: { mic: 3, tea: 4, fans: 3, photo: 1.8, note: 0.8, entrance: 0.8 },
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },
@@ -445,7 +445,8 @@ export const CONFIG = {
       chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
       alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
       wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'], dig: ['wolf/growl', 'chud/grunt_4'], moon: ['wolf/howl'] },
-      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'], fans: ['bestie/slay', 'chud/grunt_8'], tea: ['bestie/coffee', 'chud/grunt_4'] },
+      // Until the maid's own shouts are recorded: maid/order, latte, cleaning, cheki, omurice and teatime
+      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['chud/grunt_4'], entrance: ['chud/grunt_8'], photo: ['bestie/photo'], fans: ['chud/grunt_8'], tea: ['chud/grunt_4'] },
     },
     // Seconds each line lasts
     clips: {
@@ -459,9 +460,7 @@ export const CONFIG = {
       'alpha/warmup': 1.54,
       'wolf/ball': 1.78, 'wolf/goodboy': 3.66, 'wolf/growl': 1.31, 'wolf/howl': 1.72, 'wolf/itchy': 4.88,
       'wolf/tear': 1.28, 'wolf/was_i': 2.56, 'wolf/whimper': 1.93,
-      'bestie/address': 2.40, 'bestie/again': 2.27, 'bestie/athletic': 4.00, 'bestie/brunch': 4.10, 'bestie/castle': 2.25,
-      'bestie/coffee': 1.70, 'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
-      'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
+      'bestie/loveyou': 1.80, 'bestie/photo': 1.88,
     },
     subtitle: { shortest: 1.2, base: 0.6, perLetter: 0.05 }, // seconds the knight's silent lines stay up
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations

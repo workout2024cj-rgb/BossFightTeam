@@ -25,7 +25,7 @@ import { drainRoom, drawBeatLight, drawEdges, drawImpact, drawSpeedLines } from 
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
 import { drawVotes } from './online-screens.js';
 import { drawScreen } from './screens.js';
-import { buildBrunch, buildGym, buildWoods } from './stages.js';
+import { buildCafe, buildGym, buildWoods } from './stages.js';
 
 const { width, height } = CONFIG.screen;
 const MOST_WIDTH = 1920; // of the canvas
@@ -57,7 +57,7 @@ export function createRenderer(canvas, localId) {
   const camera = createCamera();
   let drained = 0; // how much colour bullet time has taken
   const scene = makeCanvas(width, height); // the room, which can shake under the HUD
-  const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildBrunch() };
+  const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildCafe() };
   const liveRooms = createLiveRooms(rooms);
   const cutscenes = createCutscenes(liveRooms.canvases);
   let fight = CONFIG.story[0];

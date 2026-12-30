@@ -8,7 +8,7 @@ import { drawWarrior, playerColor } from './player-view.js';
 
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
-const STAGES = { chud: 'Start the story', alpha: '2. Alpha', wolf: '3. Werewolf', bestie: '4. Best friend' };
+const STAGES = { chud: 'Start the story', alpha: '2. Alpha', wolf: '3. Werewolf', bestie: '4. Maid cafe' };
 const knight = makeCanvas(72, 72);
 
 export function onlineButtons(mode, online) {

@@ -127,17 +127,28 @@ export function drawHead(ctx, x, y, pose) {
     rect(ctx, x - 7, y + 4, 14, 2, '#ffb52e');
     if (back) { rect(ctx, x + 2, y + 6, 2, 6, '#ffb52e'); rect(ctx, x + 5, y + 6, 2, 4, '#d98f1a'); }
   } else if (form === 'bestie') {
-    if (back) return;
-    for (const gx of [x - 7, x + 1]) { rect(ctx, gx, y - 1, 6, 4, OUTLINE); rect(ctx, gx + 1, y, 4, 2, '#ff7ab8'); rect(ctx, gx + 1, y, 1, 1, '#ffffff'); }
-    rect(ctx, x - 1, y, 2, 1, OUTLINE);
-    rect(ctx, x + 7, y + 12, 1, 2, '#ffd36b'); // one earring
+    // Cat ears, and a frilly headband to keep them on
+    for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
+      const w = 1 + Math.min(6, i);
+      const cx = x + side * 7 - (w >> 1);
+      rect(ctx, cx - 1, y - 13 + i, w + 2, 2, OUTLINE);
+    }
+    for (const side of [-1, 1]) for (let i = 1; i < 8; i++) {
+      const w = Math.min(6, i);
+      rect(ctx, x + side * 7 - (w >> 1), y - 12 + i, w, 1, HAIR);
+      if (i > 3 && !back) rect(ctx, x + side * 7 - 1, y - 12 + i, 2, 1, '#ff9fcb');
+    }
+    for (let i = -3; i <= 3; i++) { const dy = Math.abs(i) > 2 ? 1 : 0; rect(ctx, x + i * 3 - 2, y - 7 + dy, 4, 5, OUTLINE); }
+    for (let i = -3; i <= 3; i++) { const dy = Math.abs(i) > 2 ? 1 : 0; rect(ctx, x + i * 3 - 1, y - 6 + dy, 2, 3, '#ffffff'); }
+    rect(ctx, x - 9, y - 3, 19, 1, '#ff9fcb');
+    if (!back) for (const bx of [x - 6, x + 4]) rect(ctx, bx, y + 12, 2, 1, '#ff8fa8');
   }
 }
 
 const FRAME = {
   taunting: ['#8d5cff', '#2f2750'], staggered: ['#ffd36b', '#4c3140'], crying: ['#5cc8ff', '#24364f'], singing: ['#ff9b3d', '#4a2f2a'],
 };
-const HOME = { chud: ['#8fe08a', '#1c1a2c'], alpha: ['#ffb52e', '#2b2418'], wolf: ['#9db7ff', '#141a36'], bestie: ['#ff9fcb', '#6a4a78'] };
+const HOME = { chud: ['#8fe08a', '#1c1a2c'], alpha: ['#ffb52e', '#2b2418'], wolf: ['#9db7ff', '#141a36'], bestie: ['#ff9fcb', '#8a5a88'] };
 
 export function drawChristianPortrait(ctx, x, y, face, act = 1, form = 'chud') {
   const [border, back] = FRAME[face] ?? HOME[form];
@@ -153,7 +164,7 @@ export function drawChristianPortrait(ctx, x, y, face, act = 1, form = 'chud') {
 }
 
 const BIG_MOP = [[8, 13, 3], [28, 13, 3], [7, 8, 3], [29, 8, 3], [11, 6, 4], [25, 6, 4], [18, 5, 5], [14, 11, 3], [22, 11, 3], [18, 11, 2]];
-const SHIRT = { chud: '#30303f', alpha: '#1c2350', wolf: '#1c2350', bestie: '#ff8f9f' };
+const SHIRT = { chud: '#30303f', alpha: '#1c2350', wolf: '#1c2350', bestie: '#2b2640' };
 
 export function drawPortraitArt(ctx, x, y, face, act = 1, form = 'chud') {
   const rage = act > 1;
@@ -161,7 +172,7 @@ export function drawPortraitArt(ctx, x, y, face, act = 1, form = 'chud') {
   rect(ctx, x + (wide ? 0 : 3), y + 30, wide ? 36 : 30, 6, OUTLINE);
   rect(ctx, x + (wide ? 0 : 4), y + 31, wide ? 36 : 28, 5, wide ? (form === 'wolf' ? FUR : SKIN) : SHIRT[form]);
   if (wide) rect(ctx, x + 9, y + 31, 18, 5, SHIRT[form]);
-  if (form === 'bestie') rect(ctx, x + 14, y + 31, 8, 5, '#ffffff');
+  if (form === 'bestie') { for (const ax of [8, 25]) rect(ctx, x + ax, y + 31, 4, 5, '#ffffff'); rect(ctx, x + 12, y + 31, 13, 5, '#ff7ab8'); rect(ctx, x + 17, y + 31, 3, 5, '#ffb3d4'); }
   if (form === 'wolf') return wolfPortrait(ctx, x, y, face, rage);
 
   const jaw = form === 'alpha' ? 1 : 0;
@@ -232,9 +243,15 @@ export function drawPortraitArt(ctx, x, y, face, act = 1, form = 'chud') {
     rect(ctx, x + 7, y + 10, 22, 1, '#ffd98a');
     rect(ctx, x + 28, y + 23, 2, 3, TEAR); // glistening
   } else {
-    for (const gx of [7, 19]) { rect(ctx, x + gx, y + 4, 11, 7, OUTLINE); rect(ctx, x + gx + 1, y + 5, 9, 5, '#ff7ab8'); limb(ctx, x + gx + 2, y + 8, x + gx + 4, y + 6, 1, '#ffffff'); }
-    rect(ctx, x + 17, y + 6, 3, 1, OUTLINE);
-    rect(ctx, x + 28, y + 22, 2, 3, '#ffd36b');
+    for (const side of [-1, 1]) for (let i = 0; i < 9; i++) {
+      const cx = x + 18 + side * 12;
+      rect(ctx, cx - (i >> 1) - 1, y + i - 2, i + 3, 2, OUTLINE);
+      rect(ctx, cx - (i >> 1), y + i - 1, i + 1, 1, HAIR);
+      if (i > 3) rect(ctx, cx - (i >> 1) + 2, y + i - 1, i - 3, 1, '#ff9fcb');
+    }
+    for (let i = -4; i <= 4; i++) rect(ctx, x + 16 + i * 3, y + 3 + (Math.abs(i) >> 1), 5, 6, OUTLINE);
+    for (let i = -4; i <= 4; i++) { rect(ctx, x + 17 + i * 3, y + 4 + (Math.abs(i) >> 1), 3, 4, '#ffffff'); rect(ctx, x + 17 + i * 3, y + 7 + (Math.abs(i) >> 1), 3, 1, '#ff9fcb'); }
+    for (const cx of [9, 23]) rect(ctx, x + cx, y + 21, 4, 2, '#ff9fb0');
   }
 }
 

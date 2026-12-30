@@ -1,7 +1,7 @@
 // Things in the air and light that stands above the floor. Drawn over the bodies, except shadows.
 
 import { CONFIG } from '../config.js';
-import { drawFan } from './christian-props.js';
+import { drawOmurice } from './christian-props.js';
 import { drawShadow } from './player-view.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
 
@@ -17,14 +17,13 @@ function frames(size, paint) {
   });
 }
 
-// Open fans whirling like a saw blade: two back to back
+// Omurice, thrown like a discus
 const spinning = (rim) => frames(34, (ctx, turn) => {
   for (let i = 0; i < 40; i++) {
     const a = (i / 40) * Math.PI * 2;
     rect(ctx, Math.round(Math.cos(a) * 14) - 1, Math.round(Math.sin(a) * 14) - 1, 2, 2, rim);
   }
-  drawFan(ctx, 0, 0, turn, 0.8, 11);
-  drawFan(ctx, 0, 0, turn + Math.PI, 0.8, 11);
+  drawOmurice(ctx, 0, 0, 11, turn);
 });
 const FANS = { out: spinning('#ff9a28'), back: spinning('#ff9a28'), reflected: spinning('#8ff0ff') };
 

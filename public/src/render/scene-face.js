@@ -202,29 +202,28 @@ function muzzle(ctx, x, y, s, { open, mood, tone }) {
   if (mood === 'smile') { draw(blob([[-6, 36 + gape], [6, 36 + gape], [7, 52 + gape], [0, 58 + gape], [-7, 52 + gape]]), '#f08a94'); draw(tube([[0, 38 + gape, 0.6], [0, 52 + gape, 0.6]]), '#c75f6c'); }
 }
 
-function sunglasses(ctx, x, y, s, { down = 0, tone = (c) => c, glint = -1 } = {}) {
-  const gy = -40 + down * 41;
-  const draw = (shape, color) => fillShape(ctx, shape, tone(color), x, y + gy * s, s);
-  draw(tube([[-36, -4, 1.6], [-30, -5, 1.6], [0, -5, 1.6], [30, -5, 1.6], [36, -4, 1.6]]), OUTLINE);
+// Cat ears on a frilly band. `on` 0 is above the frame, 1 is on his head.
+function catEars(ctx, x, y, s, { on = 1, tone = (c) => c, twitch = 0 } = {}) {
+  const draw = (shape, color) => fillShape(ctx, shape, tone(color), x, y - (1 - on) * 150 * s, s);
   for (const side of [-1, 1]) {
-    const lens = [[side * 3, -6], [side * 27, -8], [side * 31, -3], [side * 25, 9], [side * 12, 10], [side * 4, 4]];
-    draw({ points: blob(lens).points.map(([px, py]) => [side * 16 + (px - side * 16) * 1.13, py * 1.16]) }, OUTLINE);
-    draw(blob(lens), '#ff7ab8');
-    draw(poly([[side * 16 - 9, 5], [side * 16 - 1, -6], [side * 16 + 3, -6], [side * 16 - 5, 6]]), '#ffc2de');
+    const tip = [side * (43 + (side > 0 ? twitch * 5 : 0)), -92 + (side > 0 ? twitch * 7 : 0)];
+    draw(poly([[side * 9, -58], tip, [side * 47, -38]]), OUTLINE);
+    draw(poly([[side * 13, -58], [tip[0] - side * 1.5, tip[1] + 6], [side * 44, -41]]), HAIR[1]);
+    draw(poly([[side * 20, -57], [tip[0] - side * 3, tip[1] + 14], [side * 39, -46]]), '#ff9fcb');
   }
-  if (glint >= 0 && glint < 1) {
-    const size = Math.sin(glint * Math.PI) * 26;
-    draw(poly([[22 - size, -4], [22, -6], [22 + size, -4], [22, -2]]), '#ffffff');
-    draw(poly([[20, -4], [22, -4 - size], [24, -4], [22, -4 + size]]), '#ffffff');
-  }
+  const band = Array.from({ length: 11 }, (_, i) => { const a = -Math.PI * (0.13 + i * 0.074); return [Math.cos(a) * 45, -14 + Math.sin(a) * 45]; });
+  for (const [px, py] of band) draw(oval(px, py, 8, 8), OUTLINE);
+  for (const [px, py] of band) draw(oval(px, py, 6.8, 6.8), '#ffffff');
+  for (const [px, py] of band) draw(oval(px * 0.98, py + 3, 3, 2.2), '#e6d3e2');
+  draw(tube(band.map(([px, py]) => [px * 0.88, -14 + (py + 14) * 0.88, 2.2])), '#ff7ab8');
 }
 
 /**
  * Draws his whole head with his eyes at (x, y).
  * open 0-3 mouth, mood 'pout' | 'smirk' | 'smile' | 'grit' | 'wobble', lids 0-1.4, look [-1..1, -1..1],
- * brow { up, angry }, crying 0-1, droop: ears down, shades 0 (up in his hair) to 1 (on his nose)
+ * brow { up, angry }, crying 0-1, droop: ears down, ears 0 (above the frame) to 1 (on his head), wink
  */
-export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 0, open = 0, mood = 'pout', lids = 0.75, look = [0, 0], brow = {}, crying = 0, clock = 0, iris, big, shades, glint, droop, tint, rim, sun }) {
+export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 0, open = 0, mood = 'pout', lids = 0.75, look = [0, 0], brow = {}, crying = 0, clock = 0, iris, big, ears, wink, droop, tint, rim, sun }) {
   const tone = (color) => (tint ? mix(color, tint[0], tint[1]) : color);
   const picture = headPicture({ form, s, jaw, droop, tint, rim, sun });
   ctx.drawImage(picture, Math.round(x - 80 * s), Math.round(y - 88 * s));
@@ -232,7 +231,7 @@ export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 
   const { up = 0, angry = 0 } = brow;
   for (const side of [-1, 1]) {
     eye(ctx, x + side * 16 * s, y + (beast ? -1 : 0) * s, s, side, {
-      open: lids, look, big, beast, iris: tone(iris ?? (beast ? '#ffd84a' : '#7d9db4')), white: tone(beast ? '#fff3c4' : '#ffffff'), dark: OUTLINE, skin: beast ? null : tone(SKIN[0]),
+      open: wink && side > 0 ? 0.05 : lids, look, big, beast, iris: tone(iris ?? (beast ? '#ffd84a' : '#7d9db4')), white: tone(beast ? '#fff3c4' : '#ffffff'), dark: OUTLINE, skin: beast ? null : tone(SKIN[0]),
     });
     const inner = -12 - up + angry * 5;
     const outer = -13 - up - angry * 2 + (angry < 0 ? -angry * 4 : 0);
@@ -247,8 +246,7 @@ export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 
     fillShape(ctx, oval(-25, 40.6, 2, 1), tone('#4a4860'), x, y, s);
   }
   if (form === 'bestie') {
-    sunglasses(ctx, x, y, s, { down: shades ?? 0, tone, glint });
-    fillShape(ctx, oval(39, 19, 2.4, 3.4), OUTLINE, x, y, s);
-    fillShape(ctx, oval(39, 19, 1.6, 2.6), tone('#ffd36b'), x, y, s);
+    catEars(ctx, x, y, s, { on: ears ?? 1, tone, twitch: Math.max(0, Math.sin((clock || performance.now() / 1000) * 2.3) * 20 - 19) });
+    for (const k of [-1, 1]) for (const i of [0, 1, 2]) fillShape(ctx, tube([[k * (17 + i * 4) + 1.5, 16, 0.7], [k * (17 + i * 4) - 1.5, 21, 0.7]]), tone('#f0708f'), x, y, s);
   }
 }

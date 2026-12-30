@@ -2,14 +2,15 @@
 
 import { CONFIG } from '../config.js';
 import { drawFigure } from './scene-body.js';
-import { heart, terrace } from './scene-bestie.js';
+import { cafe, heart } from './scene-bestie.js';
 import { BOTTOM, TOP, backdrop, bigText, bolt, burst, caption, confetti, drawText, flash, glow, gradient, impact, motes, rays, rect, shade, shake, slam, tremor, vignette } from './scene-fx.js';
-import { H, W, blob, chance, during, ease, fillShape, keep, mixNumber, oval, overshoot, sculpt, smooth, stamp, tube } from './scene-kit.js';
+import { blob, chance, during, ease, fillShape, H, keep, mixNumber, oval, overshoot, poly, sculpt, smooth, stamp, tube, W } from './scene-kit.js';
 import { drawBigKnight, sword } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
-import { chair, glass, receipt, squirrel, tennisBall } from './scene-props.js';
+import { chair, latte, receipt, squirrel, tennisBall } from './scene-props.js';
 
 const PINK = '#ff7ab8';
+const DRESS = ['#191528', '#2b2640', '#4b4468'];
 const WARM = ['#ff9a6a', 0.12];
 
 const sunset = () => backdrop('sunset', (ctx, r) => {
@@ -30,11 +31,12 @@ const pair = () => keep('pair', () => sculpt(300, 170, { origin: [150, 150], sca
   part(blob([[-68, -62], [-66, -86], [-51, -94], [-36, -86], [-34, -62], [-51, -54]]), steel, { deep: 6, shine: 3 });
   part(tube([[-68, -66, 2], [-51, -62, 2], [-34, -66, 2]]), ['#8a5a1f', '#d9a441', '#ffe08a'], { deep: 1 });
   part(blob([[-52, -92], [-48, -106], [-36, -112], [-40, -98], [-46, -90]]), ['#6e1f2c', '#a83444', '#d5525f'], { deep: 3 });
-  part(blob([[12, 0], [14, -44], [26, -58], [54, -58], [66, -44], [68, 0]]), ['#d9687f', '#ff8f9f', '#ffb3bd'], { deep: 7, shine: 3 });
-  for (const [x, y] of [[26, -36], [50, -30], [34, -14], [58, -12]]) patch(oval(x, y, 3, 2), '#ffe08a');
+  part(blob([[12, 0], [14, -44], [26, -58], [54, -58], [66, -44], [68, 0]]), DRESS, { deep: 7, shine: 3 });
+  for (const k of [-1, 1]) { part(blob([[40, -16], [40 + k * 20, -26], [40 + k * 22, -8]]), ['#d8c5dd', '#ffffff', '#ffffff'], { deep: 3 }); part(poly([[40 + k * 2, -14], [40 + k * 12, 0], [40 + k * 4, 0]]), ['#d8c5dd', '#f1e4f0', '#ffffff'], { deep: 2 }); } // the big bow
   part(tube([[16, -44, 7], [-8, -38, 6], [-40, -44, 6]]), ['#d0917b', '#f0c3a8', '#ffdcc6'], { deep: 3 }); // an arm round you
-  part(tube([[18, -46, 9], [6, -42, 8]]), ['#d9687f', '#ff8f9f', '#ffb3bd'], { deep: 3 });
+  part(oval(16, -46, 11, 10), DRESS, { deep: 3, shine: 2 });
   part(oval(40, -62, 8, 10), ['#d0917b', '#d0917b', '#f0c3a8'], { deep: 3 });
+  for (const k of [-1, 1]) part(poly([[40 + k * 6, -100], [40 + k * 20, -118], [40 + k * 21, -92]]), ['#33201a', '#4b3222', '#7a5539'], { deep: 3 });
   for (const [x, y, r] of [[26, -76, 9], [54, -76, 9], [28, -90, 9], [52, -90, 9], [40, -96, 10], [40, -80, 11], [32, -68, 8], [48, -68, 8]]) { part(oval(x, y, r, r), ['#33201a', '#4b3222', '#7a5539'], { deep: r * 0.5, shine: 1.5, edge: '#33201a' }); patch(tube([[x - 3, y - 1, 0.8], [x, y - 4, 0.8], [x + 3, y, 0.8]]), '#7a5539'); }
 }));
 
@@ -59,9 +61,10 @@ function proud(ctx, t, from, line, cues) {
   const open = mouthAt(cues, line, t);
   const wink = since > 2.15;
   glow(ctx, 380, 120, 170, '#ffe6a8', 0.6);
-  drawFigure(ctx, 262, 116 + Math.sin(t * 2) * 1.5, { form: 'bestie', s: 1.45, legs: false, tint: WARM, rim: { color: '#ffe6a8', width: 3, side: [1, -0.4] }, pose: wink ? { left: [[-96, 150], [-90, 70]], right: [[84, 160], [60, 220]], fist: ['point', 'fist'] } : {}, face: { open, mood: 'smile', lids: 1.05 - (Math.sin(t * 2.6) > 0.985 ? 0.9 : 0), big: 1.25, look: [-0.6, 0], brow: { up: 3, angry: -0.8 }, shades: wink ? overshoot((since - 2.15) / 0.2) : 0, glint: (since - 2.35) / 0.5 } });
+  drawFigure(ctx, 262, 116 + Math.sin(t * 2) * 1.5, { form: 'bestie', s: 1.45, legs: false, tint: WARM, rim: { color: '#ffe6a8', width: 3, side: [1, -0.4] }, pose: wink ? { left: [[-96, 150], [-90, 70]], right: [[84, 160], [60, 220]], fist: ['point', 'fist'] } : {}, face: { open, mood: 'smile', lids: 1.05 - (Math.sin(t * 2.6) > 0.985 ? 0.9 : 0), big: 1.25, look: [-0.6, 0], brow: { up: 3, angry: -0.8 }, wink } });
   const eye = [262, 116];
-  if (!wink) for (const k of [-1, 1]) rect(ctx, eye[0] + k * 23 + 6, eye[1] + 7, 3, 2, '#bfe8ff'); // not crying. It is the mimosas.
+  if (!wink) for (const k of [-1, 1]) rect(ctx, eye[0] + k * 23 + 6, eye[1] + 7, 3, 2, '#bfe8ff'); // not crying. It is the ketchup.
+  if (wink) heart(ctx, 330 + (since - 2.15) * 60, 100 - (since - 2.15) * 30, 4);
   motes(ctx, t, { color: '#ffe6a8', count: 26, alpha: 0.7, speed: 12 });
   vignette(ctx, 0.6);
   return { zoom: 1 + smooth(since / 3) * 0.1, at: [262, 116] };
@@ -102,9 +105,9 @@ const PHOTOS = [
   } },
   { text: 'Matching.', paint(c) {
     gradient(c, ['#ff7ab8', '#ffa0b0', '#ffd9a0'], 0, 130, 210);
-    drawFigure(c, 70, 60, { form: 'bestie', s: 0.68, legs: false, face: { shades: 1, open: 0, mood: 'smile' } });
-    drawBigKnight(c, 146, 64, { s: 0.7, eyes: false });
-    for (const s of [-1, 1]) { fillShape(c, blob([[s * 2, -7], [s * 23, -8], [s * 26, 0], [s * 14, 10], [s * 3, 5]]), '#14101c', 146, 65, 0.9); fillShape(c, blob([[s * 4, -5], [s * 21, -6], [s * 23, 0], [s * 14, 7], [s * 5, 3]]), PINK, 146, 65, 0.9); }
+    for (const k of [-1, 1]) { const ear = (g) => poly([[k * (4 - g), -44], [k * 30, -76 - g], [k * (38 + g), -36]]); fillShape(c, ear(3), '#14101c', 146, 68, 0.7); fillShape(c, ear(0), '#8390b0', 146, 68, 0.7); fillShape(c, poly([[k * 13, -46], [k * 28, -66], [k * 33, -42]]), '#ff9fcb', 146, 68, 0.7); }
+    drawFigure(c, 70, 66, { form: 'bestie', s: 0.64, legs: false, pose: { left: [[-100, 90], [-66, 40]], right: [[96, 150], [60, 96]], front: true }, face: { open: 1, wink: true, mood: 'smile' } });
+    drawBigKnight(c, 146, 68, { s: 0.7, squint: 0.5 });
   } },
 ];
 const photo = (i) => keep(`photo/${i}`, () => {
@@ -139,42 +142,41 @@ const cloth = () => backdrop('tablecloth', (ctx, r) => {
   for (let x = 0; x < W; x += 24) for (let y = 188; y < 262; y += 12) if ((x / 24 + (y - 188) / 12) % 2) r(x, y, 24, 12, '#ffd6e4');
   r(0, 188, W, 3, '#fff6fa');
   for (const [x, w] of [[106, 74], [316, 74]]) { r(x - 1, 205, w + 2, 11, '#14101c'); r(x, 206, w, 9, '#f4f1fa'); r(x + 8, 207, w - 16, 5, '#dcd2ea'); }
-  for (const x of [128, 338]) { r(x, 196, 34, 11, '#14101c'); r(x + 1, 197, 32, 9, '#a8703f'); r(x + 2, 196, 30, 4, '#9ccc4f'); r(x + 12, 193, 10, 5, '#fff6d0'); r(x + 15, 194, 4, 3, '#ffb52e'); }
+  for (const x of [128, 338]) { r(x, 194, 34, 13, '#14101c'); r(x + 1, 195, 32, 11, '#ffd24a'); r(x + 3, 195, 26, 2, '#ffe98a'); r(x + 13, 198, 3, 2, '#e5263c'); r(x + 18, 198, 3, 2, '#e5263c'); r(x + 13, 200, 8, 2, '#e5263c'); r(x + 15, 202, 4, 1, '#e5263c'); }
 });
 function sunday(ctx, t, from) {
   const since = t - from;
-  ctx.drawImage(terrace(), -48, 0);
+  ctx.drawImage(cafe(), -48, 0);
   const cheers = Math.sin(during(since, 0.45, 1.5) * Math.PI);
   const hit = since - 0.9;
   // His plate has a visitor
   const grab = during(since, 1.2, 1.8);
   drawBigKnight(ctx, 122, 98, { s: 0.98, look: [0.6, 0.2], squint: 0.2, happy: since > 1.1 });
-  drawFigure(ctx, 356, 86, { form: 'bestie', s: 0.88, legs: false, rim: { color: '#fff3cf', width: 2, side: [1, -0.5] }, face: { open: hit > 0 && hit < 0.5 ? 2 : 0, mood: 'smile', lids: hit > 0 ? 0.05 : 1, look: [-0.7, 0.1], shades: 0 } });
+  drawFigure(ctx, 356, 100, { form: 'bestie', s: 0.88, legs: false, rim: { color: '#fff3cf', width: 2, side: [1, -0.5] }, face: { open: hit > 0 && hit < 0.5 ? 2 : 0, mood: 'smile', lids: hit > 0 ? 0.05 : 1, look: [-0.7, 0.1] } });
   ctx.drawImage(cloth(), 0, 0);
   stamp(ctx, squirrel({ s: 0.62, nut: false }), mixNumber(520, 412, ease(grab)), 172);
-  if (grab > 0.6) { rect(ctx, 392, 172, 28, 8, '#14101c'); rect(ctx, 393, 173, 26, 6, '#a8703f'); rect(ctx, 393, 172, 26, 3, '#9ccc4f'); }
-  for (const [x, s] of [[184, 1], [294, -1]]) stamp(ctx, glass(0.72), x + s * cheers * 43, 172 - cheers * 42);
-  if (hit > 0) { burst(ctx, 240, 106, hit, { colors: ['#ffb347', '#ffd98a', '#ffffff'], count: 26, size: 4, speed: 150, seed: 2 }); if (hit < 0.4) for (let i = 0; i < 8; i++) { const a = i * 0.785; rect(ctx, 240 + Math.cos(a) * (16 + hit * 60), 104 + Math.sin(a) * (16 + hit * 60), 3, 3, '#ffffff'); } }
+  if (grab > 0.6) { rect(ctx, 392, 172, 28, 8, '#14101c'); rect(ctx, 393, 173, 26, 6, '#ffd24a'); rect(ctx, 402, 174, 8, 3, '#e5263c'); }
+  for (const [x, s] of [[184, 1], [294, -1]]) stamp(ctx, latte(0.72), x + s * cheers * 43, 172 - cheers * 42);
+  if (hit > 0) { burst(ctx, 240, 106, hit, { colors: ['#b98050', '#e8d2b8', '#ffffff'], count: 26, size: 4, speed: 150, seed: 2 }); if (hit < 0.4) for (let i = 0; i < 8; i++) { const a = i * 0.785; rect(ctx, 240 + Math.cos(a) * (16 + hit * 60), 104 + Math.sin(a) * (16 + hit * 60), 3, 3, '#ffffff'); } }
   if (since > 0.1) bigText(ctx, 'Sunday', 238, 44, { scale: 5, zoom: slam(since - 0.1), colors: ['#ffffff', '#ffe0ee'], drop: '#a0308c' });
   flash(ctx, since, 0.25, '#ffe9f4', 0.8);
   return { shift: shake(hit, 3, 0.25), zoom: 1 + since * 0.015 };
 }
 
-const ROWS = [['Mimosa x2', '18'], ['Mimosa x9', '81'], ['Avocado toast', '24'], ['Avocado toast, stolen', '24'], ['Terrace, one wall', '90'], ['Emotional labor', '1']];
-function theBill(ctx, t, from) {
+const ROWS = [['Latte', '18'], ['Omurice', '24'], ['Omurice, stolen', '24'], ['Cuteness fee', '99'], ['Headband rental', '35'], ['Nyaa x10', '100']];
+function theBill(ctx, t, from, line, cues) {
   const since = t - from;
-  ctx.drawImage(terrace(), -66, 0);
-  // He pats every pocket he has, and two he hasn't
-  const patting = since > 0.9;
-  const beat = Math.floor(since / 0.17) % 4;
-  const pose = patting ? [{ left: [[-90, 140], [-34, 126]], right: [[86, 160], [60, 236]] }, { left: [[-86, 160], [-60, 236]], right: [[90, 140], [34, 126]] }, { left: [[-90, 140], [-34, 180]], right: [[90, 140], [34, 180]] }, { left: [[-100, 120], [-96, 50]], right: [[100, 120], [96, 50]], fist: 'spread' }][beat] : {};
-  drawFigure(ctx, 356, 96 + (beat % 2 && patting ? 2 : 0), { form: 'bestie', s: 0.95, legs: false, rim: { color: '#fff3cf', width: 2, side: [1, -0.5] }, pose: { ...pose, front: true }, face: { mood: patting ? 'wobble' : 'smile', lids: 1.25, big: 1.2, look: patting ? [beat % 2 ? 1 : -1, 0.9] : [-0.9, 0.2], brow: { up: 4, angry: -1.4 } } });
-  if (since > 1.35) { const p = since - 1.35; const [mx, my] = [404 + Math.sin(p * 6) * 14, 190 - p * 70]; for (const s of [-1, 1]) rect(ctx, mx + s * 3 - 1, my - (Math.sin(t * 34) > 0 ? 3 : 0), 4, 4, '#cfc6dd'); rect(ctx, mx, my, 2, 4, '#8b7f9c'); } // from the pocket: one moth
+  ctx.drawImage(cafe(), -66, 0);
+  // The most adorable robbery you have ever seen
+  const asking = since > 0.9;
+  const sway = asking ? Math.sin(since * 7) * 5 : 0;
+  drawFigure(ctx, 356 + sway, 112, { form: 'bestie', s: 0.95, legs: false, rim: { color: '#fff3cf', width: 2, side: [1, -0.5] }, pose: asking ? { left: [[-90, 160], [-14, 132]], right: [[90, 160], [14, 132]], front: true } : { left: [[-120, 130], [-110, 60]], right: [[86, 160], [60, 220]], fist: ['point', 'fist'], front: true }, face: { open: mouthAt(cues, line, t), mood: 'smile', lids: 1.3, big: 1.45, look: [-0.8, 0], brow: { up: 4, angry: -1.2 }, wink: since > 1.9 } });
+  if (asking) for (let i = 0; i < 6; i++) { const p = (since * 0.7 + i / 6) % 1; heart(ctx, 290 + i * 30 + Math.sin(since * 4 + i) * 5, 200 - p * 150, 2 + (i % 2)); }
   const drop = overshoot(since / 0.28);
   const shown = (since - 0.25) / 0.16;
-  receipt(ctx, 60, Math.round(-130 + drop * 164), 172, { title: 'Brunch, table for two', rows: ROWS, total: '238', shown: Math.floor(shown) });
-  if (since > 1.7) caption(ctx, 'He forgot his wallet', 356, 214, { back: '#c2374a' });
-  return { shift: shake(since - 1.35, 4, 0.3) };
+  receipt(ctx, 60, Math.round(-130 + drop * 164), 172, { title: 'Maid cafe, table for two', rows: ROWS, total: '300', shown: Math.floor(shown) });
+  if (since > 1.7) caption(ctx, 'Tip not included', 356, 214, { back: '#c2374a' });
+  return { shift: shake(since - 0.2, 4, 0.3) };
 }
 
 function regret(ctx, t, from) {
@@ -207,7 +209,7 @@ function theEnd(ctx, t, kick) {
   confetti(ctx, t, 90);
   bigText(ctx, 'The end', 240, 22, { scale: 10, zoom: slam(t - 0.05) * (1 + kick * 0.03), colors: ['#ffffff', '#fff3cf', '#ffd36b'], drop: '#6a1a58' });
   if (t > 0.6) caption(ctx, 'Starring Christian, Christian, Christian and Christian', 240, 90, { back: '#6a1a58' });
-  if (t > 2.4) caption(ctx, 'Brunch paid for by: you', 240, 256, { back: '#ffffff', color: '#6a1a58' });
+  if (t > 2.4) caption(ctx, 'Omurice paid for by: you', 240, 256, { back: '#ffffff', color: '#6a1a58' });
   flash(ctx, t, 0.35, '#ffe9f4');
   shade(ctx, '#000000', during(t, 4.1, 4.5));
   return { shift: shake(t, 7, 0.4), zoom: 1 + kick * 0.01 };
@@ -258,7 +260,7 @@ export function ending(ctx, t, { shots: S, cues }, line) {
   if (t < S.photos) return visor(ctx, t, S.visor);
   if (t < S.table) return photos(ctx, t, S.photos);
   if (t < S.bill) return sunday(ctx, t, S.table);
-  if (t < S.regret) return theBill(ctx, t, S.bill);
+  if (t < S.regret) return theBill(ctx, t, S.bill, line, cues);
   if (t < S.card) return regret(ctx, t, S.regret);
   if (t < S.cardEnd) return theEnd(ctx, t - S.card, kickAt('bestie', t, S.card));
   return stinger(ctx, t, S);

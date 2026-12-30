@@ -1,6 +1,6 @@
 // What Christian fights with. Origins are noted per prop.
 
-import { OUTLINE, disc, rect } from './pixels.js';
+import { OUTLINE, disc, rect, limb } from './pixels.js';
 
 const RED = '#d1364b';
 
@@ -106,38 +106,53 @@ export function drawShaker(ctx, x, y) {
   rect(ctx, x - 2, y - 2, 4, 1, '#8fe08a');
 }
 
-export function drawTote(ctx, x, y) {
-  rect(ctx, x - 9, y - 7, 18, 16, OUTLINE);
-  rect(ctx, x - 8, y - 6, 16, 14, '#f3e6cf');
-  rect(ctx, x - 8, y + 6, 16, 2, '#d8c5a4');
-  rect(ctx, x - 4, y - 2, 3, 2, '#ff5f8f'); rect(ctx, x + 1, y - 2, 3, 2, '#ff5f8f');
-  rect(ctx, x - 4, y, 8, 2, '#ff5f8f'); rect(ctx, x - 2, y + 2, 4, 1, '#ff5f8f'); rect(ctx, x - 1, y + 3, 2, 1, '#ff5f8f');
+// A serving tray, edge first, with somebody's order still on it
+export function drawTray(ctx, x, y) {
+  rect(ctx, x - 12, y + 2, 25, 5, OUTLINE);
+  rect(ctx, x - 11, y + 3, 23, 2, '#e8edf6');
+  rect(ctx, x - 9, y + 5, 19, 1, '#9aa3ba');
+  rect(ctx, x - 5, y - 4, 11, 7, OUTLINE);
+  rect(ctx, x - 4, y, 9, 3, '#c98a4c');
+  rect(ctx, x - 4, y - 3, 9, 3, '#ffb3d4');
+  rect(ctx, x - 1, y - 7, 3, 4, OUTLINE);
+  rect(ctx, x, y - 6, 1, 2, '#ff3d5e');
 }
 
-export function drawIcedCoffee(ctx, x, y) {
-  rect(ctx, x + 1, y - 12, 1, 7, '#ff7ab8');
-  rect(ctx, x - 5, y - 7, 10, 13, OUTLINE);
-  rect(ctx, x - 4, y - 5, 8, 10, '#a8703f');
-  rect(ctx, x - 5, y - 7, 10, 2, '#ffffff');
-  for (const [dx, dy] of [[-3, -3], [1, -2], [-1, 1]]) rect(ctx, x + dx, y + dy, 2, 2, '#e8d2b8');
+// A latte with a heart in the foam
+export function drawLatte(ctx, x, y) {
+  rect(ctx, x - 6, y - 4, 12, 9, OUTLINE);
+  rect(ctx, x + 5, y - 2, 4, 5, OUTLINE);
+  rect(ctx, x + 6, y - 1, 2, 3, '#ffffff');
+  rect(ctx, x - 5, y - 3, 10, 7, '#ffffff');
+  rect(ctx, x - 5, y + 2, 10, 2, '#e6d3e2');
+  rect(ctx, x - 4, y - 3, 8, 2, '#b98050');
+  rect(ctx, x - 2, y, 2, 1, '#ff7ab8'); rect(ctx, x + 1, y, 2, 1, '#ff7ab8'); rect(ctx, x - 2, y + 1, 5, 1, '#ff7ab8'); rect(ctx, x - 1, y + 2, 3, 1, '#ff7ab8');
 }
 
-export function drawSelfiePhone(ctx, x, y) {
-  rect(ctx, x - 4, y - 7, 8, 13, OUTLINE);
-  rect(ctx, x - 3, y - 6, 6, 11, '#ff9fcb');
-  rect(ctx, x - 2, y - 5, 3, 3, '#22212d');
-  rect(ctx, x + 2, y - 5, 1, 1, '#ffffff');
+export function drawHeart(ctx, x, y, color = '#ff5f9f') {
+  for (const [dx, dy, w] of [[-4, -3, 3], [1, -3, 3], [-5, -2, 10], [-5, -1, 10], [-4, 0, 8], [-3, 1, 6], [-2, 2, 4], [-1, 3, 2]]) rect(ctx, x + dx - 1, y + dy - 1, w + 2, 3, OUTLINE);
+  for (const [dx, dy, w] of [[-4, -3, 3], [1, -3, 3], [-5, -2, 10], [-5, -1, 10], [-4, 0, 8], [-3, 1, 6], [-2, 2, 4], [-1, 3, 2]]) rect(ctx, x + dx, y + dy, w, 1, color);
+  rect(ctx, x - 3, y - 2, 2, 1, '#ffd6e6');
 }
 
-// Bottomless. That was the problem.
-export function drawMimosa(ctx, x, y) {
-  rect(ctx, x - 5, y - 14, 10, 9, OUTLINE);
-  rect(ctx, x - 4, y - 13, 8, 7, '#ffb347');
-  rect(ctx, x - 4, y - 13, 8, 2, '#fff0c9');
-  rect(ctx, x - 2, y - 5, 4, 4, OUTLINE);
-  rect(ctx, x - 1, y - 6, 2, 5, '#ffffff');
-  rect(ctx, x - 4, y - 1, 8, 2, OUTLINE);
-  rect(ctx, x + 2, y - 16, 4, 4, '#ff8a3d');
+// For corners, shelves and enemies
+export function drawDuster(ctx, x, y, clock) {
+  const wave = Math.round(Math.sin(clock * 30) * 2);
+  limb(ctx, x, y, x + 7, y - 7, 3, OUTLINE);
+  limb(ctx, x, y, x + 7, y - 7, 1, '#ffd36b');
+  for (const [dx, dy, r] of [[9, -10, 5], [13, -13, 5], [15, -18, 4]]) disc(ctx, x + dx + wave, y + dy, r + 1, OUTLINE);
+  for (const [dx, dy, r] of [[9, -10, 5], [13, -13, 5], [15, -18, 4]]) disc(ctx, x + dx + wave, y + dy, r, '#ff9fcb');
+  for (const [dx, dy] of [[7, -12], [12, -16], [14, -20]]) rect(ctx, x + dx + wave, y + dy, 3, 1, '#ffd6e6');
+}
+
+// An instant camera: the picture is already coming out
+export function drawCamera(ctx, x, y) {
+  rect(ctx, x - 7, y - 6, 14, 12, OUTLINE);
+  rect(ctx, x - 6, y - 5, 12, 10, '#a8e4ff');
+  rect(ctx, x - 6, y + 2, 12, 3, '#ffffff');
+  disc(ctx, x, y, 3, OUTLINE); disc(ctx, x, y, 2, '#3a4a78'); rect(ctx, x - 1, y - 1, 1, 1, '#ffffff');
+  rect(ctx, x + 3, y - 4, 2, 2, '#fff3b0');
+  rect(ctx, x - 5, y + 6, 10, 5, OUTLINE); rect(ctx, x - 4, y + 6, 8, 4, '#ffffff');
 }
 
 export function drawBall(ctx, x, y) {
@@ -147,16 +162,17 @@ export function drawBall(ctx, x, y) {
   rect(ctx, x + 2, y - 1, 1, 3, '#ffffff');
 }
 
-// A folding fan, open, held at its pivot. `spread` 0 to 1.
-export function drawFan(ctx, x, y, angle = -Math.PI / 2, spread = 1, size = 13) {
-  const ribs = 6;
-  for (const [grow, paint] of [[1, () => OUTLINE], [0, (i) => (i % 2 ? '#ffc2de' : '#ff5fa0')]]) {
-    for (let i = 0; i <= ribs * 3; i++) {
-      const a = angle + ((i / (ribs * 3)) * 2 - 1) * 1.15 * spread;
-      for (let d = 3; d <= size + grow; d++) rect(ctx, Math.round(x + Math.cos(a) * d) - grow, Math.round(y + Math.sin(a) * d) - grow, 1 + grow * 2, 1 + grow * 2, d > size - 2 && !grow ? '#ffe08a' : paint(Math.floor(i / 2)));
-    }
-  }
-  rect(ctx, Math.round(x) - 1, Math.round(y) - 1, 3, 3, '#ffe08a');
+// Omurice from above: an omelette on a plate, with a ketchup heart. `turn` spins it.
+export function drawOmurice(ctx, x, y, size = 11, turn = 0) {
+  disc(ctx, x, y, size + 1, OUTLINE);
+  disc(ctx, x, y, size, '#ffffff');
+  disc(ctx, x, y, size - 2, '#ffd9ea');
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const at = (dx, dy, color, s = 2) => rect(ctx, Math.round(x + dx * cos - dy * sin) - (s >> 1), Math.round(y + dx * sin + dy * cos) - (s >> 1), s, s, color);
+  const k = size / 11;
+  for (let a = -7; a <= 7; a++) for (let b = -4; b <= 4; b++) if ((a / 7.4) ** 2 + (b / 4.6) ** 2 <= 1) at(a * k, b * k, b < -1 ? '#ffe98a' : b > 2 ? '#eba93a' : '#ffd24a');
+  for (const [dx, dy] of [[-2, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 2]]) at(dx * k, dy * k, '#e5263c');
 }
 
 // Teapot by its handle. `dir` is the side the spout points to.
@@ -212,13 +228,8 @@ function drawSteak(ctx, x, y) {
   rect(ctx, x + 2, y - 2, 1, 2, '#f7b0a8');
 }
 
-function drawToast(ctx, x, y) {
-  rect(ctx, x - 5, y - 4, 10, 8, OUTLINE);
-  rect(ctx, x - 4, y - 3, 8, 6, '#d99a55');
-  rect(ctx, x - 3, y - 2, 6, 4, '#9ccc4f');
-  rect(ctx, x - 1, y - 1, 2, 2, '#fff4c4');
-}
+const drawSnack = (ctx, x, y) => drawOmurice(ctx, x, y, 6);
 
-// What falls from above, and what the fans throw, in each stage
-export const FALLING = { chud: drawLaundry, alpha: drawPlate, bestie: drawMimosa };
-export const SNACKS = { chud: drawPizzaRoll, alpha: drawProteinBar, wolf: drawSteak, bestie: drawToast };
+// What falls from above, and what the crowd throws, in each stage
+export const FALLING = { chud: drawLaundry, alpha: drawPlate };
+export const SNACKS = { chud: drawPizzaRoll, alpha: drawProteinBar, wolf: drawSteak, bestie: drawSnack };

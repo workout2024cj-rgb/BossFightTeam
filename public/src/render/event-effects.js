@@ -8,11 +8,11 @@ const UP = -Math.PI / 2;
 const GLITTER = ['#ffe08a', '#ffffff', '#d9a6ff', '#ff9dcf'];
 const SPLASH = {
   chud: ['#2fd07a', '#b6ffd6', '#8fe08a'], alpha: ['#8a8069', '#c4c9d6', '#ffd36b'],
-  wolf: ['#cfe0ff', '#9db7ff', '#ffffff'], bestie: ['#a8703f', '#e8d2b8', '#ffffff'],
+  wolf: ['#cfe0ff', '#9db7ff', '#ffffff'], bestie: ['#ffb3d4', '#e8c9a0', '#ffffff'],
 };
 const BUBBLES = ['#ffb347', '#fff0c9', '#ffffff'];
 const SOIL = ['#6b4d38', '#8a6a4c', '#3e2c23', '#4f8a5c'];
-const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#a698bd', '#8c7ea6'] };
+const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#c9a6c4', '#a685a8'] };
 const STEEL = ['#ffffff', '#fff2b8', '#ffd36b'];
 
 // His own weight landed on him. No sword hits this softly.
@@ -176,9 +176,9 @@ export function createHandlers(fx, fight) {
     },
     moonRise(e) { wave(e.x, e.y - 50, 60, '#cfe0ff', 0.6); wave(e.x, e.y - 50, 36, '#ffffff', 0.4); burst(e.x, e.y - 50, 18, SPLASH.wolf, { speed: 90, life: 0.9 }); },
     beamPass(e) { if (e.x !== undefined) burst(e.x, e.y, 6, SPLASH.wolf, { angle: UP, spread: 1, speed: 100, life: 0.5 }); },
-    fanThrow(e) { streaks(e.x, e.y - 24, 8, ['#ffc2de', '#ff5fa0', '#ffe08a'], { speed: 200 }); burst(e.x, e.y - 24, 6, ['#ffc2de', '#ffffff'], { speed: 70, life: 0.5, gravity: 60 }); },
+    fanThrow(e) { streaks(e.x, e.y - 24, 8, ['#ffd24a', '#ffffff', '#ff5fa0'], { speed: 200 }); burst(e.x, e.y - 24, 6, ['#ffc2de', '#ffffff'], { speed: 70, life: 0.5, gravity: 60 }); },
     fanReflect(e) { star(e.x, e.y - 6, 24, '#8ff0ff'); streaks(e.x, e.y - 6, 14, ['#8ff0ff', '#ffffff'], { speed: 280 }); number(e.x, e.y - 34, 'Return to sender!', '#8ff0ff'); kick(S.parry); },
-    fanHit(e) { star(e.x, e.y - 24, 24, '#ffc2de'); burst(e.x, e.y - 24, 26, ['#ff5fa0', '#ffc2de', '#ffe08a'], { speed: 170, gravity: 120, life: 0.9, size: 2 }); kick(S.heavy); },
+    fanHit(e) { star(e.x, e.y - 24, 24, '#ffc2de'); burst(e.x, e.y - 24, 26, ['#ffd24a', '#e5263c', '#ffffff'], { speed: 170, gravity: 120, life: 0.9, size: 2 }); kick(S.heavy); },
     teaPour(e) { burst(e.x, e.y - 34, 16, SPLASH.bestie, { speed: 120, gravity: 200, life: 0.5, size: 2 }); wave(e.x, e.y, 30, '#e8d2b8', 0.3); },
 
     itemAppears(e) { wave(e.x, e.y, 24, '#bff2ff', 0.5); glitter(e.x, e.y + 14, 8); },

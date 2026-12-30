@@ -369,7 +369,7 @@ function frame(now) {
   const inRoom = ['fight', 'beaten', 'lost'].includes(mode);
   const me = world.players.find((p) => p.id === (session?.me ?? LOCAL_ID));
   const line = mode === 'paused' && !inOnlineGame() ? null : sceneLine() ?? conversation?.line;
-  audio.updateMusic({ talking: ['boss', 'mom'].includes(line?.who), muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
+  audio.updateMusic({ talking: Boolean(line?.clip), muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,
     online: onlineView(), names: inOnlineGame() ? namesOf(session.room) : null, reconnecting: session?.reconnecting,

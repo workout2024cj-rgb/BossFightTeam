@@ -10,7 +10,7 @@ import { drawStageCard, drawTitle } from './title-screen.js';
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
 
-const STAGES = ['Chud', 'Alpha', 'Werewolf', 'Bestie'];
+const STAGES = ['Chud', 'Alpha', 'Werewolf', 'Maid'];
 
 function settingRows(x, y) {
   return [['volume', 'Volume'], ['music', 'Music'], ['shake', 'Camera']].flatMap(([key, label], row) =>

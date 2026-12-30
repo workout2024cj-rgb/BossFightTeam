@@ -61,17 +61,29 @@ function tank(ctx, top, back, wolf) {
   anchor(ctx, 0, top + 10);
 }
 
-function openShirt(ctx, top, back) {
-  rect(ctx, -10, top, 21, 20, OUTLINE);
-  rect(ctx, -11, top + 2, 23, 6, OUTLINE);
-  rect(ctx, -9, top + 1, 19, 18, '#ff8f9f');
-  rect(ctx, -10, top + 3, 21, 4, '#ff8f9f');
-  for (const [x, y] of [[-7, 5], [-5, 12], [7, 4], [6, 11], [-8, 16], [8, 16]]) { rect(ctx, x, top + y, 2, 2, '#ffe08a'); rect(ctx, x, top + y, 1, 1, '#ffffff'); }
-  if (back) return;
-  rect(ctx, -3, top + 1, 7, 18, '#ffffff');
-  rect(ctx, -3, top + 1, 1, 18, '#e0d6e8');
-  rect(ctx, -2, top + 3, 5, 1, '#d9a441'); // a tasteful chain
-  rect(ctx, -6, top + 1, 3, 3, '#ffb3bd'); rect(ctx, 4, top + 1, 3, 3, '#ffb3bd');
+// Black dress, white apron, a bow at the front and a bigger one at the back
+const DRESS = '#2b2640';
+const DRESS_LIGHT = '#4b4468';
+function maidDress(ctx, top, back) {
+  rect(ctx, -9, top, 19, 14, OUTLINE);
+  rect(ctx, -8, top + 1, 17, 13, DRESS);
+  for (const side of [-10, 10]) { disc(ctx, side, top + 5, 5, OUTLINE); disc(ctx, side, top + 5, 4, DRESS); rect(ctx, side - 2, top + 2, 3, 1, DRESS_LIGHT); } // puffy sleeves
+  for (let i = 0; i < 14; i++) { const half = 8 + Math.round(i * 0.55); rect(ctx, -half - 1, top + 13 + i, half * 2 + 3, 1, OUTLINE); rect(ctx, -half, top + 13 + i, half * 2 + 1, 1, i % 14 > 11 ? DRESS_LIGHT : DRESS); }
+  for (let x = -15; x <= 15; x += 3) { rect(ctx, x - 1, top + 26, 4, 4, OUTLINE); rect(ctx, x, top + 26, 2, 3, '#ffffff'); } // lace
+  if (back) {
+    for (const s of [-1, 1]) { rect(ctx, s < 0 ? -10 : 2, top + 11, 9, 8, OUTLINE); rect(ctx, s < 0 ? -9 : 3, top + 12, 7, 6, '#ffffff'); rect(ctx, s < 0 ? -5 : 2, top + 18, 4, 9, '#f1e4f0'); }
+    rect(ctx, -2, top + 12, 5, 6, '#d8c5dd');
+    return;
+  }
+  // The apron
+  rect(ctx, -5, top + 4, 11, 10, '#ffffff');
+  for (const x of [-7, 6]) { rect(ctx, x, top + 1, 2, 13, '#ffffff'); rect(ctx, x + (x < 0 ? -1 : 1), top + 3, 2, 3, '#f1e4f0'); }
+  rect(ctx, -8, top + 13, 17, 2, '#ff7ab8');
+  for (let i = 0; i < 10; i++) { const half = 7 + Math.round(i * 0.35); rect(ctx, -half, top + 15 + i, half * 2 + 1, 1, i === 9 ? '#e3d0e2' : '#ffffff'); }
+  for (const [dx, dy, w] of [[-2, 0, 2], [1, 0, 2], [-2, 1, 5], [-1, 2, 3], [0, 3, 1]]) rect(ctx, dx, top + 18 + dy, w, 1, '#ff7ab8'); // a heart on the pocket
+  // The bow
+  rect(ctx, -6, top, 13, 6, OUTLINE);
+  rect(ctx, -5, top + 1, 4, 4, '#ff7ab8'); rect(ctx, 2, top + 1, 4, 4, '#ff7ab8'); rect(ctx, -1, top + 1, 3, 4, '#ffb3d4');
 }
 
 const FORMS = {
@@ -89,8 +101,8 @@ const FORMS = {
     legs: ['#22222c', '#33333f', 7, 10], shoe: FUR, hands: [[-24, -12], [24, -12]], shin: FUR,
   },
   bestie: {
-    shoulder: [9, -29], arm: 5, sleeve: '#ff8f9f', light: '#ffb3bd', hand: SKIN, top: -34, head: -51, torso: openShirt,
-    legs: ['#f4f1fa', '#cfc6dd', 4, 7], shoe: '#8a4a3a', hands: [[-14, -16], [14, -16]],
+    shoulder: [10, -28], arm: 4, sleeve: SKIN, light: '#ffdcc6', hand: SKIN, top: -34, head: -51, torso: maidDress,
+    legs: ['#ffffff', '#dccfe6', 4, 6], shoe: '#2b2640', hands: [[-14, -16], [14, -16]],
   },
 };
 
@@ -254,19 +266,19 @@ const ATTACKS = {
     },
   },
   bestie: {
-    mic: swing(P.drawTote, '#c9a27a', -46),
+    mic: swing(P.drawTray, '#ff9fcb', -46),
     note({ attack }) {
       const thrown = winding(attack) > 0.85;
       const hand = thrown ? [20, -26] : [10, -40];
-      return { back: false, face: thrown ? 'shout' : 'smirk', right: hand, left: [-11, -18], front: (ctx) => P.drawIcedCoffee(ctx, hand[0], hand[1] - 2) };
+      return { back: false, face: thrown ? 'shout' : 'smirk', right: hand, left: [-11, -18], front: (ctx) => P.drawLatte(ctx, hand[0], hand[1] - 2) };
     },
     entrance: ({ attack }, clock) => ({
       back: false, face: attack.phase === 'active' ? 'happy' : 'smirk', left: [-10, -18], right: [13, attack.phase === 'active' ? -44 : -18],
       stride: Math.round(Math.sin(clock * 22) * 5), lean: Math.round(Math.sin(clock * 11) * 2),
+      front: (ctx) => P.drawDuster(ctx, 13, attack.phase === 'active' ? -44 : -18, clock),
     }),
-    sandbags: (boss, clock) => ({ back: false, face: 'happy', left: [-14, -48], right: [14, -48], lift: -Math.round(Math.abs(Math.sin(clock * 8)) * 3) }),
     photo: (boss, clock) => ({
-      back: false, face: 'happy', right: [12, -48], left: [-13, -30], lean: Math.sin(clock * 5) > 0 ? 1 : 0, front: (ctx) => P.drawSelfiePhone(ctx, 13, -53),
+      back: false, face: 'happy', right: [12, -48], left: [-13, -30], lean: Math.sin(clock * 5) > 0 ? 1 : 0, front: (ctx) => P.drawCamera(ctx, 13, -53),
     }),
   },
 };
@@ -274,7 +286,7 @@ const ATTACKS = {
 for (const form of Object.keys(ATTACKS)) Object.assign(ATTACKS[form], MOVES[form]);
 
 const HELD = {
-  chud: [P.drawController, [12, -15], 0], alpha: [P.drawDumbbell, [23, -20], 3], wolf: null, bestie: [P.drawIcedCoffee, [12, -24], -2],
+  chud: [P.drawController, [12, -15], 0], alpha: [P.drawDumbbell, [23, -20], 3], wolf: null, bestie: [P.drawLatte, [12, -24], -3],
 };
 const starsAt = { chud: -52, alpha: -62, wolf: -58, bestie: -57 };
 
@@ -315,7 +327,8 @@ const STATES = {
     const [sx, sy] = FORMS[form].shoulder;
     if (form === 'alpha') return { back: false, left: [-26, -52 + side], right: [26, -52 - side], lift: side > 0 ? 1 : 0 }; // the double biceps
     if (form === 'wolf') return { back: false, face: 'belt', head: [0, -3], left: [-22, -8], right: [22, -8] };
-    return { back: false, stride: side * 4, lean: side * 2, face: form === 'bestie' ? 'happy' : 'smirk', left: [-sx - 6, side < 0 ? sy - 13 : -14], right: [sx + 6, side > 0 ? sy - 13 : -14] };
+    if (form === 'bestie') return { back: false, face: 'happy', lean: side * 2, left: [-5, -33], right: [6, -33], lift: side > 0 ? 0 : -1, front: (ctx) => P.drawHeart(ctx, 1, -38 - (Math.floor(clock * 6) % 2)) }; // hands in a heart
+    return { back: false, stride: side * 4, lean: side * 2, face: 'smirk', left: [-sx - 6, side < 0 ? sy - 13 : -14], right: [sx + 6, side > 0 ? sy - 13 : -14] };
   },
   dead: (boss, clock) => ({ lying: true, face: 'dizzy', left: [-14, -20], right: [14, -22], stride: clock % 2 > 1.8 ? 3 : 0 }),
 };

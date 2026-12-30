@@ -8,10 +8,10 @@ is a world of its own, with a cutscene in between.
 
 | | `chud` | `alpha` | `wolf` | `bestie` |
 |---|---|---|---|---|
-| Place | Basement | Gym | Woods behind the gym | Rooftop brunch |
-| `mic` | Controller | Dumbbell | Claws | Tote bag |
-| `note` | Burp | | Howl | Iced coffee |
-| `entrance` | Gaming chair | Barbell | On all fours | Runway walk |
+| Place | Basement | Gym | Woods behind the gym | Maid cafe |
+| `mic` | Controller | Dumbbell | Claws | Serving tray |
+| `note` | Burp | | Howl | Latte |
+| `entrance` | Gaming chair | Barbell | On all fours | Feather duster |
 | `sandbags` | | Plates | | |
 | Only here | `bingus`, `lag`, `cans` | `protein`, `slam`, `flex` | `pounce`, `dig`, `moon`, the ball | `photo`, `fans`, `tea` |
 

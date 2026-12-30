@@ -9,6 +9,7 @@ const SWEATS = ['#5f616d', '#7d7f8c', '#9a9caa'];
 const NAVY = ['#12173a', '#1c2350', '#2f3a78'];
 const SHORTS = ['#15151d', '#22222c', '#3a3a4a'];
 const PINK = ['#d9687f', '#ff8f9f', '#ffb3bd'];
+const DRESS = ['#191528', '#2b2640', '#4b4468'];
 const WHITE = ['#cfc6dd', '#f4f1fa', '#ffffff'];
 const LACE = '#e8e6f0';
 const both = (draw) => { draw(-1); draw(1); };
@@ -120,19 +121,28 @@ const BODIES = {
     torso(tools) { chest(tools, FUR, true); },
   },
   bestie: {
-    neck: 17, shoulder: [50, 98], arms: { ramp: SKIN, girth: 0.86, handSize: 0.95, sleeve: PINK }, rest: [[-72, 158], [-62, 212]],
+    neck: 17, shoulder: [50, 98], arms: { ramp: SKIN, girth: 0.86, handSize: 0.95 }, rest: [[-72, 158], [-62, 212]],
     legs({ part }) {
-      both((s) => { part(sided(blob([[-40, 236], [-2, 236], [-6, 330], [-12, 450], [-34, 450], [-44, 330]]), s), WHITE, { deep: 8 }); part(sided(blob([[-42, 450], [-26, 446], [-12, 450], [-8, 474], [-50, 474]]), s), ['#5f3027', '#8a4a3a', '#b5694f'], { deep: 5 }); });
+      both((s) => { part(sided(blob([[-36, 300], [-4, 300], [-8, 380], [-12, 450], [-32, 450], [-38, 380]]), s), WHITE, { deep: 7 }); part(sided(blob([[-42, 450], [-26, 444], [-12, 450], [-8, 474], [-50, 474]]), s), DRESS, { deep: 5, shine: 3 }); });
     },
     torso({ part, patch }) {
-      part(blob([[-14, 72], [14, 72], [36, 90], [38, 170], [36, 248], [-36, 248], [-38, 170], [-36, 90]]), WHITE, { deep: 8 });
-      part(blob([[-13, 74], [0, 68], [13, 74], [0, 92]]), [SKIN[0], SKIN[0], SKIN[1]], { deep: 2 });
-      patch(tube([[-13, 84, 1.3], [-7, 100, 1.3], [0, 106, 1.3], [7, 100, 1.3], [13, 84, 1.3]]), '#d9a441', { clip: false }); // a tasteful chain
-      for (const s of [-1, 1]) {
-        part(sided(blob([[-14, 72], [-36, 80], [-58, 92], [-62, 150], [-60, 256], [-22, 262], [-20, 170], [-24, 110]]), s), PINK, { deep: 7, shine: 3 });
-        for (const [x, y] of [[-44, 112], [-32, 146], [-50, 176], [-34, 212], [-52, 240]]) both((k) => { patch(sided(oval(x + k * 2.6, y, 4, 2.6, k * 0.5), s), '#ffe08a'); patch(sided(oval(x, y, 1.6, 1.6), s), '#ffffff'); });
-        part(sided(blob([[-12, 70], [-30, 78], [-34, 98], [-18, 108], [-14, 90]]), s), ['#ff8f9f', '#ffb3bd', '#ffd6dc'], { deep: 3 });
-      }
+      // A dress with a skirt to the knees, lace all the way round
+      for (let x = -88; x <= 88; x += 16) part(oval(x, 334 - Math.abs(x) * 0.06, 9, 9), WHITE, { deep: 2 });
+      part(blob([[-34, 188], [34, 188], [62, 240], [92, 326], [0, 336], [-92, 326], [-62, 240]]), DRESS, { deep: 10, shine: 3 });
+      for (const x of [-64, -40, 40, 64]) patch(tube([[x * 0.55, 210, 1], [x, 268, 1.8], [x * 1.2, 326, 1.4]]), DRESS[0]);
+      part(blob([[-14, 72], [14, 72], [42, 84], [46, 130], [38, 200], [-38, 200], [-46, 130], [-42, 84]]), DRESS, { deep: 8, shine: 3 });
+      for (const s of [-1, 1]) { part(sided(blob([[-34, 84], [-58, 80], [-76, 102], [-70, 130], [-48, 134], [-36, 112]]), s), DRESS, { deep: 7, shine: 4 }); part(sided(tube([[-70, 134, 4], [-58, 139, 4], [-46, 136, 4]]), s), WHITE, { deep: 2 }); }
+      // The apron
+      part(blob([[-30, 200], [30, 200], [46, 250], [56, 312], [0, 322], [-56, 312], [-46, 250]]), WHITE, { deep: 6 });
+      part(poly([[-24, 112], [24, 112], [30, 198], [-30, 198]]), WHITE, { deep: 5 });
+      for (const s of [-1, 1]) for (let i = 0; i < 5; i++) part(oval(s * (34 - i * 1.5), 84 + i * 13, 8, 8), WHITE, { deep: 2 }); // frills
+      part(tube([[-38, 199, 6], [0, 202, 6], [38, 199, 6]]), PINK, { deep: 2 });
+      part(blob([[0, 272], [-17, 254], [-13, 242], [-4, 242], [0, 249], [4, 242], [13, 242], [17, 254]]), ['#d9487f', '#ff7ab8', '#ffc2de'], { deep: 3 });
+      // The collar, and a bow that means business
+      for (const s of [-1, 1]) part(sided(blob([[-2, 78], [-24, 72], [-32, 92], [-12, 98]]), s), WHITE, { deep: 3 });
+      for (const s of [-1, 1]) { part(sided(blob([[-3, 96], [-28, 82], [-32, 104], [-24, 114]]), s), ['#d9487f', '#ff7ab8', '#ffc2de'], { deep: 4, shine: 2 }); part(sided(poly([[-2, 100], [-8, 102], [-18, 130], [-7, 126]]), s), ['#d9487f', '#ff7ab8', '#ffc2de'], { deep: 2 }); }
+      part(oval(0, 98, 7, 7), ['#d9a441', '#ffd36b', '#fff0c0'], { deep: 2, shine: 1 }); // a bell. You will hear him coming.
+      patch(tube([[-4, 100, 0.8], [4, 100, 0.8]]), '#8a5a1f');
     },
   },
 };

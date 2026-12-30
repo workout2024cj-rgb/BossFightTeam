@@ -118,72 +118,63 @@ export function buildWoods() {
   return canvas;
 }
 
-export function buildBrunch() {
-  const stage = createStage('#3b2a4a');
+export function buildCafe() {
+  const stage = createStage('#4a2c48');
   const { canvas, ctx, rect, box, blend, pool } = stage;
-  rect(0, 0, width, 66, '#ff97a8');
-  blend([255, 236, 184], (x, y) => y / 66, { area: [0, 0, width, 66], steps: 8 });
-  pool(60, 40, 90, 44, [255, 246, 214], 0.7, { area: [0, 0, 160, 66] });
-  disc(ctx, 60, 40, 15, '#fff8e2');
-  // Two rows of city. The lit windows are in ambience.js.
-  for (let i = 0; i < 24; i++) { const h = 22 + ((i * 17) % 21); rect(i * 21 - 4, 64 - h, 17, h, '#ecaeb0'); if (i % 4 === 0) rect(i * 21 + 4, 58 - h, 1, 6, '#ecaeb0'); }
-  for (const [x, w, h, c] of SKYLINE) {
-    rect(x, 64 - h, w, h, c ? '#c47f9b' : '#dc97a4');
-    rect(x, 64 - h, w, 1, '#f3bdbb'); rect(x, 64 - h, 1, h, '#eaa9b0');
-    for (let wy = 66 - h; wy < 60; wy += 5) for (let wx = x + 3; wx < x + w - 3; wx += 5) rect(wx, wy, 2, 2, c ? WINDOW_COLORS[0] : WINDOW_COLORS[1]);
-  }
-  // Railing, tables, umbrellas and a sign with rules
-  rect(0, 52, width, 2, '#f7f1ff'); rect(0, 54, width, 1, '#b9a4c9');
-  for (let x = 4; x < width; x += 9) rect(x, 54, 1, 8, '#e3d8ee');
-  const table = (x, c) => {
-    rect(x + 11, 30, 2, 32, '#f7f1ff');
-    for (let i = 0; i < 9; i++) for (let k = -i * 2; k <= i * 2; k++) rect(x + 12 + k, 24 + i, 1, 1, Math.floor((k + 40) / Math.max(1, i * 0.8)) % 2 ? c : '#ffffff');
-    rect(x - 5, 33, 34, 1, '#a8638a');
-    box(x, 52, 25, 3, '#ffffff'); rect(x, 54, 25, 1, '#d8c5dd');
-    rect(x + 4, 48, 3, 4, '#ffb347'); rect(x + 16, 47, 4, 5, '#a8703f'); rect(x + 9, 50, 5, 2, '#9ccc4f');
-  };
-  table(26, '#ff7ab8'); table(74, '#5cc8ff'); table(396, '#ff7ab8'); table(436, '#8fe08a');
-  box(228, 44, 66, 14, '#33283f'); rect(228, 44, 66, 1, '#6a5480');
-  drawText(ctx, 'Mimosas: yes', 261, 48, '#ffe08a', CENTER);
-  for (const x of [186, 330]) { box(x, 52, 14, 10, '#c9705a'); rect(x, 52, 14, 2, '#e8937c'); for (let i = 0; i < 6; i++) disc(ctx, x + 1 + i * 2.4 | 0, 48 - (i % 3) * 3, 3, i % 2 ? '#4f9d6a' : '#69bb7c'); rect(x + 5, 42, 3, 3, '#ff7ab8'); rect(x + 10, 46, 2, 2, '#ffe08a'); }
+  const heart = (x, y, c) => { rect(x, y, 2, 1, c); rect(x + 3, y, 2, 1, c); rect(x, y + 1, 5, 1, c); rect(x + 1, y + 2, 3, 1, c); rect(x + 2, y + 3, 1, 1, c); };
+  // Striped wallpaper with hearts, and white panels
+  for (let x = 0; x < width; x += 12) { rect(x, 0, 6, 52, '#f7a8c8'); rect(x + 6, 0, 6, 52, '#f29bbf'); }
+  for (let y = 4; y < 48; y += 11) for (let x = (y % 2) * 12; x < width; x += 24) heart(x, y, '#ffc6dc');
+  rect(0, 50, width, 2, '#ffffff'); rect(0, 52, width, 14, '#f6e6f0'); rect(0, 64, width, 2, '#c9a6c4');
+  for (let x = 6; x < width; x += 24) { rect(x, 54, 18, 1, '#d8bfd4'); rect(x, 54, 1, 9, '#d8bfd4'); rect(x + 17, 55, 1, 8, '#ffffff'); rect(x, 62, 18, 1, '#ffffff'); }
 
-  // Tiled terrace in the last sun, with the shadows of the railing
-  stage.floor('#5f5475', ['#584d6d', '#675c7e']);
-  for (let y = top, r = 0; y < bottom; y += 20, r++) {
-    for (let x = left - 14 + (r % 2) * 14, k = r; x < right; x += 28, k++) {
-      const from = Math.max(left, x);
-      if ((k * 7 + r * 3) % 5 < 2) rect(from, y, Math.min(right, x + 28) - from, 20, (k * 7 + r * 3) % 5 ? '#645979' : '#5a4f70');
-      if (x > left) { rect(x, y, 1, 20, '#4f4463'); rect(x + 1, y + 1, 1, 19, '#6c6184'); }
-    }
-    rect(left, y, FLOOR_WIDTH, 1, '#4f4463'); rect(left, y + 1, FLOOR_WIDTH, 1, '#6c6184');
+  // A cake counter with an espresso machine
+  box(10, 40, 92, 25, '#a8607c'); rect(10, 40, 92, 3, '#ffe3ee'); rect(10, 43, 92, 1, '#7c4460');
+  box(14, 45, 60, 16, '#ffe9c8'); rect(14, 53, 60, 1, '#c9a27a');
+  for (let i = 0; i < 6; i++) { const x = 17 + i * 10; rect(x, 48, 7, 3, '#fff6fa'); rect(x, 51, 7, 2, ['#e88aa8', '#a8703f', '#9ccc7f'][i % 3]); rect(x + 3, 46, 2, 2, '#e5263c'); rect(x + 1, 56, 5, 4, ['#ffd24a', '#ffb3d4', '#c98a4c'][i % 3]); rect(x + 1, 56, 5, 1, '#ffffff'); }
+  rect(15, 46, 1, 14, '#ffffff');
+  box(80, 27, 18, 13, '#c4c9d6'); rect(80, 27, 18, 2, '#ffffff'); rect(83, 32, 4, 4, '#2b2640'); rect(91, 32, 4, 4, '#2b2640'); rect(84, 37, 3, 3, '#ffffff'); rect(92, 37, 3, 3, '#ffffff');
+  // The menu. There is one real item.
+  box(18, 6, 56, 28, '#33283f'); rect(18, 6, 56, 1, '#6a5480');
+  drawText(ctx, 'Omurice 24', 46, 10, '#ffe08a', CENTER);
+  drawText(ctx, 'Latte 18', 46, 18, '#ffffff', CENTER);
+  drawText(ctx, 'Nyaa 10 ea.', 46, 26, '#ff9fcb', CENTER);
+  // Window with the evening outside
+  box(112, 8, 34, 34, '#ffffff'); rect(114, 10, 30, 30, '#6a4a98');
+  blend([255, 170, 150], (x, y) => (y - 10) / 34, { area: [114, 10, 30, 30], steps: 6 });
+  for (const [x, h] of [[114, 9], [121, 14], [129, 7], [136, 12]]) { rect(x, 40 - h, 8, h, '#4a2c5a'); rect(x + 2, 42 - h, 2, 2, '#ffd36b'); }
+  rect(128, 10, 2, 30, '#ffffff'); rect(114, 24, 30, 2, '#ffffff');
+  for (const x of [110, 141]) { rect(x, 6, 7, 38, '#ff7ab8'); rect(x + 2, 6, 1, 38, '#ffa8d0'); }
+  // Two tables, each with a regular
+  const plush = (x, y, c, dark) => { rect(x, y, 10, 9, OUTLINE); rect(x + 1, y + 1, 8, 7, c); for (const e of [0, 7]) { rect(x + e, y - 3, 3, 4, OUTLINE); rect(x + e + 1, y - 1, 1, 2, dark); } rect(x + 3, y + 3, 1, 2, OUTLINE); rect(x + 6, y + 3, 1, 2, OUTLINE); rect(x + 4, y + 5, 2, 1, dark); };
+  for (const [x, c, d] of [[338, '#ffffff', '#ff9fcb'], [388, '#8a8398', '#ffb3d4']]) {
+    plush(x + 13, 38, c, d);
+    box(x, 47, 36, 4, '#ffffff'); rect(x, 50, 36, 2, '#ffc6dc'); for (let i = 1; i < 36; i += 4) rect(x + i, 52, 2, 2, '#ffc6dc');
+    rect(x + 16, 51, 4, 13, '#c98a9c'); rect(x + 10, 63, 16, 2, '#a8607c');
+    rect(x + 4, 43, 5, 4, '#ffffff'); rect(x + 4, 43, 5, 1, '#b98050'); rect(x + 25, 45, 8, 2, '#ffd24a'); rect(x + 28, 44, 2, 1, '#e5263c');
   }
-  pool(110, 60, 240, 130, [255, 178, 140], 0.36);
-  blend([255, 199, 156], (x, y) => 0.36 * (1 - (y - top) / 30));
-  blend([70, 52, 92], (x, y) => ((x + (y - top) * 0.7) % 27 < 3 && y < top + 34 ? 0.3 * (1 - (y - top) / 34) : 0));
-  stage.corners([38, 22, 58], 0.5);
-  for (const x of [0, right + 4]) { rect(x, top, 12, 206, '#4a3860'); for (let y = top; y < 250; y += 24) { disc(ctx, x + 6, y + 14, 5, '#2f5e48'); disc(ctx, x + 4, y + 12, 3, '#4f9d6a'); rect(x + 7, y + 11, 2, 2, y % 48 ? '#ff7ab8' : '#ffe08a'); } }
-  for (const [x, y, c] of [[22, 222, '#ff7ab8'], [450, 90, '#ffe08a'], [446, 226, '#ff7ab8'], [20, 98, '#ffe08a'], [40, 236, '#ffffff'], [430, 238, '#ffffff']]) { rect(x, y, 3, 2, c); rect(x + 5, y + 3, 2, 2, c); rect(x - 2, y + 4, 2, 1, c); } // confetti from earlier. It was a big morning.
-  stage.frame('#3a2f4c');
-  findWindows(ctx);
+  // Shelf of trophies: a photo of the werewolf, a dumbbell, a controller
+  box(434, 24, 38, 3, '#a8607c');
+  box(438, 13, 9, 10, '#ffd36b'); rect(440, 15, 5, 6, '#6e5240'); rect(441, 17, 1, 1, '#ffd84a'); rect(443, 17, 1, 1, '#ffd84a');
+  rect(452, 18, 3, 6, '#3a3a4a'); rect(455, 20, 4, 2, '#9aa3ba'); rect(459, 18, 3, 6, '#3a3a4a'); rect(465, 20, 6, 4, '#22212d');
+  box(436, 34, 34, 11, '#ffffff'); drawText(ctx, 'No wolves', 453, 37, '#c2374a', CENTER);
+  for (const x of [156, 318]) { box(x, 54, 11, 9, '#ffffff'); rect(x, 56, 11, 1, '#ff9fcb'); for (let i = 0; i < 5; i++) disc(ctx, x + 1 + i * 2, 50 - (i % 3) * 3, 3, i % 2 ? '#4f9d6a' : '#69bb7c'); rect(x + 3, 44, 3, 3, '#ff7ab8'); rect(x + 7, 48, 3, 3, '#ffffff'); }
+
+  // Checkered floor, mopped this morning. It never looks away from the markers.
+  stage.floor('#6b5273', ['#634b6b', '#745a7c']);
+  for (let y = top, r = 0; y < bottom; y += 20, r++) for (let x = left, k = r; x < right; x += 20, k++) {
+    const w = Math.min(20, right - x);
+    const h = Math.min(20, bottom - y);
+    if (k % 2) rect(x, y, w, h, '#594463');
+    rect(x, y, w, 1, k % 2 ? '#644d6e' : '#7a6083'); rect(x, y, 1, h, k % 2 ? '#644d6e' : '#7a6083');
+    if ((k * 7 + r * 5) % 11 === 0) heart(x + 8, y + 8, k % 2 ? '#6b5273' : '#7f6488');
+  }
+  pool(130, top + 6, 70, 60, [255, 178, 170], 0.3);
+  pool(240, 150, 190, 90, [255, 190, 214], 0.16);
+  blend([255, 199, 220], (x, y) => 0.3 * (1 - (y - top) / 26));
+  stage.corners([44, 18, 52], 0.5);
+  for (const x of [0, right + 4]) { rect(x, top, 12, 206, '#a8607c'); for (let y = top; y < 262; y += 12) { rect(x, y, 12, 6, '#c2788f'); if (y % 24 < 12) heart(x + 3, y + 7, '#ffc6dc'); } }
+  for (const [x, y, c] of [[22, 222, '#ff9fcb'], [450, 90, '#ffffff'], [446, 226, '#ff9fcb'], [20, 98, '#ffffff'], [40, 238, '#ffd24a'], [430, 238, '#ffffff']]) { rect(x, y, 3, 2, c); rect(x + 5, y + 3, 2, 2, c); } // a cake was dropped here
+  stage.frame('#4a2c48');
   return canvas;
 }
-
-// Windows that nothing stands in front of. ambience.js switches their lights on and off.
-export const cityWindows = [];
-const WINDOW_COLORS = ['#b06f8f', '#c98796'];
-
-function findWindows(ctx) {
-  const wanted = WINDOW_COLORS.map((c) => parseInt(c.slice(1), 16));
-  const { data } = ctx.getImageData(0, 0, width, 60);
-  const shows = (x, y) => { const i = (y * width + x) * 4; return x < width && wanted.includes(data[i] << 16 | data[i + 1] << 8 | data[i + 2]); };
-  cityWindows.length = 0;
-  for (const [x, w, h] of SKYLINE) for (let wy = 66 - h; wy < 50; wy += 5) for (let wx = x + 3; wx < x + w - 3; wx += 5) {
-    if (shows(wx, wy) && shows(wx + 1, wy + 1)) cityWindows.push([wx, wy]);
-  }
-}
-
-// Each building is [x, width, height, dark]
-const SKYLINE = [
-  [0, 26, 26, 0], [24, 18, 38, 1], [44, 30, 20, 0], [76, 16, 33, 1], [150, 24, 24, 0], [176, 18, 36, 1], [198, 34, 18, 0], [236, 20, 31, 1], [258, 28, 22, 0],
-  [290, 16, 40, 1], [310, 30, 25, 0], [344, 22, 34, 1], [370, 26, 20, 0], [398, 18, 44, 1], [420, 32, 28, 0], [454, 26, 37, 1],
-];

@@ -47,25 +47,16 @@ export const squirrel = ({ s = 1, nut = true, headset = false, tint, rim } = {})
   for (const [a, b] of [[-14, -8], [10, 2]]) part(tube([[a, -26, 3.4], [b, -20, 3]]), RUST, { deep: 1.5 });
 }));
 
-export const glass = (s = 1) => keep(`mimosa/${s}`, () => sculpt(Math.round(50 * s), Math.round(100 * s), { origin: [25 * s, 92 * s], scale: s }, ({ part, patch }) => {
-  part(oval(0, 0, 14, 4), ['#b9c6dd', '#e4edf9', '#ffffff'], { deep: 2 });
-  part(tube([[0, -2, 1.8], [0, -34, 1.8]]), ['#b9c6dd', '#e4edf9', '#ffffff'], { deep: 1 });
-  part(blob([[-9, -84], [9, -84], [13, -60], [8, -38], [0, -33], [-8, -38], [-13, -60]]), ['#b9c6dd', '#dbe7f7', '#ffffff'], { deep: 3, shine: 2 });
-  patch(blob([[-11, -72], [11, -72], [12, -58], [7, -40], [0, -36], [-7, -40], [-12, -58]]), '#ffb347');
-  patch(blob([[-11, -72], [11, -72], [11, -66], [-11, -66]]), '#ffd98a');
-  for (const [x, y] of [[-4, -50], [3, -58], [5, -46], [-6, -62]]) patch(oval(x, y, 1.2, 1.2), '#fff3cf');
-  part(oval(12, -82, 8, 8), ['#e07a1f', '#ff9b3d', '#ffc27a'], { deep: 2 });
-  patch(oval(12, -82, 5, 5), '#ffd98a');
-}));
-
-export const coffee = (s = 1) => keep(`coffee/${s}`, () => sculpt(Math.round(60 * s), Math.round(110 * s), { origin: [30 * s, 100 * s], scale: s }, ({ part, patch }) => {
-  part(tube([[2, -50, 2], [10, -92, 2]]), ['#c2486f', '#ff7ab8', '#ffc2de'], { deep: 1 });
-  part(poly([[-18, -62], [18, -62], [13, 0], [-13, 0]]), ['#b9a08c', '#d9c4b0', '#f4e8dc'], { deep: 4, shine: 3 });
-  patch(poly([[-16, -50], [16, -50], [12, -2], [-12, -2]]), '#a8703f');
-  patch(poly([[-16, -50], [16, -50], [15, -40], [-15, -36]]), '#e0b98c');
-  for (const [x, y] of [[-8, -44], [4, -46], [0, -34]]) patch(poly([[x - 4, y - 4], [x + 4, y - 5], [x + 5, y + 4], [x - 4, y + 4]]), '#f4e8dc');
-  part(blob([[-20, -66], [20, -66], [21, -60], [-21, -60]]), ['#d8e4f0', '#ffffff', '#ffffff'], { deep: 1 });
-  part(oval(0, -22, 8, 8), ['#d9487f', '#ff7ab8', '#ffc2de'], { deep: 2 });
+// A latte with a cat in the foam
+export const latte = (s = 1) => keep(`latte/${s}`, () => sculpt(Math.round(100 * s), Math.round(80 * s), { origin: [46 * s, 62 * s], scale: s }, ({ part, patch }) => {
+  part(tube([[26, -34, 4], [40, -30, 4.4], [38, -14, 4.4], [22, -10, 4]]), ['#d8c5dd', '#ffffff', '#ffffff'], { deep: 2 });
+  part(oval(0, 4, 38, 9), ['#d8a8c0', '#ffd6e6', '#ffffff'], { deep: 3 });
+  part(blob([[-30, -40], [30, -40], [26, -10], [12, 4], [-12, 4], [-26, -10]]), ['#d8c5dd', '#fff6fa', '#ffffff'], { deep: 6, shine: 4 });
+  part(oval(0, -40, 30, 9), ['#d8c5dd', '#ffffff', '#ffffff'], { deep: 1 });
+  patch(oval(0, -39, 26, 7), '#b98050');
+  patch(oval(0, -39, 11, 5), '#fff0dc');
+  for (const k of [-1, 1]) { patch(poly([[k * 3, -42], [k * 9, -47], [k * 10, -40]]), '#fff0dc'); patch(oval(k * 4, -39, 1.3, 1.1), '#6b3f28'); }
+  part(blob([[0, -8], [-9, -18], [-6, -25], [0, -21], [6, -25], [9, -18]]), ['#d9487f', '#ff7ab8', '#ffc2de'], { deep: 2 });
 }));
 
 export const tennisBall = (s = 1) => keep(`ball/${s}`, () => sculpt(Math.round(40 * s), Math.round(40 * s), { scale: s }, ({ part, patch }) => {

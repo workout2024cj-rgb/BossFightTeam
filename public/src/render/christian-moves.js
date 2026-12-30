@@ -116,7 +116,7 @@ export const MOVES = {
       const hand = across ? [-9, -34] : [13, -30];
       return {
         back: false, face: 'smirk', right: hand, left: [-14, -18], lean: across ? -3 : 0,
-        front(ctx) { for (let i = -1; i < 2; i++) P.drawFan(ctx, hand[0], hand[1], (across ? -2.4 : -0.9) + i * 0.5, 0.35 + progress * 0.2, CONFIG.boss.attacks.fans.radius + 4); },
+        front(ctx) { for (let i = 2; i >= 0; i--) P.drawOmurice(ctx, hand[0] + i * 3, hand[1] - 6 - i * 6, 9, progress * 6 + i); },
       };
     },
 
