@@ -240,22 +240,23 @@ export const CONFIG = {
         label: 'Lag Spike', color: 'orange',
         windup: 0.8, nextWindup: 0.62, freezeWindup: 1.05, freezeChance: 0.35, // the last blink sometimes hangs
         lock: 0.32, follow: 150, beside: 26, // the marker stops following this long before he appears
-        active: 0.08, radius: 42, damage: 18, stagger: 25, hits: 3, enragedHits: 4, punish: 1.0,
+        active: 0.08, radius: 42, damage: 20, stagger: 25, hits: 3, enragedHits: 4, punish: 1.0,
       },
       cans: {
         label: 'Energy Drinks', color: 'red',
-        windup: 0.65, every: 0.36, count: 5, air: 0.9, radius: 25, damage: 16, punish: 1.5,
+        windup: 0.65, every: 0.36, count: 5, air: 0.9, radius: 25, damage: 16, punish: 1.0,
+        perThrow: 2, apart: 40, // together, two players get one at once, or one between them if they stand this close
         puddle: { life: 5, slow: 0.55 }, // walking speed in it, as a fraction
       },
       // The Alpha's
       slam: {
         label: 'Deadlift', color: 'red',
-        windup: 0.95, nextWindup: 0.8, travel: 0.4, lanes: 5, spread: 0.56, halfWidth: 8, damage: 30, punish: 1.3,
+        windup: 0.95, nextWindup: 0.8, speed: 560, lanes: 5, spread: 0.56, halfWidth: 8, damage: 30, punish: 1.3,
       },
       flex: {
         label: 'Flex', color: 'orange',
         windup: 0.8, nextWindup: 0.55, heldWindup: 0.95, heldChance: 0.4,
-        active: 0.08, radius: 74, damage: 28, stagger: 38, pulses: 2, enragedPulses: 3, punish: 1.0,
+        active: 0.08, radius: 74, damage: 30, stagger: 38, pulses: 2, enragedPulses: 3, punish: 1.0,
       },
       // Not an attack: it is a gift, if you reach him in time.
       protein: {
@@ -276,6 +277,7 @@ export const CONFIG = {
       moon: {
         label: 'Moonbeams', color: 'red',
         windup: 1.25, duration: 4.2, halfWidth: 13, spacing: 118, speed: 48, damage: 18, punish: 1.2,
+        strideSpeed: 140, // he climbs to the back wall to howl, out of everyone's way
       },
       // The best friend's
       fans: {
@@ -289,7 +291,7 @@ export const CONFIG = {
       tea: {
         label: 'Spill the Tea', color: 'red',
         windup: 1.0, duration: 4.4, ramp: 0.5, spinSpeed: 1.15, streams: 2, enragedStreams: 3,
-        length: 160, halfWidth: 8, damage: 18, punish: 1.4,
+        length: 160, halfWidth: 8, damage: 21, punish: 1.4,
         wallGap: 58, strideSpeed: 110, // he steps this far away from the walls first, so nobody is trapped
       },
       // Only inside the frame is safe when it flashes.
@@ -363,28 +365,28 @@ export const CONFIG = {
   fights: {
     cameron: { name: 'Drama King Cameron', maxHp: 1500, healthPerExtra: 0.6, damagePerExtra: 0, encore: true },
     chud: {
-      name: 'Christian the Chud', maxHp: 1450,
+      name: 'Christian the Chud', maxHp: 1500,
       weights: {
         close: { mic: 3, lag: 4, cans: 3, note: 1, bingus: 1, entrance: 0.8 },
         far: { mic: 1, lag: 4, cans: 4, note: 1, bingus: 2, entrance: 1.6 },
       },
     },
     alpha: {
-      name: 'Christian the Alpha', maxHp: 1930, speed: 1.12, healthPerExtra: 0.85, damagePerExtra: 0.18,
+      name: 'Christian the Alpha', maxHp: 2000, speed: 1.12, healthPerExtra: 0.75, damagePerExtra: 0.2,
       weights: {
         close: { mic: 3, flex: 5, slam: 4, sandbags: 1, entrance: 1, protein: 0.9 },
         far: { mic: 1.2, flex: 0.8, slam: 5, sandbags: 1.4, entrance: 2, protein: 1.5 },
       },
     },
     wolf: {
-      name: 'Christian the Werewolf', maxHp: 1230, speed: 1.08, ball: true, healthPerExtra: 0.95, damagePerExtra: 0.22,
+      name: 'Christian the Werewolf', maxHp: 1230, speed: 1.08, ball: true, healthPerExtra: 0.85, damagePerExtra: 0.24,
       weights: {
         close: { mic: 3, dig: 4, moon: 3, pounce: 2, note: 0.8, entrance: 0.8 },
         far: { mic: 1, dig: 4, moon: 3.5, pounce: 3, note: 1, entrance: 1.4 },
       },
     },
     bestie: {
-      name: 'Christian, Your Best Friend', maxHp: 1500, healPunish: 0, healthPerExtra: 0.65, damagePerExtra: 0.08,
+      name: 'Christian, Your Best Friend', maxHp: 1540, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
       weights: {
         close: { mic: 3, tea: 4, fans: 3, photo: 1.8, note: 0.8, entrance: 0.8 },
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },

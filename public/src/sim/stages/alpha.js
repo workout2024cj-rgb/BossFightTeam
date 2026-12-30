@@ -77,7 +77,7 @@ function crackFan(world, boss, middle, lanes, windup) {
   for (let i = 0; i < lanes; i++) {
     const angle = middle + (i - (lanes - 1) / 2) * SLAM.spread;
     const length = wallDistance(boss, angle, 0);
-    world.cracks.push({ x: boss.x, y: boss.y, angle, length, halfWidth: SLAM.halfWidth, time: 0, warning, travel: SLAM.travel, done: [] });
+    world.cracks.push({ x: boss.x, y: boss.y, angle, length, halfWidth: SLAM.halfWidth, time: 0, warning, travel: Math.max(TICK, length / SLAM.speed), done: [] });
   }
 }
 

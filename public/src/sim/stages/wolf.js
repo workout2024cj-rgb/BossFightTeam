@@ -92,9 +92,10 @@ export const wolfAttacks = {
       raiseBeams(world, boss, target);
       return { phase: 'windup', windup: MOON.windup };
     },
-    step(world, boss) {
+    step(world, boss, target, dt) {
       const a = boss.attack;
       if (a.phase === 'windup') {
+        boss.y = Math.max(CONFIG.arena.top + CONFIG.boss.bodyRadius, boss.y - MOON.strideSpeed * dt);
         if (a.time < a.windup) return;
         Object.assign(a, { phase: 'active', time: 0 });
         world.events.push({ type: 'moonRise', x: boss.x, y: boss.y });
