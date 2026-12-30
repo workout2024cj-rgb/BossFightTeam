@@ -2,14 +2,12 @@
 // around Cameron: close enough to tempt them into attacking, never close for long.
 
 import { CONFIG, TICK } from '../config.js';
-import { drainPlayer } from './combat.js';
+import { drainPlayer, living } from './combat.js';
 import { angleTo, clamp, distance, keepInArena } from './geometry.js';
 import { random } from './random.js';
 
 const M = CONFIG.boss.attacks.monologue;
 const L = M.light;
-
-const living = (world) => world.players.filter((p) => p.state !== 'dead');
 
 // `speed` is how fast Cameron's clock runs, so a hurried wind-up still leaves time to walk.
 export function createSpotlight(world, boss, speed) {

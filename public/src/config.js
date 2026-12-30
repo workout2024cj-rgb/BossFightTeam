@@ -72,6 +72,13 @@ export const CONFIG = {
 
     heal: { charges: 3, amount: 40, duration: 1.0, walk: 0.35 },
 
+    // The reward for a last-moment dodge: the next light attack flies at him.
+    counter: {
+      time: 0.9, reach: 130, stopAt: 26, // dashes up to `reach` pixels, and stops this far from him
+      damage: 55, stagger: 16, windup: 0.14, active: 0.08, recovery: 0.3, cancelAfter: 0.1, range: 42, halfAngle: 1.3,
+      safe: 0.24, // invincible while flying in
+    },
+
     hurt: { flinch: 0.25, invincible: 0.5, knockback: 190 },
 
     // Bowing at Cameron: helpless while it lasts, adored if it works.
@@ -81,9 +88,11 @@ export const CONFIG = {
   // Playing together. None of this touches a solo fight.
   coop: {
     maxPlayers: 4,
-    healthPerExtra: 0.6, // he gets this much more health for each player after the first
+    healthPerExtra: 0.8, // he gets this much more health for each player after the first
+    damagePerExtra: 0.15, // and hits this much harder, because friends pick each other up
     otherTarget: 0.4, // chance that he goes for someone other than the nearest player
     revive: { reach: 28, duration: 2, health: 50, safe: 1.5, hype: 20 },
+    highFive: { reach: 34, heal: 12, hype: 20, cooldown: 12 },
     beaten: 1.7, // seconds in the room after a win or a wipe, before moving on
     skipDelay: 0.6, // a scene can't be skipped by the click that started it
   },
@@ -226,7 +235,30 @@ export const CONFIG = {
           orbit: 66, sway: 24, swaySpeed: 1.5, ahead: 0.7, turnBackChance: 0.4, // how it wanders
         },
       },
-      // The Alpha's. Not an attack: it is a gift, if you reach him in time.
+      // The Chud's
+      lag: {
+        label: 'Lag Spike', color: 'orange',
+        windup: 0.8, nextWindup: 0.62, freezeWindup: 1.05, freezeChance: 0.35, // the last blink sometimes hangs
+        lock: 0.32, follow: 150, beside: 26, // the marker stops following this long before he appears
+        active: 0.08, radius: 42, damage: 20, stagger: 25, hits: 3, enragedHits: 4, punish: 1.0,
+      },
+      cans: {
+        label: 'Energy Drinks', color: 'red',
+        windup: 0.65, every: 0.36, count: 5, air: 0.9, radius: 25, damage: 16, punish: 1.0,
+        perThrow: 2, apart: 40, // together, two players get one at once, or one between them if they stand this close
+        puddle: { life: 5, slow: 0.55 }, // walking speed in it, as a fraction
+      },
+      // The Alpha's
+      slam: {
+        label: 'Deadlift', color: 'red',
+        windup: 0.95, nextWindup: 0.8, speed: 560, lanes: 5, spread: 0.56, halfWidth: 8, damage: 30, punish: 1.3,
+      },
+      flex: {
+        label: 'Flex', color: 'orange',
+        windup: 0.8, nextWindup: 0.55, heldWindup: 0.95, heldChance: 0.4,
+        active: 0.08, radius: 74, damage: 30, stagger: 38, pulses: 2, enragedPulses: 3, punish: 1.0,
+      },
+      // Not an attack: it is a gift, if you reach him in time.
       protein: {
         label: 'Protein', color: 'green',
         windup: 2.1, spillDamage: 60, spillStun: 2.2, heal: 90, drama: 40, punish: 0.4,
@@ -237,7 +269,32 @@ export const CONFIG = {
         windup: 0.85, nextWindup: 0.62, lock: 0.26, air: 0.24, radius: 27, damage: 26,
         leaps: 2, enragedLeaps: 3, punish: 1.2,
       },
-      // The best friend's. Only inside the frame is safe when it flashes.
+      dig: {
+        label: 'Dig', color: 'red',
+        windup: 0.5, nextWindup: 0.3, chaseSpeed: 135, under: [0.6, 1.5], // at least and at most this long below
+        rise: 0.62, active: 0.1, radius: 32, damage: 24, digs: 2, enragedDigs: 3, dizzy: 2.1,
+      },
+      moon: {
+        label: 'Moonbeams', color: 'red',
+        windup: 1.25, duration: 4.2, halfWidth: 13, spacing: 118, speed: 48, damage: 18, punish: 1.2,
+        strideSpeed: 140, // he climbs to the back wall to howl, out of everyone's way
+      },
+      // The best friend's
+      fans: {
+        label: 'Fan Throw', color: 'orange',
+        windup: 0.75, every: 0.22, count: 3, spread: 0.42, speed: 215, radius: 9, damage: 14,
+        out: [0.4, 0.85], past: 24, // flies this far past the target before it turns
+        turn: 4, tighten: 6, catchAt: 14, // turning speed on the way back, and how fast that grows
+        lock: 0.25, stagger: 14, // for the parry; when it hits him:
+        reflectSpeed: 330, reflectDamage: 30, reflectStagger: 11, punish: 1.0,
+      },
+      tea: {
+        label: 'Spill the Tea', color: 'red',
+        windup: 1.0, duration: 4.4, ramp: 0.5, spinSpeed: 1.15, streams: 2, enragedStreams: 3,
+        length: 160, halfWidth: 8, damage: 21, punish: 1.4,
+        wallGap: 58, strideSpeed: 110, // he steps this far away from the walls first, so nobody is trapped
+      },
+      // Only inside the frame is safe when it flashes.
       photo: {
         label: 'Group Photo', color: 'red',
         windup: 1.7, nextWindup: 1.35, active: 0.12, damage: 22, shots: 2, enragedShots: 3,
@@ -245,6 +302,17 @@ export const CONFIG = {
         reaction: 0.5, // spare time for the player who has furthest to walk, playing together
       },
     },
+  },
+
+  // One lies on the floor now and then. Walk over it to pocket it, Q uses it.
+  items: {
+    first: [9, 13], every: [16, 22], life: 11, pickup: 14,
+    clear: 60, // distance from everyone when it appears
+    perExtraPlayer: 0.35, // together they come this much more often for each extra player
+    kinds: { pizza: 1, preworkout: 1, airhorn: 1 }, // how likely
+    pizza: { heal: 30 },
+    preworkout: { time: 6, walk: 1.25 },
+    airhorn: { stun: 1.3, stagger: 20 },
   },
 
   // The werewolf's one weakness. Walk over it to throw it.
@@ -264,6 +332,7 @@ export const CONFIG = {
     leapLength: 82,
     halfWidth: 7,
     rest: 0.8,
+    fleeSpeed: 190,
   },
 
   hitStop: { light: 0.06, heavy: 0.12, parry: 0.12, hurt: 0.08 },
@@ -294,33 +363,33 @@ export const CONFIG = {
   // Who you can fight. All share the numbers above; what is listed here is different.
   // `weights` is how likely each attack is by distance.
   fights: {
-    cameron: { name: 'Drama King Cameron', maxHp: 1500, encore: true },
+    cameron: { name: 'Drama King Cameron', maxHp: 1500, healthPerExtra: 0.6, damagePerExtra: 0, encore: true },
     chud: {
       name: 'Christian the Chud', maxHp: 1500,
       weights: {
-        close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2 },
-        far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4 },
+        close: { mic: 3, lag: 4, cans: 3, note: 1, bingus: 1, entrance: 0.8 },
+        far: { mic: 1, lag: 4, cans: 4, note: 1, bingus: 2, entrance: 1.6 },
       },
     },
     alpha: {
-      name: 'Christian the Alpha', maxHp: 1450,
+      name: 'Christian the Alpha', maxHp: 2000, speed: 1.12, healthPerExtra: 0.75, damagePerExtra: 0.2,
       weights: {
-        close: { mic: 6, note: 2.5, sandbags: 1.5, entrance: 1.2, protein: 1.6 },
-        far: { mic: 2, note: 2, sandbags: 2.5, entrance: 4, protein: 2.5 },
+        close: { mic: 3, flex: 5, slam: 4, sandbags: 1, entrance: 1, protein: 0.9 },
+        far: { mic: 1.2, flex: 0.8, slam: 5, sandbags: 1.4, entrance: 2, protein: 1.5 },
       },
     },
     wolf: {
-      name: 'Christian the Werewolf', maxHp: 1200, speed: 1.08, ball: true,
+      name: 'Christian the Werewolf', maxHp: 1230, speed: 1.08, ball: true, healthPerExtra: 0.85, damagePerExtra: 0.24,
       weights: {
-        close: { mic: 6, note: 2, pounce: 3, entrance: 1.2 },
-        far: { mic: 2, note: 2, pounce: 5, entrance: 3 },
+        close: { mic: 3, dig: 4, moon: 3, pounce: 2, note: 0.8, entrance: 0.8 },
+        far: { mic: 1, dig: 4, moon: 3.5, pounce: 3, note: 1, entrance: 1.4 },
       },
     },
     bestie: {
-      name: 'Christian, Your Best Friend', maxHp: 1500, healPunish: 0,
+      name: 'Christian, Your Best Friend', maxHp: 1540, healPunish: 0, healthPerExtra: 0.7, damagePerExtra: 0.1,
       weights: {
-        close: { mic: 6, note: 2, sandbags: 1.2, photo: 2.5, entrance: 1.2 },
-        far: { mic: 2, note: 2, sandbags: 1.5, photo: 3.5, entrance: 3 },
+        close: { mic: 3, tea: 4, fans: 3, photo: 1.8, note: 0.8, entrance: 0.8 },
+        far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },
       },
     },
   },

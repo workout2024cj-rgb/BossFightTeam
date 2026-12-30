@@ -11,11 +11,28 @@ const H = CONFIG.crowd;
 // Dead, pretending to be dead, or bowing about it.
 export const isOffstage = (boss) => ['dead', 'fakeDeath', 'encore'].includes(boss.state);
 
+export const living = (world) => world.players.filter((p) => p.state !== 'dead');
+
+// Together, attacks with several blows go round the team: his target first, then the others in turn.
+export function inTurn(world, target, index) {
+  const alive = living(world);
+  return alive[(Math.max(0, alive.indexOf(target)) + index) % alive.length] ?? target;
+}
+
+// Who this blow is for, even once he is down, so its marker never jumps to someone else.
+export const preyOf = (world, boss, target) => world.players.find((p) => p.id === boss.attack.prey) ?? target;
+
 export const isInvincible = (p) =>
   p.state === 'dead' || p.safeTicks > 0 ||
   (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.invincible));
 
 export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window);
+
+// Not while he is dead, or digging.
+const canBeHit = (boss) => !isOffstage(boss) && !boss.under && boss.hp > 0;
+
+// How much tougher he gets for each player after the first. Cameron has numbers of his own.
+export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`] ?? CONFIG.coop[`${what}PerExtra`];
 
 // One player's hit must not stop time for the others.
 export function freeze(world, seconds) {
@@ -67,6 +84,7 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       if (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.lastMoment)) {
         addDrama(world, B.drama.onLastMomentDodge);
         addHype(world, p, H.lastMomentDodge);
+        p.counterTicks = toTicks(P.counter.time);
         world.events.push({ type: 'lastMomentDodge', player: p.id, x: p.x, y: p.y });
       }
     } else {
@@ -76,7 +94,16 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
   return parried;
 }
 
-function hurtPlayer(world, p, damage, from) {
+// For attacks that stay: whoever is still inside when his roll or his safe moment ends is hit after all.
+export function hitWhileInside(world, attack, shape, options) {
+  attack.done = living(world)
+    .filter((p) => attack.done.includes(p.id) && isInvincible(p) && touches(shape, p.x, p.y, P.hurtRadius))
+    .map((p) => p.id);
+  return hitPlayers(world, attack, shape, options);
+}
+
+function hurtPlayer(world, p, amount, from) {
+  const damage = Math.round(amount * (1 + (world.players.length - 1) * extraPer(world.fight, 'damage')));
   p.hp = Math.max(0, p.hp - damage);
   p.buffer = null;
   p.combo = 0;
@@ -128,10 +155,21 @@ export function offend(world, p, amount) {
 export function bonkBoss(world, bag) {
   const { boss } = world;
   const { bonkDamage, bonkStagger } = B.attacks.sandbags;
-  if (isOffstage(boss) || boss.hp <= bonkDamage || !touches(bag, boss.x, boss.y, B.hurtRadius)) return;
+  if (!canBeHit(boss) || boss.hp <= bonkDamage || !touches(bag, boss.x, boss.y, B.hurtRadius)) return;
   boss.hp -= bonkDamage;
   addStagger(world, bonkStagger);
   world.events.push({ type: 'bossHit', x: boss.x, y: boss.y - 14, angle: Math.PI / 2, damage: bonkDamage, heavy: false, critical: false });
+}
+
+// His own fan, sent back by a player.
+export function bruiseBoss(world, { damage, stagger, by, angle }) {
+  const { boss } = world;
+  if (!canBeHit(boss)) return;
+  boss.hp = Math.max(0, boss.hp - damage);
+  addStagger(world, stagger);
+  const p = world.players.find((q) => q.id === by);
+  if (p && boss.hp === 0) addHype(world, p, H.knockout);
+  world.events.push({ type: 'bossHit', player: by, x: boss.x, y: boss.y - 14, angle, damage, heavy: false, critical: false });
 }
 
 // One tick of a player's sword. `swing.done` works like `attack.done` above.
@@ -142,7 +180,7 @@ export function swordHits(world, p, swing, shape) {
     killCat(world, cat, p);
     freeze(world, CONFIG.hitStop.light);
   }
-  if (!boss || isOffstage(boss) || boss.hp <= 0 || swing.done.includes('boss')) return;
+  if (!boss || !canBeHit(boss) || swing.done.includes('boss')) return;
   if (!touches(shape, boss.x, boss.y, B.hurtRadius)) return;
   swing.done.push('boss');
 
@@ -150,7 +188,7 @@ export function swordHits(world, p, swing, shape) {
   if (critical) boss.criticalReady = false;
   const damage = critical ? B.stagger.criticalDamage : swing.damage;
   boss.hp = Math.max(0, boss.hp - damage);
-  addStagger(world, swing.heavy ? B.stagger.heavy : B.stagger.light);
+  addStagger(world, swing.stagger);
   offend(world, p, damage);
   if (critical) addHype(world, p, H.critical);
   if (swing.finisher) addHype(world, p, H.comboFinisher);

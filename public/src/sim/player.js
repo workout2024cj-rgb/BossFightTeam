@@ -1,7 +1,9 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
 import { addDrama, isOffstage, offend, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
-import { distance, keepInArena } from './geometry.js';
+import { angleTo, distance, keepInArena } from './geometry.js';
+import { useItem } from './items.js';
+import { inPuddle } from './stages/chud.js';
 
 const C = CONFIG.player;
 const ROLL_TICKS = toTicks(C.roll.duration);
@@ -22,7 +24,7 @@ export function createPlayer(id, x, y, slot = 0) {
     ticksSinceSpend: REGEN_DELAY_TICKS,
     heals: C.heal.charges,
     hype: 0, // how much the crowd loves this player
-    state: 'move', // move | roll | light | charge | heavy | parry | heal | bow | revive | hurt | dead
+    state: 'move', // move | roll | light | counter | charge | heavy | parry | heal | bow | revive | hurt | dead
     stateTicks: 0, // ticks spent in the current state
     rollDir: { x: 0, y: 0 },
     swing: null, // the sword attack in progress
@@ -32,6 +34,10 @@ export function createPlayer(id, x, y, slot = 0) {
     reviving: null, // id of the friend being picked up
     darkTime: 0, // seconds spent outside the spotlight, see spotlight.js
     bowCooldown: 0, // ticks until a bow can pay again
+    fiveCooldown: 0, // ticks until another high five
+    counterTicks: 0, // time left to turn a last-moment dodge into a counter
+    item: null, // the kind in his pocket, see items.js
+    boost: 0, // seconds left of the preworkout
     buffer: null, // { action, ticksLeft, refused }
   };
 }
@@ -47,7 +53,7 @@ export function bufferPresses(p, input) {
 export function stepPlayer(world, p, input) {
   finishState(world, p, input);
   bufferPresses(p, input);
-  if (p.buffer && canStart(p, p.buffer.action)) tryAction(world, p, input);
+  if (p.buffer && canStart(world, p, p.buffer.action)) tryAction(world, p, input);
 
   const aiming = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
   if (aiming && input.aim && distance(p, input.aim) > 1) {
@@ -55,13 +61,16 @@ export function stepPlayer(world, p, input) {
   }
 
   p.ticksSinceSpend++;
-  move(p, input);
+  move(world, p, input);
   p.stateTicks++;
   keepInArena(p, C.bodyRadius);
   act(world, p);
 
   if (p.safeTicks > 0) p.safeTicks--;
   if (p.bowCooldown > 0) p.bowCooldown--;
+  if (p.fiveCooldown > 0) p.fiveCooldown--;
+  if (p.counterTicks > 0) p.counterTicks--;
+  p.boost = Math.max(0, p.boost - TICK);
   if (p.comboTicks > 0 && --p.comboTicks === 0) p.combo = 0;
   if (p.ticksSinceSpend > REGEN_DELAY_TICKS && p.state !== 'dead') {
     p.stamina = Math.min(C.stamina.max, p.stamina + C.stamina.regenPerSecond * TICK);
@@ -79,6 +88,7 @@ function finishState(world, p, input) {
   switch (p.state) {
     case 'roll': if (t >= ROLL_TICKS) setState(p, 'move'); break;
     case 'light':
+    case 'counter':
     case 'heavy': if (t >= p.swing.endTicks) setState(p, 'move'); break;
     case 'parry': if (t >= toTicks(C.parry.window + C.parry.missRecovery)) setState(p, 'move'); break;
     case 'hurt': if (t >= toTicks(C.hurt.flinch)) setState(p, 'move'); break;
@@ -91,10 +101,14 @@ function finishState(world, p, input) {
   }
 }
 
-function canStart(p, action) {
+// Right after a last-moment dodge, with him there to be hit
+const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !boss.under && !isOffstage(boss);
+
+function canStart(world, p, action) {
   if (p.state === 'move') return true;
+  if (p.state === 'roll') return action === 'light' && canCounter(world, p) && p.stateTicks >= toTicks(C.roll.invincible);
   if (p.state === 'charge' || p.state === 'revive') return action === 'roll' || action === 'parry';
-  if (p.state === 'light' || p.state === 'heavy') {
+  if (p.state === 'light' || p.state === 'heavy' || p.state === 'counter') {
     if (p.stateTicks < p.swing.cancelTicks) return false;
     return action === 'roll' || action === 'parry' || (action === 'light' && p.state === 'light' && p.combo > 0);
   }
@@ -104,6 +118,7 @@ function canStart(p, action) {
 function tryAction(world, p, input) {
   const emit = (type, extra) => world.events.push({ type, player: p.id, x: p.x, y: p.y, ...extra });
   const pay = (cost) => {
+    if (p.boost > 0) return true;
     if (p.stamina >= cost) {
       p.stamina -= cost;
       p.ticksSinceSpend = 0;
@@ -128,6 +143,11 @@ function tryAction(world, p, input) {
       emit('roll');
       break;
     case 'light': {
+      if (canCounter(world, p)) {
+        startCounter(p, world.boss);
+        emit('counter');
+        break;
+      }
       if (!pay(C.light.cost)) return;
       face();
       const index = p.combo;
@@ -158,6 +178,7 @@ function tryAction(world, p, input) {
         emit('healStart');
       }
       break;
+    case 'item': useItem(world, p); break;
     case 'bow': {
       p.combo = 0;
       const friend = fallenFriend(world, p);
@@ -183,7 +204,19 @@ export const chargeFraction = (p) =>
 function releaseHeavy(p) {
   const charge = chargeFraction(p);
   startSwing(p, 'heavy', C.heavy, Math.round(C.heavy.damage + (C.heavy.chargedDamage - C.heavy.damage) * charge));
-  p.swing.heavy = true;
+  Object.assign(p.swing, { heavy: true, stagger: CONFIG.boss.stagger.heavy });
+}
+
+// Flies at him, however far the roll went. Costs nothing.
+function startCounter(p, boss) {
+  const { reach, stopAt, windup, safe, damage } = C.counter;
+  p.facing = angleTo(p, boss);
+  p.combo = 0;
+  p.counterTicks = 0;
+  p.safeTicks = Math.max(p.safeTicks, toTicks(safe));
+  const lunge = Math.min(reach, Math.max(0, distance(p, boss) - stopAt)) / windup;
+  startSwing(p, 'counter', { ...C.counter, lunge }, damage);
+  Object.assign(p.swing, { stagger: C.counter.stagger, lungeTicks: p.swing.windupTicks });
 }
 
 function startSwing(p, state, move, damage) {
@@ -192,11 +225,13 @@ function startSwing(p, state, move, damage) {
   setState(p, state);
   p.swing = {
     damage,
+    stagger: CONFIG.boss.stagger.light,
     heavy: false,
     index: 0,
     range: move.range,
     halfAngle: move.halfAngle,
     lunge: move.lunge,
+    lungeTicks: activeEnd,
     windupTicks,
     activeEnd,
     cancelTicks: activeEnd + toTicks(move.cancelAfter),
@@ -208,7 +243,7 @@ function startSwing(p, state, move, damage) {
 // Effects that happen part-way through a state.
 function act(world, p) {
   const t = p.stateTicks;
-  if (p.state === 'light' || p.state === 'heavy') {
+  if (p.state === 'light' || p.state === 'heavy' || p.state === 'counter') {
     if (t === p.swing.windupTicks + 1 && p.state === 'heavy') {
       world.events.push({ type: 'heavySwing', player: p.id });
     }
@@ -262,17 +297,20 @@ function rollDirection(p, { move }) {
 
 const STILL = { x: 0, y: 0 };
 
-function move(p, input) {
+function move(world, p, input) {
+  const pace = (p.boost > 0 ? CONFIG.items.preworkout.walk : 1) *
+    (inPuddle(world, p) ? CONFIG.boss.attacks.cans.puddle.slow : 1);
   switch (p.state) {
     case 'roll': moveRoll(p); break;
-    case 'move': walk(p, input.move, 1); break;
-    case 'charge': walk(p, input.move, C.heavy.chargeWalk); break;
-    case 'heal': walk(p, input.move, C.heal.walk); break;
+    case 'move': walk(p, input.move, pace); break;
+    case 'charge': walk(p, input.move, C.heavy.chargeWalk * pace); break;
+    case 'heal': walk(p, input.move, C.heal.walk * pace); break;
     case 'hurt':
     case 'dead': walk(p, STILL, 1, 700); break;
     case 'light':
+    case 'counter':
     case 'heavy': {
-      const lunging = p.stateTicks < p.swing.activeEnd;
+      const lunging = p.stateTicks < p.swing.lungeTicks;
       const speed = lunging ? p.swing.lunge : 0;
       p.vx = Math.cos(p.facing) * speed;
       p.vy = Math.sin(p.facing) * speed;

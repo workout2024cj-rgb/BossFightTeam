@@ -1,13 +1,15 @@
 import { CONFIG } from '../config.js';
-import { stepHazards } from './attacks.js';
 import { createBall, stepBall } from './ball.js';
 import { createBoss, stepBoss } from './boss.js';
+import { extraPer } from './combat.js';
 import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
+import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
+import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { distance, keepInArena } from './geometry.js';
-import { random } from './random.js';
+import { between, random } from './random.js';
 
 export function createWorld(playerIds, { boss = false, seed = 1, fight = 'cameron', coop = false } = {}) {
   const { left, top, right, bottom } = CONFIG.arena;
@@ -17,7 +19,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = 'camero
     fight, // a name from CONFIG.fights
     seed,
     coop, // online: no hit-stop, tougher boss, the fallen can be revived
-    toughness: coop ? toughnessFor(playerIds.length) : 1, // multiplies his health
+    toughness: coop ? 1 + (playerIds.length - 1) * extraPer(fight, 'health') : 1, // multiplies his health
     nextId: 1,
     freezeTicks: 0, // hit-stop: everything holds still while above 0
     players: playerIds.map((id, i) =>
@@ -25,17 +27,17 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = 'camero
     boss: null,
     cats: [],
     pounceIn: 0,
-    rings: [],
-    sandbags: [],
-    spotlight: null, // the safe circle during a Monologue
-    frame: null, // the safe box during a Group Photo
+    ...noHazards(),
     ball: null, // the werewolf's tennis ball
     roses: [], // thrown by the crowd, picked up by players
+    item: null, // { kind, x, y, time, life } on the floor
+    itemIn: 0, // seconds until the next one
     outcome: null, // 'win' | 'lose'
     cheats: { invincible: false, nextAttack: null },
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
+  world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
 }
@@ -54,6 +56,7 @@ export function step(world, inputs) {
 
   for (const p of world.players) stepPlayer(world, p, clean(p));
   if (!world.boss) return;
+  highFives(world);
 
   const target = chooseTarget(world);
   stepBoss(world, target);
@@ -61,6 +64,7 @@ export function step(world, inputs) {
   stepHazards(world);
   stepRoses(world);
   stepBall(world);
+  stepItems(world);
   separate(world);
 
   if (!world.outcome) {
@@ -69,27 +73,27 @@ export function step(world, inputs) {
   }
 }
 
-// He sticks with one player for a whole attack, so its marker never jumps to someone else.
-// `rest` in boss.js clears the choice.
+// He sticks with one player for a whole attack, even one who falls to it, so its marker never
+// jumps to someone else. `rest` in boss.js clears the choice.
 function chooseTarget(world) {
   const { boss } = world;
   const alive = world.players.filter((p) => p.state !== 'dead');
-  const chosen = alive.find((p) => p.id === boss.targetId);
+  if (!alive.length) return null;
+  const candidates = boss.state === 'attack' ? world.players : alive;
+  const chosen = candidates.find((p) => p.id === boss.targetId);
   if (chosen) return chosen;
   alive.sort((a, b) => distance(a, boss) - distance(b, boss));
   const other = alive.length > 1 && random(world) < CONFIG.coop.otherTarget;
   const target = other ? alive[1 + Math.floor(random(world) * (alive.length - 1))] : alive[0];
-  boss.targetId = target?.id ?? null;
+  boss.targetId = target.id;
   return target;
 }
-
-const toughnessFor = (count) => 1 + (count - 1) * CONFIG.coop.healthPerExtra;
 
 // Someone left for good. He gets weaker again to match.
 export function removePlayer(world, id) {
   world.players = world.players.filter((p) => p.id !== id);
   const { boss } = world;
-  const toughness = toughnessFor(Math.max(1, world.players.length));
+  const toughness = 1 + Math.max(0, world.players.length - 1) * extraPer(world.fight, 'health');
   const change = toughness / world.toughness;
   world.toughness = toughness;
   boss.maxHp *= change;
@@ -98,7 +102,7 @@ export function removePlayer(world, id) {
 
 // Players can't stand inside Cameron, but they can roll through him.
 function separate({ boss, players }) {
-  if (boss.state === 'dead' || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
+  if (boss.state === 'dead' || boss.under || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);
