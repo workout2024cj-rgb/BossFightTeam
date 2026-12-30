@@ -168,7 +168,7 @@ function flyby(ctx, t, from, line) {
   shore(ctx, t, -90 - since * 18);
   const [x, y] = [mixNumber(-190, 236, overshoot(since / 0.9)) + Math.max(0, since - 2.6) ** 2 * 420, 142 + Math.sin(t * 2.6) * 6 - Math.max(0, since - 2.6) ** 2 * 80];
   for (let i = 0; i < 50; i++) { const back = i * 7; rect(ctx, x - 90 - back - chance(i) * 8, y + 60 + Math.sin(t * 5 + i * 0.4) * 5 + chance(i, 1) * 12, 3, 3, ['#ffe08a', '#ffffff', '#ffb0c4'][(i + Math.floor(t * 8)) % 3]); }
-  drawBigSanta(ctx, x - 6, y - 44, { s: 0.74, rim: { color: '#ffe6a8', width: 2, side: [1, -0.5] }, open: talk(line, 'santa', t), lids: since > 2 ? 0.1 : 0.9, look: [0.2, 0.8], brow: 2, pose: { left: [[-120, 170], [-60, 196]], right: [[126, 100], [130, 30 + Math.sin(t * 10) * 8]], fist: ['fist', 'spread'] } });
+  drawBigSanta(ctx, x - 6, y - 44, { s: 0.74, rim: { color: '#ffe6a8', width: 2, side: [1, -0.5] }, open: talk(line, 'santa', t), lids: since > 2 ? 0.1 : 0.9, look: [0.2, 0.8], brow: 2, pose: { left: [[-120, 170], [-60, 196]], right: [[126, 100], [130, 30 + Math.round(Math.sin(t * 10) * 2) * 4]], fist: ['fist', 'spread'] } });
   stamp(ctx, sledge(), x + 25, y + 72);
   // The two of them, a long way down
   drawBigKj(ctx, 414, 198, { form: 'seal', s: 0.15, legs: false, tint: ['#5a3050', 0.4], face: SEAL }); drawBigKnight(ctx, 410, 214, { s: 0.15, tint: ['#5a3050', 0.4] });

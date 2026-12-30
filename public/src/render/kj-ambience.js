@@ -112,7 +112,7 @@ export const KJ_WALLS = {
     const by = Math.round(8 + Math.sin(t * 3.1) * 5);
     const wing = Math.sin(t * 22) > 0 ? -2 : 1;
     if (bx < 176 || bx > 302) { rect(ctx, bx - 1, by, 3, 2, '#1d1733'); for (const s of [-1, 1]) { rect(ctx, bx + s * 3 - 1, by + wing, 3, 1, '#1d1733'); rect(ctx, bx + s * 5 - 1, by + wing + 1, 2, 1, '#1d1733'); } }
-    for (const x of TORCHES) { flame(ctx, x + 5, 43, t); light(ctx, x + 5, 74, 52, 22, '#ff9a3c', 0.3 + noise(Math.floor(t * 9) + x) * 0.14); }
+    for (const x of TORCHES) { flame(ctx, x + 5, 43, t); light(ctx, x + 5, 74, 29, 20, '#ff9a3c', 0.3 + noise(Math.floor(t * 9) + x) * 0.14); }
     banner(ctx, 190, 28, 16, 28, ['#7d1424', '#b81f33', '#dc4a55'], t, 'L');
     banner(ctx, 274, 28, 16, 28, ['#182f86', '#2444b8', '#4a6ae8'], t + 1.3, 'L');
   },

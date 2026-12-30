@@ -217,8 +217,9 @@ export function createRenderer(canvas, localId) {
     if (world.ball) drawTennisBall(ctx, world.ball);
     if (world.item) drawFloorItem(ctx, world.item, clock);
 
-    // Whatever stands lower on the screen is in front
-    for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
+    // Whatever stands lower on the screen is in front, but when KJ gives up his shark does not lie on top of him
+    const depth = (body) => (body === world.kj?.shark && world.boss.state === 'dead' ? 0 : body.y);
+    for (const [id, body] of bodies(world).sort(([, a], [, b]) => depth(a) - depth(b))) {
       const view = viewOf(id, body);
       const share = shareOf(world, body, alpha);
       const x = Math.round(view.x + (body.x - view.x) * share);
