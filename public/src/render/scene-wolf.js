@@ -6,7 +6,7 @@ import { BOTTOM, FAINT, TOP, backdrop, bigText, bolt, burst, caption, drawText, 
 import { W, blob, chance, during, ease, easeIn, fillShape, keep, mixNumber, oval, overshoot, poly, sculpt, smooth, stamp, tube } from './scene-kit.js';
 import { drawBigKnight } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
-import { squirrel, tennisBall } from './scene-props.js';
+import { squirrel, tail, tennisBall } from './scene-props.js';
 
 const MOON = '#cfe0ff';
 const BLUE = '#9db7ff';
@@ -65,7 +65,12 @@ const backView = (pose, fur) => keep(`alpha-back/${pose}/${fur}`, () => sculpt(4
   for (const s of [-1, 1]) { patch(blob([[s * 12, 92], [s * 46, 96], [s * 70, 130], [s * 40, 150], [s * 16, 138]]), SKIN[2]); patch(blob([[s * 16, 96], [s * 44, 101], [s * 63, 130], [s * 38, 145], [s * 19, 134]]), SKIN[1]); patch(tube([[s * 20, 160, 1.4], [s * 46, 172, 2], [s * 74, 156, 1.4]]), SKIN[0]); }
   part(blob([[-40, 68], [-30, 72], [-20, 128], [0, 150], [20, 128], [30, 72], [40, 68], [36, 130], [50, 190], [54, 256], [-54, 256], [-50, 190], [-36, 130]]), ['#12173a', '#1c2350', '#2f3a78'], { deep: 8, shine: 2 });
   patch(tube([[0, 84, 1.4], [0, 146, 1.4]]), SKIN[0], { clip: false });
-  for (let i = 0; i < fur * 9; i++) { const a = chance(i) * 6.3; const d = chance(i, 1) * 9 * fur; const [x, y] = [Math.cos(a) * d * 1.3, 116 + Math.sin(a) * d]; part(blob([[x - 7, y - 3], [x, y - 7], [x + 7, y - 2], [x + 3 + (chance(i, 2) - 0.5) * 8, y + 13], [x - 2, y + 6]]), FUR, { deep: 2, edge: FUR[0] }); }
+  if (fur) {
+    // The itch, spreading
+    const spikes = Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * Math.PI * 2; const d = (8 + fur * 9) * (i % 2 ? 1.25 + chance(i) * 0.4 : 0.85); return [Math.cos(a) * d * 1.15, 122 + Math.sin(a) * d + (i % 2 ? 4 : 0)]; });
+    part(poly(spikes), FUR, { deep: 5, shine: 3 });
+    for (let i = 0; i < fur * 7; i++) { const a = chance(i) * 6.3; const d = chance(i, 1) * (5 + fur * 6); const [x, y] = [Math.cos(a) * d, 120 + Math.sin(a) * d]; patch(poly([[x - 3, y], [x + 3, y], [x + 1, y + 9]]), i % 2 ? FUR[2] : FUR[0]); }
+  }
   // The back of his head
   part(blob([[-27, 28], [27, 28], [35, 70], [0, 84], [-35, 70]]), [SKIN[0], SKIN[0], SKIN[1]], { deep: 5 });
   part(blob([[-34, -20], [0, -44], [34, -20], [34, 26], [20, 44], [-20, 44], [-34, 26]]), HAIR, { deep: 5 });
@@ -121,7 +126,7 @@ function eyeShot(ctx, t, from, line, cues) {
 
 const paw = (step) => keep(`paw/${step}`, () => sculpt(360, 260, { origin: [180, 170], scale: 2.6, tint: ['#0a1030', 0.12], rim: { color: MOON, width: 2, side: [1, -0.5] } }, (tools) => {
   tools.part(tube([[-16, 60, 15], [-4, 14, 12]]), step ? FUR : SKIN, { deep: 5, shine: 2 });
-  if (step) for (const [x, y] of [[-24, 40], [-20, 26], [10, 34], [14, 20]]) tools.part(poly([[x - 4, y - 5], [x + 5, y - 2], [x + (x < 0 ? -9 : 9), y + 9]]), FUR, { deep: 2 });
+  if (step) for (const [x, y] of [[-24, 40], [-20, 26], [2, 36], [0, 24]]) tools.part(poly([[x - 4, y - 5], [x + 5, y - 2], [x + (x < 0 ? -9 : 9), y + 9]]), FUR, { deep: 2 });
   hand(tools, [0, 0], { kind: 'spread', size: 1 + step * 0.14, skin: step ? FUR : SKIN, claws: step > 1 });
 }));
 
@@ -160,9 +165,7 @@ function pieces(ctx, t, S) {
     stamp(ctx, seat, 210 + w[0], 200 + w[1]);
     if (out) {
       const wag = Math.sin(t * 24) * 22;
-      const path = [[212, 172, 8], [240, 146, 14], [266 + wag * 0.4, 112, 21], [262 + wag, 72, 18], [236 + wag * 1.5, 42, 3]];
-      for (const [grow, tone] of [[2, '#14101c'], [0, FUR[1]]]) fillShape(ctx, tube(path.map(([x, y, r]) => [x, y, r + grow])), tone);
-      fillShape(ctx, tube([[262 + wag * 0.6, 96, 8], [256 + wag, 70, 10], [238 + wag * 1.4, 46, 2]]), FUR[2]);
+      tail(ctx, [[212, 176, 9], [234, 156, 12], [262 + wag * 0.3, 122, 21], [264 + wag * 0.8, 82, 21], [240 + wag * 1.3, 52, 13], [226 + wag * 1.6, 38, 3]]);
       burst(ctx, 212, 160, hit, { colors: ['#22222c', '#3a3a4a', '#ffb52e'], count: 24, size: 7, speed: 280 });
       bigText(ctx, 'Rip', 84, 60, { scale: 5, zoom: slam(hit), colors: ['#ffffff', '#ffb52e'], drop: '#24326e' });
     }
@@ -187,7 +190,7 @@ function shadowShot(ctx, t, from) {
 }
 
 // From the side, against the moon: the picture on every wolf shirt ever sold
-const howler = () => keep('howler', () => sculpt(220, 230, { origin: [104, 214], scale: 1.08, rim: { color: '#ffffff', width: 1, side: [1, -0.5] } }, ({ part }) => {
+const howler = () => keep('howler', () => sculpt(220, 230, { origin: [104, 204], scale: 0.92, rim: { color: '#ffffff', width: 1, side: [1, -0.5] } }, ({ part }) => {
   const dark = ['#04050d', '#0a0d20', '#182046'];
   const add = (shape, deep = 5) => part(shape, dark, { deep, shine: 2, edge: '#04050d' });
   const claws = (x, y, side) => { for (const [dx, dy] of [[-5, 11], [0, 14], [6, 12]]) add(poly([[x + dx - 3, y], [x + dx + 3, y], [x + dx + side * 3, y + dy]]), 1); };
@@ -225,8 +228,8 @@ function howl(ctx, t, from, line, cues) {
   rect(ctx, 168, 204, 144, 5, '#ffdf9a'); for (let i = 0; i < 12; i++) fillShape(ctx, poly([[164 + i * 13, 210], [170 + i * 13, 196 - (i % 3) * 5], [178 + i * 13, 210]]), '#05060f');
   const rise = Math.round((1 - overshoot(since / 0.35)) * 140);
   const arch = Math.round(-loud * 2);
-  stamp(ctx, howler(), 236, 118 + rise + arch);
-  for (let i = 0; i < 3; i++) { const p = since - 0.4 - i * 0.28; if (loud || p < 0.8) shockwave(ctx, 240, 40, p, { color: '#ffffff', speed: 330, length: 0.9 }); }
+  for (let i = 0; i < 3; i++) { const p = since - 0.4 - i * 0.28; if (loud || p < 0.8) shockwave(ctx, 274, 46, p, { color: '#ffffff', speed: 330, length: 0.9 }); }
+  stamp(ctx, howler(), 236, 120 + rise + arch);
   for (let i = 0; i < 14; i++) { const p = during(since, 0.35, 2); if (!p) break; const x = 60 + i * 28 + (i % 2 ? 1 : -1) * p * 200; const y = 196 - p * (60 + (i % 5) * 26); const f = Math.sin(t * 26 + i) > 0 ? 2 : -1; for (const s of [-1, 1]) { rect(ctx, x + s * 3, y - f, 3, 1, '#05060f'); rect(ctx, x, y, 2, 2, '#05060f'); } } // birds with somewhere to be
   if (since < 0.5 || (since > 1.1 && since < 1.35)) for (const x of [70, 410]) bolt(ctx, [x + 20, TOP], [x, 200], t, { halo: BLUE, jag: 26, seed: x });
   burst(ctx, 240, 200, since, { colors: ['#3d4568', '#1b1f3a', '#ffdf9a'], count: 44, size: 8, speed: 300 });
@@ -292,7 +295,7 @@ function card(ctx, t, kick) {
   const y = 96 + (1 - overshoot(t / 0.28)) * 170 - kick * 4;
   drawFigure(ctx, 112, y, { form: 'wolf', s: 0.72, legs: false, rim: { color: '#ffffff', width: 2, side: [1, -0.5] }, pose: { left: [[-132, 80], [-126, -6]], right: [[132, 80], [126, -6]] }, face: { open: kick > 0.4 ? 3 : 1, mood: 'grit', lids: 0.9, brow: { angry: 2 } } });
   for (let i = 0; i < 6; i++) { const x = ((i * 137 + t * 40) % 720) - 200; rect(ctx, Math.round(x), 226 + (i % 3) * 14, 200, 8, '#9db7ff22'); }
-  const x = 356;
+  const x = 349;
   const slash = during(t, 0, 0.18);
   drawText(ctx, 'Stage 3', x, 62, BLUE, { align: 'center', scale: 2 });
   bigText(ctx, 'The', x, 78, { scale: 4, zoom: slam(t - 0.05), drop: '#24326e' });

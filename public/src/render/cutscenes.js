@@ -10,12 +10,13 @@ import { makeCanvas, rect } from './pixels.js';
 import { toAlpha } from './scene-alpha.js';
 import { toBestie } from './scene-bestie.js';
 import { chudIntro } from './scene-chud.js';
+import { ending } from './scene-ending.js';
 import { bars } from './scene-fx.js';
 import { toWolf } from './scene-wolf.js';
 import { drawSubtitle } from './subtitles.js';
 
 const { width, height } = CONFIG.screen;
-const PAINT = { chudIntro, toAlpha, toWolf, toBestie };
+const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending };
 
 export function createCutscenes() {
   const frame = makeCanvas(width, height);
@@ -36,6 +37,7 @@ export function createCutscenes() {
     draw(screen, name, t, line) {
       const { ctx } = frame;
       ctx.globalAlpha = 1;
+      rect(ctx, 0, 0, width, height, '#000000');
       const scene = SCENES[name];
       const camera = PAINT[name](ctx, t, scene, line);
       through(screen, camera);

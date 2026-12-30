@@ -6,7 +6,7 @@ import { FAINT, PARTY, TOP, backdrop, bigText, burst, caption, confetti, drawTex
 import { H, W, chance, during, ease, easeIn, fillShape, keep, mixNumber, oval, overshoot, sculpt, smooth, stamp, tube } from './scene-kit.js';
 import { drawBigKnight } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
-import { coffee, squirrel, tennisBall } from './scene-props.js';
+import { coffee, squirrel, tail, tennisBall } from './scene-props.js';
 import { bigMoon, clearing } from './scene-wolf.js';
 
 
@@ -22,7 +22,7 @@ function goodBoy(ctx, t, line, cues) {
   const breathe = Math.sin(t * 3) * 1.5;
   drawFigure(ctx, 262, 128 + breathe, {
     form: 'wolf', s: 1.35, legs: false, tint: ['#0a1030', 0.12], rim: { color: MOON, width: 2, side: [-1, -0.5] }, pose: { left: [[-116, 150], [-60, 190]], right: [[116, 150], [60, 190]] },
-    face: { open, mood: 'pout', lids: 1.3 - (Math.sin(t * 2.1) > 0.985 ? 1.2 : 0), big: 1.65, look: [-0.35, -0.35], brow: { angry: -2, up: 2 }, crying: during(t, 1.4, 2.6) * 0.6, clock: t },
+    face: { open, droop: true, mood: 'pout', lids: 1.3 - (Math.sin(t * 2.1) > 0.985 ? 1.2 : 0), big: 1.65, look: [-0.35, -0.35], brow: { angry: -2, up: 2 }, crying: during(t, 1.4, 2.6) * 0.6, clock: t },
   });
   stamp(ctx, tennisBall(1.5), 98, 212);
   if (t > 1.4) stamp(ctx, squirrel({ s: 0.5, nut: true, tint: ['#0a1030', 0.25], rim: { color: MOON, width: 1, side: [-1, -1] } }), 424, 200);
@@ -48,8 +48,8 @@ function pat(ctx, t, from) {
   const down = Math.max(0, Math.sin(since * 11)) * (since > 0.35 ? 1 : 0);
   const happy = since > 0.55;
   const wag = Math.sin(t * 26) * (happy ? 30 : 0);
-  for (const [grow, tone] of [[2, '#14101c'], [0, '#6e5240']]) fillShape(ctx, tube([[330, 240, 14], [378 + wag * 0.3, 206, 20], [398 + wag, 152, 22], [388 + wag * 1.5, 110, 4]].map(([x, y, r]) => [x, y, r + grow])), tone);
-  drawFigure(ctx, 262, 140 + down * 5, { form: 'wolf', s: 1.35, legs: false, tint: ['#ffb27a', dawn > 0.5 ? 0.1 : 0], rim: { color: '#ffd9a0', width: 2, side: [1, -0.5] }, pose: { left: [[-116, 150], [-60, 190]], right: [[116, 150], [60, 190]] }, face: { mood: 'smile', open: happy ? 1 : 0, lids: happy ? 0.05 : 1.2, big: 1.5, look: [0, -1], brow: { up: 4, angry: -1 } } });
+  tail(ctx, [[330, 244, 14], [376 + wag * 0.3, 208, 20], [398 + wag * 0.8, 160, 22], [386 + wag * 1.3, 122, 13], [370 + wag * 1.6, 104, 3]]);
+  drawFigure(ctx, 262, 140 + down * 5, { form: 'wolf', s: 1.35, legs: false, tint: ['#ffb27a', dawn > 0.5 ? 0.1 : 0], rim: { color: '#ffd9a0', width: 2, side: [1, -0.5] }, pose: { left: [[-116, 150], [-60, 190]], right: [[116, 150], [60, 190]] }, face: { droop: !happy, mood: 'smile', open: happy ? 1 : 0, lids: happy ? 0.05 : 1.2, big: 1.5, look: [0, -1], brow: { up: 4, angry: -1 } } });
   const reach = ease(since / 0.35);
   stamp(ctx, patHand(), mixNumber(-40, 188, reach), 62 + down * 12);
   if (happy) for (let i = 0; i < 5; i++) heart(ctx, 330 + i * 22 + Math.sin(t * 3 + i) * 5, 120 - ((since - 0.55) * 60 + i * 23) % 110, 2 + (i % 2));
@@ -126,7 +126,7 @@ function outfit(ctx, t, S) {
 }
 
 const terrace = () => backdrop('terrace', (ctx, r, box) => {
-  gradient(ctx, ['#5a5ab0', '#a86ab4', '#f08aa8', '#ffb39a', '#ffd9a0', '#fff0c0'], TOP, 150);
+  gradient(ctx, ['#5a5ab0', '#a86ab4', '#f08aa8', '#ffb39a', '#ffd9a0', '#fff0c0', '#ffe3c8'], TOP, 186, 560);
   for (let y = -34; y <= 34; y++) { const half = Math.round(Math.sqrt(34 * 34 - y * y)); r(330 - half, 128 + y, half * 2, 1, '#fff8dc'); }
   for (let i = 0; i < 26; i++) { const x = i * 25 - 10; const h = 24 + ((i * 31) % 52); r(x, 174 - h, 22, h, '#d98aa4'); for (let wy = 178 - h; wy < 168; wy += 7) for (let wx = x + 3; wx < x + 19; wx += 6) if ((wx * wy) % 3) r(wx, wy, 3, 3, '#ffd9a8'); }
   for (let i = 0; i < 18; i++) { const x = i * 38 - 20; const h = 12 + ((i * 23) % 30); r(x, 176 - h, 34, h, '#b8688f'); for (let wy = 180 - h; wy < 172; wy += 7) for (let wx = x + 4; wx < x + 30; wx += 7) if ((wx + wy) % 3) r(wx, wy, 3, 3, '#ffe9b8'); }
@@ -163,12 +163,12 @@ function hug(ctx, t, from, line, cues) {
   const squeeze = Math.max(0, Math.sin(since * 6));
   const open = mouthAt(cues, line, t);
   const x = 236 + Math.sin(since * 9) * 4;
+  for (let i = 0; i < 6; i++) heart(ctx, x - 100 + i * 48, 150 - ((since * 50 + i * 31) % 120), 2);
   // The knight, slightly off the ground
   drawBigKnight(ctx, x + 40, 118 - squeeze * 5, { s: 1.15, rim: { color: '#ffd9a0', width: 2, side: [1, -0.4] }, look: [0, -0.3], squint: 0.1 - squeeze * 0.4 });
   drawFigure(ctx, x - 58, 104 - squeeze * 4, { form: 'bestie', s: 0.98, legs: false, rim: { color: '#fff3cf', width: 2, side: [-1, -0.5] }, pose: { left: [[-60, 170], [90, 168]], right: [[96, 110], [168, 128]], fist: 'fist', front: true }, face: { open, mood: 'smile', lids: open > 1 ? 1.1 : 0.05, brow: { up: 4, angry: -1 }, look: [0.7, 0] } });
   if (since > 0.25) for (let i = 0; i < 3; i++) { const p = (since * 1.6 + i / 3) % 1; for (const s of [-1, 1]) rect(ctx, x + 40 + s * (54 + p * 34), 92 + i * 22 - p * 10, 6, 2, '#ffffff'); }
   if (since > 0.4) drawText(ctx, 'creak', x + 112, 96 + Math.round(squeeze * 3), '#ffffff', { scale: 2 });
-  for (let i = 0; i < 6; i++) heart(ctx, x - 100 + i * 48, 150 - ((since * 50 + i * 31) % 120), 2);
   confetti(ctx, t, 40);
   return { zoom: 1.02 + squeeze * 0.015, at: [240, 120] };
 }
@@ -176,8 +176,8 @@ function hug(ctx, t, from, line, cues) {
 // "And..." wait for it
 function slay(ctx, t, from, line, cues, card) {
   const since = t - from;
-  const now = since > 0.62;
-  const hit = since - 0.62;
+  const now = since > 0.55;
+  const hit = since - 0.55;
   if (!now) {
     gradient(ctx, ['#4a1a58', '#8a2c80', '#d84c98', '#ff9fb0'], TOP, 216);
     drawFace(ctx, 240, 120, { form: 'bestie', s: 2.1, open: mouthAt(cues, line, t), mood: 'smirk', lids: 0.5, shades: 0, look: [0, 0.2], brow: { up: 4 }, rim: { color: '#ffd9a0', width: 3, side: [1, -0.4] } });

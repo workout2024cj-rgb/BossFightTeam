@@ -76,9 +76,14 @@ function band({ part }) {
   part(blob([[-36, -22], [-18, -27], [0, -28], [18, -27], [36, -22], [36, -11], [18, -16], [0, -17], [-18, -16], [-36, -11]]), GOLD, { deep: 2, shine: 2 });
 }
 
-function wolfHead(tools) {
+const wolfHead = (droop) => (tools) => {
   const { part, patch } = tools;
   for (const s of [-1, 1]) {
+    if (droop) { // sorry about the pouncing
+      part(blob([[s * 22, -40], [s * 48, -42], [s * 74, -22], [s * 77, -10], [s * 48, -12], [s * 30, -18]]), FUR, { deep: 6 });
+      patch(blob([[s * 42, -34], [s * 56, -30], [s * 68, -17], [s * 48, -19]]), '#b98078');
+      continue;
+    }
     part(blob([[s * 14, -36], [s * 34, -78], [s * 40, -80], [s * 45, -40], [s * 40, -18]]), FUR, { deep: 6 });
     patch(blob([[s * 25, -40], [s * 35, -66], [s * 38, -42], [s * 34, -28]]), '#b98078');
   }
@@ -90,13 +95,13 @@ function wolfHead(tools) {
     patch(blob([[s * 4, -9], [s * 16, -14], [s * 30, -8], [s * 28, 8], [s * 14, 9], [s * 5, 4]]), FUR[0]);
   }
   curls(tools, CURLS.slice(4), 1); // the hair survived the change
-}
+};
 const RUFF = blob([[-14, 6], [0, 2], [14, 6], [20, 22], [18, 38], [8, 46], [-8, 46], [-18, 38], [-20, 22]]);
 
 // `jaw` 0 to 1 is how far a chud has become an Alpha
-export function headPicture({ form, s = 1, jaw = form === 'alpha' ? 1 : 0, tint, rim, sun }) {
-  const key = `head/${form}/${s}/${jaw}/${tint ?? ''}/${rim ? Object.values(rim).join() : ''}/${sun ?? ''}`;
-  return keep(key, () => sculpt(Math.round(124 * s), Math.round(180 * s), { origin: [62 * s, 88 * s], scale: s, tint, rim, sun }, form === 'wolf' ? wolfHead : humanHead(form, jaw)));
+export function headPicture({ form, s = 1, jaw = form === 'alpha' ? 1 : 0, droop = false, tint, rim, sun }) {
+  const key = `head/${form}/${droop}/${s}/${jaw}/${tint ?? ''}/${rim ? Object.values(rim).join() : ''}/${sun ?? ''}`;
+  return keep(key, () => sculpt(Math.round(160 * s), Math.round(180 * s), { origin: [80 * s, 88 * s], scale: s, tint, rim, sun }, form === 'wolf' ? wolfHead(droop) : humanHead(form, jaw)));
 }
 
 const EYE = blob([[-9, 1], [-6, -4], [0, -5.5], [6, -4], [9, 0], [6, 4], [0, 5], [-6, 4]]);
@@ -217,12 +222,12 @@ export function sunglasses(ctx, x, y, s, { down = 0, tone = (c) => c, glint = -1
 /**
  * Draws his whole head with his eyes at (x, y).
  * open 0-3 mouth, mood 'pout' | 'smirk' | 'smile' | 'grit' | 'wobble', lids 0-1.4, look [-1..1, -1..1],
- * brow { up, angry }, crying 0-1, shades 0 (up in his hair) to 1 (on his nose)
+ * brow { up, angry }, crying 0-1, droop: ears down, shades 0 (up in his hair) to 1 (on his nose)
  */
-export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 0, open = 0, mood = 'pout', lids = 0.75, look = [0, 0], brow = {}, crying = 0, clock = 0, iris, big, shades, glint, tint, rim, sun }) {
+export function drawFace(ctx, x, y, { form, s = 1, jaw = form === 'alpha' ? 1 : 0, open = 0, mood = 'pout', lids = 0.75, look = [0, 0], brow = {}, crying = 0, clock = 0, iris, big, shades, glint, droop, tint, rim, sun }) {
   const tone = (color) => (tint ? mix(color, tint[0], tint[1]) : color);
-  const picture = headPicture({ form, s, jaw, tint, rim, sun });
-  ctx.drawImage(picture, Math.round(x - 62 * s), Math.round(y - 88 * s));
+  const picture = headPicture({ form, s, jaw, droop, tint, rim, sun });
+  ctx.drawImage(picture, Math.round(x - 80 * s), Math.round(y - 88 * s));
   const beast = form === 'wolf';
   const { up = 0, angry = 0 } = brow;
   for (const side of [-1, 1]) {

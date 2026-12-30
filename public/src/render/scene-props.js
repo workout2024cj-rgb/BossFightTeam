@@ -3,7 +3,7 @@
 
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, rect } from './pixels.js';
-import { blob, flip, keep, oval, poly, sculpt, tube } from './scene-kit.js';
+import { blob, fillShape, flip, keep, oval, poly, sculpt, tube } from './scene-kit.js';
 
 const RED = ['#8a1f30', '#d1364b', '#ff6d7f'];
 const LEATHER = ['#15141c', '#23222e', '#3b3a4b'];
@@ -106,4 +106,24 @@ export function notice(ctx, p, y, { title, text, color = '#ffd36b', icon }) {
   icon?.(ctx, x + 13, y + 13);
   drawText(ctx, title, x + 32, y + 6, color);
   drawText(ctx, text, x + 32, y + 15, '#ffffff');
+}
+
+// A bushy tail along [x, y, radius] points, drawn live because it never holds still
+export function tail(ctx, path) {
+  const [dark, base, light] = ['#4b3529', '#6e5240', '#94725a'];
+  const { path: spine } = tube(path);
+  const tufts = [];
+  for (let i = 6; i < spine.length - 3; i += 5) {
+    const [x, y, r] = spine[i];
+    const a = Math.atan2(spine[i + 2][1] - y, spine[i + 2][0] - x);
+    for (const side of [-1, 1]) {
+      const at = (along, out) => [x + Math.cos(a) * along - Math.sin(a) * out * side, y + Math.sin(a) * along + Math.cos(a) * out * side];
+      tufts.push(poly([at(-7, r * 0.7), at(9, r + 6), at(7, r * 0.6)]));
+    }
+  }
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) for (const t of tufts) fillShape(ctx, t, OUTLINE, dx, dy);
+  fillShape(ctx, { path: spine.map(([x, y, r]) => [x, y, r + 2]) }, OUTLINE);
+  for (const t of tufts) fillShape(ctx, t, dark);
+  fillShape(ctx, { path: spine }, base);
+  fillShape(ctx, { path: spine.slice(8).map(([x, y, r]) => [x - r * 0.25, y - r * 0.2, r * 0.45]) }, light);
 }

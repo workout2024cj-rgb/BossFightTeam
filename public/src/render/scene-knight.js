@@ -88,8 +88,9 @@ export function knightPicture({ s = 1, pose = 'idle', back = false, tint, rim, s
   }));
 }
 
-// Draws him with the visor at (x, y). His eyes are two lights: `look` moves them, `squint` narrows them.
-export function drawBigKnight(ctx, x, y, { s = 1, look = [0, 0], squint = 0, eyes = true, flipped = false, tint, ...rest }) {
+// Draws him with the visor at (x, y). His eyes are two lights: `look` moves them, `squint` narrows them, `happy` is
+// as close as he gets to a smile.
+export function drawBigKnight(ctx, x, y, { s = 1, look = [0, 0], squint = 0, happy = false, eyes = true, flipped = false, tint, ...rest }) {
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
   if (flipped) ctx.scale(-1, 1);
@@ -98,6 +99,7 @@ export function drawBigKnight(ctx, x, y, { s = 1, look = [0, 0], squint = 0, eye
     for (const side of [-1, 1]) {
       const [ex, ey] = [side * 12 + look[0] * 5, 0.6 + look[1] * 3];
       const tall = 3.6 * (1 - squint);
+      if (happy) { fillShape(ctx, tube([[ex - 6, ey + 2.4, 1.2], [ex, ey - 2.6, 1.5], [ex + 6, ey + 2.4, 1.2]]), '#ffd36b', 0, 0, s); continue; }
       if (tall < 0.8) { fillShape(ctx, tube([[ex - 5, ey, 0.8], [ex + 5, ey, 0.8]]), '#ffd36b', 0, 0, s); continue; }
       fillShape(ctx, oval(ex, ey, 5.6, tall + 1), mix('#ffd36b', '#14101c', 0.55), 0, 0, s);
       fillShape(ctx, oval(ex, ey, 4, tall), '#ffd36b', 0, 0, s);

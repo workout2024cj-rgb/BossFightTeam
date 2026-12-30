@@ -16,14 +16,14 @@ export const SCENES = {
   // the later cuts fall on its beat.
   chudIntro: {
     into: 'chud', seconds: 18.4, music: 15,
-    shots: { house: 0, door: 2.8, room: beatsBefore(15, 'chud', 23), play: beatsBefore(15, 'chud', 17), spin: beatsBefore(15, 'chud', 13), close: beatsBefore(15, 'chud', 4), card: 15 },
+    shots: { house: 0, door: 2.8, room: beatsBefore(15, 'chud', 22), play: beatsBefore(15, 'chud', 16), spin: beatsBefore(15, 'chud', 12), close: beatsBefore(15, 'chud', 4), card: 15 },
     cues: [
       { at: 0, sound: 'crickets' },
       { at: 2.9, sound: 'door' },
       { at: 3.2, track: 'chud', early: 11.8 },
       { at: 3.9, say: knight("I'm here about the smell.") },
-      { at: beatsBefore(15, 'chud', 17) + 0.75, sound: 'click' },
-      { at: beatsBefore(15, 'chud', 13), sound: 'introSpin' },
+      { at: beatsBefore(15, 'chud', 16) + 0.75, sound: 'click' },
+      { at: beatsBefore(15, 'chud', 12), sound: 'introSpin' },
       { at: 10.3, say: boss('chud/lit', 'Oh yeah, you better play phonk for this one. This is about to get lit, gang.') },
       { at: 15, sound: 'nameCard' },
     ],
@@ -97,14 +97,23 @@ export const SCENES = {
   },
   // The disco from the last stage plays on
   ending: {
-    into: null, seconds: 20,
-    shots: { table: 7.4, bill: 10.4, card: 14.2 },
+    into: null, seconds: 25.6,
+    shots: { sunset: 0, close: 1.95, visor: 4.95, photos: 6.7, table: 9.9, bill: 12.2, regret: 14.7, card: 16.2, cardEnd: 20.7, chair: 21.7, reveal: 23.2 },
     cues: [
       { at: 0.6, say: boss('bestie/brunch', "I'm so proud of you. Brunch Sunday, maybe? Slay.") },
       { at: 5.1, say: knight('Fine. Sunday.') },
-      { at: 8.6, sound: 'clink' },
-      { at: 12, say: knight('Regret.') },
-      { at: 14.2, sound: 'nameCard' },
+      { at: 6.7, sound: 'photoFlash' },
+      { at: 7.5, sound: 'photoFlash' },
+      { at: 8.3, sound: 'photoFlash' },
+      { at: 9.1, sound: 'photoFlash' },
+      { at: 10.8, sound: 'clink' },
+      { at: 14.7, sound: 'heavySwing' },
+      { at: 14.9, say: knight('Regret.') },
+      { at: 16.2, sound: 'nameCard' },
+      { at: 20.8, sound: 'crickets' },
+      { at: 22.3, sound: 'introSpin' },
+      { at: 23.2, sound: 'enraged' },
+      { at: 23.9, say: knight('Oh no.') },
     ],
   },
 };
