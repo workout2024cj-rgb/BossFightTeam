@@ -132,7 +132,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     const wave = cracks.filter((k) => k.warning - k.time < soonest + 0.01);
     if (wave.length && leave(wave.map((k) => ({ kind: 'lane', ...k })), Math.min(...wave.map(arrival)) - 0.04, wave[0], 'wave')) return input;
     const cans = world.cans.filter((k) => k.air - k.time < 0.75);
-    if (cans.length && leave(cans.map((k) => ({ kind: 'circle', ...k.to, radius: k.radius })), Math.min(...cans.map((k) => k.air - k.time)), cans[0])) return input;
+    if (cans.length && leave(cans.map((k) => ({ kind: 'circle', ...k.to, radius: k.radius })), Math.min(...cans.filter((k) => distance(p, k.to) < k.radius + 8).map((k) => k.air - k.time)), cans[0])) return input;
     if (a?.name === 'dig') {
       if (a.phase === 'rise' && leave([digSpot(b)], a.left, a, `dig${a.index}`)) return input;
       if (b.under) return input;
