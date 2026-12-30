@@ -72,6 +72,7 @@ export const bestieAttacks = {
     step(world, boss, target, dt) {
       const a = boss.attack;
       if (a.phase === 'windup') {
+        leaveWalls(boss, dt);
         if (a.time < a.windup) return;
         Object.assign(a, { phase: 'active', time: 0 });
         world.events.push({ type: 'teaPour', x: boss.x, y: boss.y });
@@ -82,6 +83,15 @@ export const bestieAttacks = {
     },
   },
 };
+
+function leaveWalls(boss, dt) {
+  const spot = { x: boss.x, y: boss.y };
+  keepInArena(spot, TEA.wallGap);
+  const angle = angleTo(boss, spot);
+  const step = Math.min(distance(boss, spot), TEA.strideSpeed * dt);
+  boss.x += Math.cos(angle) * step;
+  boss.y += Math.sin(angle) * step;
+}
 
 const aimFans = (boss, target) => ({
   angle: angleTo(boss, target),

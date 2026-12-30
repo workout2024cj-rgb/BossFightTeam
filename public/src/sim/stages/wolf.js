@@ -2,7 +2,7 @@
 
 import { CONFIG, TICK } from '../../config.js';
 import { bossSpeed } from '../boss.js';
-import { hitPlayers, hitWhileInside, living } from '../combat.js';
+import { hitPlayers, hitWhileInside, inTurn, living, preyOf } from '../combat.js';
 import { angleTo, distance } from '../geometry.js';
 import { random } from '../random.js';
 
@@ -22,13 +22,14 @@ export const beamLane = ({ x, halfWidth }) => {
 export const wolfAttacks = {
   pounce: {
     start: (world, boss, target) => ({
-      phase: 'windup', windup: A.pounce.windup, x: target.x, y: target.y, index: 0, done: [],
+      phase: 'windup', windup: A.pounce.windup, prey: target.id, x: target.x, y: target.y, index: 0, done: [],
       leaps: boss.enraged ? A.pounce.enragedLeaps : A.pounce.leaps,
     }),
     step(world, boss, target, dt) {
       const a = boss.attack;
       if (a.phase === 'windup') {
-        if (a.time < a.windup - A.pounce.lock) Object.assign(a, { x: target.x, y: target.y });
+        const prey = preyOf(world, boss, target);
+        if (a.time < a.windup - A.pounce.lock) Object.assign(a, { x: prey.x, y: prey.y });
         if (a.time < a.windup) return;
         Object.assign(a, { phase: 'active', time: 0, done: [] });
         world.events.push({ type: 'pounceLeap', x: boss.x, y: boss.y });
@@ -40,14 +41,15 @@ export const wolfAttacks = {
       hitPlayers(world, a, pounceSpot(boss), { damage: A.pounce.damage, parryable: false });
       world.events.push({ type: 'pounceLand', x: boss.x, y: boss.y });
       if (++a.index >= a.leaps) return { recover: A.pounce.punish };
-      Object.assign(a, { phase: 'windup', time: 0, windup: A.pounce.nextWindup, x: target.x, y: target.y });
+      const next = inTurn(world, target, a.index);
+      Object.assign(a, { phase: 'windup', time: 0, windup: A.pounce.nextWindup, prey: next.id, x: next.x, y: next.y });
     },
   },
 
   // The mound itself is harmless, and it always stops before he comes up.
   dig: {
-    start: (world, boss) => ({
-      phase: 'windup', windup: DIG.windup, index: 0, left: 0, done: [], digs: boss.enraged ? DIG.enragedDigs : DIG.digs,
+    start: (world, boss, target) => ({
+      phase: 'windup', windup: DIG.windup, prey: target.id, index: 0, left: 0, done: [], digs: boss.enraged ? DIG.enragedDigs : DIG.digs,
     }),
     step(world, boss, target, dt) {
       const a = boss.attack;
@@ -59,8 +61,9 @@ export const wolfAttacks = {
           world.events.push({ type: 'digDown', x: boss.x, y: boss.y });
           return;
         case 'under': {
-          const gap = distance(boss, target);
-          const angle = angleTo(boss, target);
+          const prey = preyOf(world, boss, target);
+          const gap = distance(boss, prey);
+          const angle = angleTo(boss, prey);
           const step = Math.min(gap, DIG.chaseSpeed * dt);
           boss.x += Math.cos(angle) * step;
           boss.y += Math.sin(angle) * step;
@@ -80,7 +83,7 @@ export const wolfAttacks = {
       }
       if (a.time < DIG.active) return;
       if (++a.index >= a.digs) return { recover: DIG.dizzy, stunned: true };
-      Object.assign(a, { phase: 'windup', time: 0, windup: DIG.nextWindup });
+      Object.assign(a, { phase: 'windup', time: 0, windup: DIG.nextWindup, prey: inTurn(world, target, a.index).id });
     },
   },
 

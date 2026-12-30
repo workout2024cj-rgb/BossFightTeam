@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { createBall, stepBall } from './ball.js';
 import { createBoss, stepBoss } from './boss.js';
+import { extraPer } from './combat.js';
 import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
 import { noHazards, stepHazards } from './hazards.js';
@@ -18,7 +19,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = 'camero
     fight, // a name from CONFIG.fights
     seed,
     coop, // online: no hit-stop, tougher boss, the fallen can be revived
-    toughness: coop ? toughnessFor(playerIds.length) : 1, // multiplies his health
+    toughness: coop ? 1 + (playerIds.length - 1) * extraPer(fight, 'health') : 1, // multiplies his health
     nextId: 1,
     freezeTicks: 0, // hit-stop: everything holds still while above 0
     players: playerIds.map((id, i) =>
@@ -72,27 +73,27 @@ export function step(world, inputs) {
   }
 }
 
-// He sticks with one player for a whole attack, so its marker never jumps to someone else.
-// `rest` in boss.js clears the choice.
+// He sticks with one player for a whole attack, even one who falls to it, so its marker never
+// jumps to someone else. `rest` in boss.js clears the choice.
 function chooseTarget(world) {
   const { boss } = world;
   const alive = world.players.filter((p) => p.state !== 'dead');
-  const chosen = alive.find((p) => p.id === boss.targetId);
+  if (!alive.length) return null;
+  const candidates = boss.state === 'attack' ? world.players : alive;
+  const chosen = candidates.find((p) => p.id === boss.targetId);
   if (chosen) return chosen;
   alive.sort((a, b) => distance(a, boss) - distance(b, boss));
   const other = alive.length > 1 && random(world) < CONFIG.coop.otherTarget;
   const target = other ? alive[1 + Math.floor(random(world) * (alive.length - 1))] : alive[0];
-  boss.targetId = target?.id ?? null;
+  boss.targetId = target.id;
   return target;
 }
-
-const toughnessFor = (count) => 1 + (count - 1) * CONFIG.coop.healthPerExtra;
 
 // Someone left for good. He gets weaker again to match.
 export function removePlayer(world, id) {
   world.players = world.players.filter((p) => p.id !== id);
   const { boss } = world;
-  const toughness = toughnessFor(Math.max(1, world.players.length));
+  const toughness = 1 + Math.max(0, world.players.length - 1) * extraPer(world.fight, 'health');
   const change = toughness / world.toughness;
   world.toughness = toughness;
   boss.maxHp *= change;
