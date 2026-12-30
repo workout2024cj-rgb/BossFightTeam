@@ -15,7 +15,12 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Tote bag!', 'It was a GIFT with purchase!'], note: ['ICED COFFEE!'], entrance: ['And... SLAY.'], sandbags: ['Bottomless mimosas!'], photo: ['Group photo! Everybody in!'] },
+  attack: { mic: ['Tote bag!', 'It was a GIFT with purchase!'], note: ['ICED COFFEE!'], entrance: ['And... SLAY.'], sandbags: ['Bottomless mimosas!'], photo: ['Group photo! Everybody in!'], fans: ['Fan service!', 'And they come BACK!'], tea: ['Okay so, the TEA...', 'You did not hear this from me.'] },
+  fanReflect: ['Oh, she RETURNED it!', 'Give me my fan b- OW.'],
+  airhorn: ['Who invited the DJ?!'],
+  counter: ['Love that for you! OW!'],
+  itemUsed: ['Snacks! Self-care!'],
+  highFive: ['Healthy friendships! I am CRYING.'],
   parry: ['Okay, REFLEXES!', 'Yes! Set that boundary!', 'So proud. Also, ow.'],
   hurt: ['That was tough love!', 'Growth hurts, babe.', 'I say this with love.'],
   critical: ['Okay, POWER!', 'You are HEALING!'],
@@ -28,6 +33,12 @@ export const LINES = {
 };
 
 export const CHAT = {
+  fanThrow: ['boomerang but make it fashion', 'clack clack'],
+  fanReflect: ['RETURN TO SENDER', 'clapped back literally'],
+  teaPour: ['spill it', 'the tea is SCALDING', 'who is Jessica'],
+  airhorn: ['brunch is ruined', 'IBIZA'],
+  counter: ['COUNTERED', 'she is quick'],
+  highFive: ['bestie approved', 'this is so healthy'],
   idle: ['ok this one is nice', 'I want a friend like that', 'the outfit is a serve', 'who is paying for brunch', 'he moisturizes', 'the glow up is real', 'is the knight ok emotionally', 'love this for them'],
   parry: ['boundaries!!', 'she ate', 'parried the tote'],
   hurt: ['killed with compliments', 'that was tough love', 'babe get up'],
@@ -48,6 +59,8 @@ export const REVIEWS = [
   ['The knight blinked in every photo.', 'KittenOfTheWeek'], ['Hydrate. Then try again.', 'xX_Greg_Xx'],
 ];
 export const TIPS = [
+  'Parry a fan and it flies back at him.',
+  'The tea turns like clock hands. Walk the same way round.',
   'Group photo: stand inside the frame when it flashes.', 'He will never attack you for healing. He is supportive.',
   'Iced coffee is a thin wave. Roll through it.', 'The tote bag is orange. Parry it.', 'If his runway ends at a wall, you get a long opening.',
 ];

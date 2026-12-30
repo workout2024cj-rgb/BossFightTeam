@@ -10,7 +10,12 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['GRRRR!'], note: ['AWOOOO!'], entrance: ['MAILMAN!'], pounce: ["I'll tear you up!", 'POUNCE!'] },
+  attack: { mic: ['GRRRR!'], note: ['AWOOOO!'], entrance: ['MAILMAN!'], pounce: ["I'll tear you up!", 'POUNCE!'], dig: ['I smell a BONE!', 'DIG DIG DIG!'], moon: ['The moon! It is so ROUND!'] },
+  digErupt: ['SURPRISE!', 'Found you!'],
+  airhorn: ['*howls in confusion*', 'LOUD! LOUD NOISE!'],
+  counter: ['Hey! No nipping!'],
+  itemUsed: ['Are you gonna finish that?'],
+  highFive: ['I can do PAW!'],
   parry: ['*confused head tilt*', 'My PAW!', 'Bad knight. BAD.'],
   hurt: ['Bark. I mean, ha!', 'You smell like a vet.'],
   critical: ['YIPE!', 'Not the newspaper!'],
@@ -26,6 +31,12 @@ export const LINES = {
 };
 
 export const CHAT = {
+  digDown: ['the LAWN', 'he is gone', 'groundskeeper is furious'],
+  digErupt: ['WHACK A WOLF', 'hello???'],
+  moonRise: ['who turned on the moon', 'spooky lighting budget'],
+  airhorn: ['poor ears', 'he thinks its a big dog'],
+  counter: ['COUNTERED', 'tail stepped on'],
+  highFive: ['he wants a paw shake so bad'],
   idle: ['HE HAS A TAIL', 'is he housebroken', 'who is filming this', 'the hair survived lol', 'can we pet him', 'somebody check if he is chipped', 'full moon arc', 'the tank top stretched'],
   parry: ['bopped on the snoot', 'NO. BAD.', 'parried a werewolf ok'],
   hurt: ['chewed up', 'knight is a squeaky toy', 'L kibble'],
@@ -48,6 +59,8 @@ export const REVIEWS = [
   ['Is he eating enough?', 'HisActualMom'], ['Knight tasted like tin.', 'pizza_rat'],
 ];
 export const TIPS = [
+  'When he digs, keep moving. The mound stops just before he pops out.',
+  'Moonbeams have gaps. Walk with them.',
   'Walk over the tennis ball. Trust me.', 'He tracks you until the pounce circle locks. Then roll.',
   'He pounces three times when he is angry.', 'While he holds the ball, he forgets you exist. Hit him.', 'Roll through the howl, not away from it.',
 ];

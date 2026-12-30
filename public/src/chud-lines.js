@@ -39,7 +39,12 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Get ratioed, buster!'], note: ['Hydration check!'], entrance: ['Gamer chair, GO!'], sandbags: ["MOM! When's the laundry gonna be ready?"], bingus: ['Kittens, assemble!'] },
+  attack: { mic: ['Get ratioed, buster!'], note: ['Hydration check!'], entrance: ['Gamer chair, GO!'], sandbags: ["MOM! When's the laundry gonna be ready?"], bingus: ['Kittens, assemble!'], lag: ['My ping! MY PING!', 'Lag spike!'], cans: ['Energy drinks! ENERGIZE!', 'Try the blue one!'] },
+  canBurst: ['That one was sticky.'],
+  airhorn: ['MY HEADPHONES!', 'MOM! They have an AIRHORN!'],
+  counter: ['That is not in the patch notes!'],
+  itemUsed: ['Hey! House rules! No items!'],
+  highFive: ['Teaming is BANNABLE!'],
   parry: ['LAG! That was LAG!', 'Reported.', 'My mouse slipped!', 'Hacker. Literal hacker.'],
   hurt: ['Skill issue.', 'Ratio.', 'Cope.', 'Touch grass? I touched YOU.'],
   critical: ['My POSTURE!', 'Not the good hoodie!'],
@@ -55,6 +60,11 @@ export const LINES = {
 // His stream chat, by what just happened. The quiet ones fill the gaps.
 export const CHAT_NAMES = ['xX_Greg_Xx', 'KittenOfTheWeek', 'NotHisMom', 'mod_applicant9', 'BigToeTony', 'LurkerDave', 'pizza_rat', 'Sir_Types_Alot', 'HisActualMom'];
 export const CHAT = {
+  lagBlink: ['his wifi', 'BRO IS BUFFERING', 'teleporting on 900 ping'],
+  canBurst: ['that is his whole week of sleep', 'carpet: destroyed'],
+  airhorn: ['MY EARS', 'AIRHORN DIFF', 'headphone users rip'],
+  counter: ['COUNTERED', 'frame perfect??'],
+  highFive: ['friendship arc', 'he has nobody to high five :('],
   idle: ['first', 'is this ranked', 'why is there a knight', 'ad break when', 'who let him in', 'hi from work', 'your mic is on btw', 'do a backflip', 'is that a real sword', 'can you unban me'],
   parry: ['PARRIED LMAOO', 'clip it', 'he got parried by a TIN CAN', 'W knight'],
   hurt: ['L knight', 'gg go next', 'skill issue', 'rip bozo'],
@@ -80,6 +90,8 @@ export const REVIEWS = [
 ];
 
 export const TIPS = [
+  'When he lags, watch where the orange circle pops up. That is where he will be.',
+  'Spilled energy drink slows you down. Walk around the puddles.',
   'Orange can be parried. Red wants you to roll.',
   'Lure the gaming chair into a wall for a long opening.',
   'When he kneels, a heavy attack does the most.',

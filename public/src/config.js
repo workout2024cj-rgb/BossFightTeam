@@ -332,10 +332,10 @@ export const CONFIG = {
     hitGruntChance: 0.35,
     // Shouted with the wind-up, one of the list at random. Repeats make one likelier.
     attacks: {
-      chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], sandbags: ['chud/laundry', 'chud/grunt_2'] },
-      alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], note: ['alpha/legday'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'] },
-      wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'] },
-      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'] },
+      chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], sandbags: ['chud/laundry', 'chud/grunt_2'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
+      alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], note: ['alpha/legday'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
+      wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'], dig: ['wolf/growl', 'chud/grunt_4'], moon: ['wolf/howl'] },
+      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'], fans: ['bestie/slay', 'chud/grunt_8'], tea: ['bestie/coffee', 'chud/grunt_4'] },
     },
     // Seconds each line lasts
     clips: {
@@ -360,7 +360,7 @@ export const CONFIG = {
   // One song per stage, in public/assets/music/. Loop points are in seconds.
   music: {
     volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
-    chud: { file: 'phonk.mp3', start: 12.58, loopStart: 17.78, loopEnd: 88.18, beat: 0.4 },
+    chud: { file: 'phonk.mp3', start: 14.769, loopStart: 14.769, loopEnd: 88.615, beat: 0.46154 },
     alpha: { file: 'gym.mp3', start: 0, loopStart: 11, loopEnd: 62.2, beat: 0.4 },
     wolf: { file: 'wolf.mp3', start: 0, loopStart: 14, loopEnd: 68.5, beat: 0.375 },
     bestie: { file: 'disco.mp3', start: 0, loopStart: 7.5, loopEnd: 67.5, beat: 0.46875 },

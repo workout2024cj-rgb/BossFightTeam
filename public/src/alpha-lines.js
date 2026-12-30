@@ -12,7 +12,12 @@ export const CONVERSATIONS = [
 ];
 
 export const LINES = {
-  attack: { mic: ['Curl THIS.'], note: ['LEG DAY!'], entrance: ['Yo, spot me, bro!'], sandbags: ['RE-RACK!'], protein: ['PROTEIN!'] },
+  attack: { mic: ['Curl THIS.'], note: ['LEG DAY!'], entrance: ['Yo, spot me, bro!'], sandbags: ['RE-RACK!'], protein: ['PROTEIN!'], slam: ['PERSONAL RECORD!', 'DEADLIFT!'], flex: ['Behold. The peak.', 'Free show, bro.'] },
+  flexHurt: ['You did not even LOOK!', 'It is LEAN mass!', 'Fine. Bad lighting.'],
+  airhorn: ['Bro! I was mid-SET!'],
+  counter: ['Fast twitch fibers?!'],
+  itemUsed: ['Is that MY pre-workout?'],
+  highFive: ['...Can I get one?'],
   parry: ['My form was OFF.', 'That was a rest day.', 'Bro. My WRIST.'],
   hurt: ['One more rep.', 'Light weight, baby!', 'You skipped blocking day.'],
   critical: ['MY LATS!', 'Not the tank top!'],
@@ -26,6 +31,12 @@ export const LINES = {
 };
 
 export const CHAT = {
+  flexPulse: ['he is flexing at a knight', 'the oil budget', 'mirror check'],
+  flexHurt: ['HIS CONFIDENCE', 'emotional damage', 'natty pride gone'],
+  crackSlam: ['drop the weight why dont you', 'gym owner is typing'],
+  airhorn: ['wrong kind of hype', 'spotter jumpscare'],
+  counter: ['COUNTERED', 'cardio pays off'],
+  highFive: ['gym bros', 'someone high five HIM'],
   idle: ['wait where are we', 'he moved the stream to a gym', 'does he have a membership', 'that mirror has seen things', 'form check pls', 'he said buster', 'who is spotting him', 'he is lifting the 5s'],
   parry: ['PARRIED THE DUMBBELL', 'gains cancelled', 'W knight'],
   hurt: ['light weight baby', 'knight skipped arm day', 'L cardio'],
@@ -47,6 +58,8 @@ export const REVIEWS = [
   ['Sweetie, did you stretch?', 'HisActualMom'], ['Knight has no glutes. Sad.', 'pizza_rat'],
 ];
 export const TIPS = [
+  'Deadlift cracks run in lanes. Stand between them, then watch the second set.',
+  'Parry his flex. It really hurts his feelings.',
   'When he drinks his protein, hit him. He drops it.', 'If he finishes the shake, he heals. Do not let him.',
   'Leg day is a thin shockwave. Roll through it.', 'Make him charge a wall. The wall always wins.', 'Falling plates can land on him too.',
 ];
