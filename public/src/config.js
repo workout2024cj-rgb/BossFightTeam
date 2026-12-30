@@ -88,7 +88,8 @@ export const CONFIG = {
   // Playing together. None of this touches a solo fight.
   coop: {
     maxPlayers: 4,
-    healthPerExtra: 0.6, // he gets this much more health for each player after the first
+    healthPerExtra: 0.8, // he gets this much more health for each player after the first
+    damagePerExtra: 0.15, // and hits this much harder, because friends pick each other up
     otherTarget: 0.4, // chance that he goes for someone other than the nearest player
     revive: { reach: 28, duration: 2, health: 50, safe: 1.5, hype: 20 },
     highFive: { reach: 34, heal: 12, hype: 20, cooldown: 12 },
@@ -249,12 +250,12 @@ export const CONFIG = {
       // The Alpha's
       slam: {
         label: 'Deadlift', color: 'red',
-        windup: 0.95, nextWindup: 0.8, travel: 0.4, lanes: 5, spread: 0.5, halfWidth: 8, damage: 24, punish: 1.3,
+        windup: 0.95, nextWindup: 0.8, travel: 0.4, lanes: 5, spread: 0.56, halfWidth: 8, damage: 30, punish: 1.3,
       },
       flex: {
         label: 'Flex', color: 'orange',
         windup: 0.8, nextWindup: 0.55, heldWindup: 0.95, heldChance: 0.4,
-        active: 0.08, radius: 74, damage: 18, stagger: 45, pulses: 2, enragedPulses: 3, punish: 1.0,
+        active: 0.08, radius: 74, damage: 28, stagger: 38, pulses: 2, enragedPulses: 3, punish: 1.0,
       },
       // Not an attack: it is a gift, if you reach him in time.
       protein: {
@@ -289,6 +290,7 @@ export const CONFIG = {
         label: 'Spill the Tea', color: 'red',
         windup: 1.0, duration: 4.4, ramp: 0.5, spinSpeed: 1.15, streams: 2, enragedStreams: 3,
         length: 160, halfWidth: 8, damage: 18, punish: 1.4,
+        wallGap: 58, strideSpeed: 110, // he steps this far away from the walls first, so nobody is trapped
       },
       // Only inside the frame is safe when it flashes.
       photo: {
@@ -359,30 +361,30 @@ export const CONFIG = {
   // Who you can fight. All share the numbers above; what is listed here is different.
   // `weights` is how likely each attack is by distance.
   fights: {
-    cameron: { name: 'Drama King Cameron', maxHp: 1500, encore: true },
+    cameron: { name: 'Drama King Cameron', maxHp: 1500, healthPerExtra: 0.6, damagePerExtra: 0, encore: true },
     chud: {
-      name: 'Christian the Chud', maxHp: 1500,
+      name: 'Christian the Chud', maxHp: 1450,
       weights: {
         close: { mic: 3, lag: 4, cans: 3, note: 1, bingus: 1, entrance: 0.8 },
         far: { mic: 1, lag: 4, cans: 4, note: 1, bingus: 2, entrance: 1.6 },
       },
     },
     alpha: {
-      name: 'Christian the Alpha', maxHp: 1450,
+      name: 'Christian the Alpha', maxHp: 1930, speed: 1.12, healthPerExtra: 0.85, damagePerExtra: 0.18,
       weights: {
-        close: { mic: 3, flex: 5, slam: 3, sandbags: 0.8, entrance: 0.8, protein: 1.4 },
-        far: { mic: 1.2, flex: 0.8, slam: 5, sandbags: 1.2, entrance: 2, protein: 2.2 },
+        close: { mic: 3, flex: 5, slam: 4, sandbags: 1, entrance: 1, protein: 0.9 },
+        far: { mic: 1.2, flex: 0.8, slam: 5, sandbags: 1.4, entrance: 2, protein: 1.5 },
       },
     },
     wolf: {
-      name: 'Christian the Werewolf', maxHp: 1200, speed: 1.08, ball: true,
+      name: 'Christian the Werewolf', maxHp: 1230, speed: 1.08, ball: true, healthPerExtra: 0.95, damagePerExtra: 0.22,
       weights: {
         close: { mic: 3, dig: 4, moon: 3, pounce: 2, note: 0.8, entrance: 0.8 },
         far: { mic: 1, dig: 4, moon: 3.5, pounce: 3, note: 1, entrance: 1.4 },
       },
     },
     bestie: {
-      name: 'Christian, Your Best Friend', maxHp: 1500, healPunish: 0,
+      name: 'Christian, Your Best Friend', maxHp: 1500, healPunish: 0, healthPerExtra: 0.65, damagePerExtra: 0.08,
       weights: {
         close: { mic: 3, tea: 4, fans: 3, photo: 1.8, note: 0.8, entrance: 0.8 },
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },

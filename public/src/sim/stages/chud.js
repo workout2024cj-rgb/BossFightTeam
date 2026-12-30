@@ -1,7 +1,7 @@
 // What only the Chud does: he lags, and he hydrates.
 
 import { CONFIG, TICK } from '../../config.js';
-import { hitPlayers, living } from '../combat.js';
+import { hitPlayers, inTurn, living, preyOf } from '../combat.js';
 import { angleTo, clamp, distance, keepInArena } from '../geometry.js';
 import { random } from '../random.js';
 
@@ -10,15 +10,16 @@ const { lag: LAG, cans: CANS } = CONFIG.boss.attacks;
 export const lagSpot = (boss) =>
   ({ kind: 'circle', x: boss.attack.x, y: boss.attack.y, radius: LAG.radius });
 
-function besideTarget(boss, target, side) {
+function besideTarget(target, side) {
   const spot = { x: target.x + Math.cos(side) * LAG.beside, y: target.y + Math.sin(side) * LAG.beside };
   keepInArena(spot, CONFIG.boss.bodyRadius);
   return spot;
 }
 
-function aimBlink(world, boss, target) {
+function aimBlink(world, target, index) {
+  const prey = inTurn(world, target, index);
   const side = random(world) * Math.PI * 2;
-  return { side, ...besideTarget(boss, target, side) };
+  return { prey: prey.id, side, ...besideTarget(prey, side) };
 }
 
 export const chudAttacks = {
@@ -26,14 +27,13 @@ export const chudAttacks = {
     start: (world, boss, target) => ({
       phase: 'windup', windup: LAG.windup, index: 0, done: [],
       hits: boss.enraged ? LAG.enragedHits : LAG.hits,
-      ...aimBlink(world, boss, target),
+      ...aimBlink(world, target, 0),
     }),
     step(world, boss, target, dt) {
       const a = boss.attack;
       if (a.phase === 'windup') {
-        // At a limited speed, so the marker can't jump to someone else when a target falls.
         if (a.time < a.windup - LAG.lock) {
-          const goal = besideTarget(boss, target, a.side);
+          const goal = besideTarget(preyOf(world, boss, target), a.side);
           const heading = angleTo(a, goal);
           const step = Math.min(distance(a, goal), LAG.follow * TICK);
           a.x += Math.cos(heading) * step;
@@ -48,37 +48,34 @@ export const chudAttacks = {
       if (a.time < LAG.active) return;
       if (++a.index >= a.hits) return { recover: LAG.punish };
       const freezes = a.index === a.hits - 1 && random(world) < LAG.freezeChance;
-      Object.assign(a, { phase: 'windup', time: 0, windup: freezes ? LAG.freezeWindup : LAG.nextWindup, ...aimBlink(world, boss, target) });
+      Object.assign(a, { phase: 'windup', time: 0, windup: freezes ? LAG.freezeWindup : LAG.nextWindup, ...aimBlink(world, target, a.index) });
     },
   },
 
   cans: {
     start: () => ({ phase: 'windup', windup: CANS.windup, thrown: 0 }),
-    step(world, boss, target) {
+    step(world, boss) {
       const a = boss.attack;
       if (a.phase === 'windup') {
         if (a.time < a.windup) return;
         Object.assign(a, { phase: 'active', time: 0 });
       }
       if (a.time < a.thrown * CANS.every) return;
-      throwCan(world, boss, target, a.thrown);
+      for (const p of living(world)) throwCan(world, boss, p);
+      world.events.push({ type: 'canThrow', x: boss.x, y: boss.y });
       if (++a.thrown >= CANS.count) return { recover: CANS.punish };
     },
   },
 };
 
-// Together, everyone gets one in turn, his target first.
-function throwCan(world, boss, target, index) {
+function throwCan(world, boss, goal) {
   const { left, top, right, bottom } = CONFIG.arena;
-  const alive = living(world);
-  const goal = alive[(alive.indexOf(target) + index) % alive.length];
   const from = { x: boss.x, y: boss.y };
   const to = {
     x: clamp(goal.x, left + CANS.radius, right - CANS.radius),
     y: clamp(goal.y, top + CANS.radius, bottom - CANS.radius),
   };
   world.cans.push({ id: world.nextId++, from, to, x: from.x, y: from.y, time: 0, air: CANS.air, radius: CANS.radius, done: [] });
-  world.events.push({ type: 'canThrow', x: from.x, y: from.y });
 }
 
 export function stepCans(world) {

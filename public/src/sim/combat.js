@@ -13,6 +13,15 @@ export const isOffstage = (boss) => ['dead', 'fakeDeath', 'encore'].includes(bos
 
 export const living = (world) => world.players.filter((p) => p.state !== 'dead');
 
+// Together, attacks with several blows go round the team: his target first, then the others in turn.
+export function inTurn(world, target, index) {
+  const alive = living(world);
+  return alive[(Math.max(0, alive.indexOf(target)) + index) % alive.length] ?? target;
+}
+
+// Who this blow is for, even once he is down, so its marker never jumps to someone else.
+export const preyOf = (world, boss, target) => world.players.find((p) => p.id === boss.attack.prey) ?? target;
+
 export const isInvincible = (p) =>
   p.state === 'dead' || p.safeTicks > 0 ||
   (p.state === 'roll' && p.stateTicks <= toTicks(P.roll.invincible));
@@ -21,6 +30,9 @@ export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(
 
 // Not while he is dead, or digging.
 const canBeHit = (boss) => !isOffstage(boss) && !boss.under && boss.hp > 0;
+
+// How much tougher he gets for each player after the first. Cameron has numbers of his own.
+export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`] ?? CONFIG.coop[`${what}PerExtra`];
 
 // One player's hit must not stop time for the others.
 export function freeze(world, seconds) {
@@ -90,7 +102,8 @@ export function hitWhileInside(world, attack, shape, options) {
   return hitPlayers(world, attack, shape, options);
 }
 
-function hurtPlayer(world, p, damage, from) {
+function hurtPlayer(world, p, amount, from) {
+  const damage = Math.round(amount * (1 + (world.players.length - 1) * extraPer(world.fight, 'damage')));
   p.hp = Math.max(0, p.hp - damage);
   p.buffer = null;
   p.combo = 0;
