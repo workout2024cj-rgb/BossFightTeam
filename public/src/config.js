@@ -344,7 +344,7 @@ export const CONFIG = {
     zoom: { close: 1.09, slow: 1.26, rush: 1.36, kneel: 1.14, execute: 1.3, victory: 1.5, death: 1.3 },
     near: 60, far: 190, // distance between player and boss at which it is nearest and widest
     zoomIn: 9, zoomOut: 5, follow: 6, shakeFade: 7, // rates: higher is quicker
-    beat: { base: 0.012, zoom: 0.014, drop: 2.2, sway: 5, lean: 0.007, styled: 0.9 }, // `styled`: how much more at full style
+    beat: { base: 0.012, zoom: 0.008, drop: 1.3, sway: 5, lean: 0.007, styled: 0.9 }, // `styled`: how much more at full style
     // What a hit does: a jump closer, a tilt, a shove along the blow
     hits: {
       light: { punch: 0.012, tilt: 0.003, shove: 2 },
@@ -456,11 +456,12 @@ export const CONFIG = {
   },
 
   // One song per stage, in public/assets/music/. Loop points are in seconds.
+  // A new song needs a new file name: browsers keep the old file for an hour.
   music: {
     volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
-    chud: { file: 'phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
-    alpha: { file: 'gym.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4, beatAt: 8.04 },
-    wolf: { file: 'wolf.mp3', start: 48.505, loopStart: 21.563, loopEnd: 86.216, beat: 0.33674 },
+    chud: { file: 'brazilian-phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
+    alpha: { file: 'gym-gr0za.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4, beatAt: 8.04 },
+    wolf: { file: 'phonk-aura.mp3', start: 48.505, loopStart: 21.563, loopEnd: 86.216, beat: 0.33674 },
     bestie: { file: 'bouncy.mp3', start: 10.468, loopStart: 43.268, loopEnd: 120.068, beat: 0.4 },
   },
 

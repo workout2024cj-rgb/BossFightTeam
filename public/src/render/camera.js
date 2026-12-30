@@ -72,7 +72,7 @@ export function createCamera() {
       const { beats, bass } = still ? { beats: 0, bass: 0 } : music;
       const energy = 1 + ((me?.style ?? 0) / CONFIG.style.max) * C.beat.styled;
       const since = beats - Math.floor(beats);
-      const nod = Math.exp(-since * 4.5) * (Math.floor(beats) % 4 === 0 ? 1.7 : 1) * (beats > 0 ? 1 : 0) * (0.4 + bass * 0.9);
+      const nod = Math.exp(-since * 4.5) * (Math.floor(beats) % 4 === 0 ? 1.5 : 1) * (beats > 0 ? 1 : 0) * (0.4 + bass * 0.9);
       const sway = Math.sin((beats / 8) * TURN);
       const calm = strength * (slowed ? 0.25 : 1) * energy;
       const wobble = (speed, phase) => Math.sin(clock * speed + phase) * 0.6 + Math.sin(clock * speed * 2.3 + phase * 1.7) * 0.4;
