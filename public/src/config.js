@@ -421,24 +421,140 @@ export const CONFIG = {
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },
       },
     },
-    lord: { name: 'Lord Lark', kj: true, maxHp: 1500, weights: { close: { kick: 4, stomp: 2, sweep: 2 }, far: { kick: 2, stomp: 2, sweep: 1 } } },
-    juggler: { name: 'The Amazing Lark', kj: true, maxHp: 1700, weights: { close: { throw: 3, five: 2, ride: 1, pins: 2 }, far: { throw: 3, five: 2, ride: 2, pins: 2 } } },
-    seal: { name: 'Petty Officer Lark', kj: true, maxHp: 1500, weights: { close: { tackle: 3, pushups: 2, rifle: 2, grenades: 1, shark: 2 }, far: { rifle: 3, grenades: 2, shark: 3, tackle: 1, pushups: 1 } } },
+    lord: {
+      name: 'Lord Lark', kj: true, maxHp: 1650, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { kick: 4, stomp: 2.5, sweep: 3 }, far: { kick: 4, stomp: 2.5, sweep: 1 } }, // once he is on stilts
+    },
+    juggler: {
+      name: 'The Amazing Lark', kj: true, maxHp: 1950, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { throw: 3, five: 3, ride: 2, pins: 2 }, far: { throw: 3, five: 3, ride: 2.5, pins: 2 } },
+    },
+    seal: {
+      name: 'Petty Officer Lark', kj: true, maxHp: 1500, healthPerExtra: 0.62, damagePerExtra: 0.15,
+      weights: { close: { tackle: 3, pushups: 3, rifle: 1.5, grenades: 2, shark: 3 }, far: { rifle: 3, grenades: 2, shark: 3.5, tackle: 1.5, pushups: 1.5 } },
+    },
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
   kjStory: ['lord', 'juggler', 'seal'], // KJ Lark's
 
   // KJ Lark. See docs/kj-plan.md
   kj: {
-    santa: { below: 0.25, time: 21 }, // share of his health, and seconds the scene lasts
-    stiltsBelow: 0.4,
+    pause: [0.35, 0.8], // random wait between attacks
+    freshness: { perAttack: 0.4, max: 1.6 }, // an attack grows likelier the longer he hasn't used it
+
+    // Lord Lark. The places match the castle in render/kj-stages.js
+    balcony: { x: 240, y: 49 },
+    cannonsAt: [96, 168, 312, 384], // x of each cannon. A ball reaches the floor right under it
+    wall: {
+      x: 214, y: 45, w: 52, h: 19, // the cracked part
+      hp: 100, perFall: 20, // every repair is a little better than the last
+      sword: 0.42, shot: 40, // what a sword hit, as a share of its damage, and a ball sent back take off
+    },
+    fall: { time: 0.6, y: 94, hop: 14 }, // he lands this far down
+    downed: { time: 4, startle: 2.6 }, // `startle`: when an airhorn blew him off the balcony
+    climb: { crouch: 0.35, time: 1.15, hop: 30 },
+    stiltsBelow: 0.4, // share of his health
+    mount: { time: 1.7, again: 0.9, y: 104 }, // `again`: after a fall
+    wobble: 2, // a sword hit on the stilts staggers him this many times more
+    lowBelow: 0.2, // his last stand: the minions come back
+    minion: {
+      damage: 12, maxAlive: 5, hurtRadius: 8, speed: 74, fleeSpeed: 150,
+      reach: 22, // stops this far from his victim
+      aim: 0.6, lock: 0.16, stab: 0.1, length: 30, halfWidth: 6, rest: 1,
+      every: 0.45, // seconds between two of them attacking
+      quiet: 0.7, // none attacks someone a ball reaches within this time
+      bowl: 7, // a ball on its way back takes them along from this much further away
+      trip: 1.7, // flat on his face after stepping on a cannonball
+      stagger: 10, // for parrying one
+    },
+    strike: { from: 2, hype: 20 }, // this many minions bowled over by one ball
+
+    // Everything he fires or throws. `hit...` is what it does to him when it is sent back.
+    shots: {
+      settle: 0.22, floats: 7, // seconds until it has come down to this height
+      reflectSpeed: 340, reflectLife: 3,
+      cannonball: { radius: 7, speed: 205, damage: 16, life: 4, bounces: 0, stagger: 0, hitDamage: 45, hitStagger: 20 },
+      ball: { radius: 7, speed: 175, damage: 13, life: 9, bounces: 2, stagger: 6, hitDamage: 34, hitStagger: 12 },
+      note: { radius: 7, speed: 150, damage: 12, life: 5, bounces: 0, stagger: 6, hitDamage: 34, hitStagger: 12 },
+      gel: { radius: 6, speed: 235, damage: 11, life: 3, bounces: 0, stagger: 0, hitDamage: 0, hitStagger: 9 },
+    },
+    // He bats a returned ball back once, faster, if you stand far enough away to see it coming.
+    rally: { below: 0.7, chance: [0.35, 0.8], speed: 1.45, bonus: 1.7, room: 90 },
+    encore: { stagger: 30, hype: 35 }, // for sending back every one of his five balls
+
+    // The Amazing Lark
+    enragedBelow: 0.5, // the juggler's and the seal's
+    santa: { below: 0.25, time: 21, least: 0.22 }, // share of his health, seconds the scene lasts, and he has at least this much left
+    piano: {
+      x: 240, y: 52, width: 64, // the keyboard
+      pause: [0.5, 0.9], tough: 1.15, // balls hurt this much more
+      friends: 0.75, // together, a ball makes up for this share of his extra health
+    },
+    keys: 8, // the floor is this many strips wide
+
+    // Petty Officer Lark
+    kneel: 4.4, // seconds. Longer than Christian, it is harder to get him there
+    drainPerSecond: 1.5,
+    gel: {
+      shots: 24, burst: 3, gap: 0.06, again: 0.16, // seconds between two shots, and after a burst
+      speed: 340, radius: 4, spread: 0.05, stagger: 2.3, walk: 0.6, style: 0.8,
+      bulletTime: 1.7, // a perfect dodge with a blaster in hand slows everything but you and your gel
+    },
+    blaster: { first: 0.8, every: [6, 9], empty: 1.6, life: 14, pickup: 14, clear: 55, near: 150 },
+
     attacks: {
-      cannons: { label: 'Cannons', color: 'orange' }, minions: { label: 'Minions', color: 'orange' },
-      kick: { label: 'Lord Lark Kick', color: 'orange' }, stomp: { label: 'Stomp', color: 'red' }, sweep: { label: 'Stilt Sweep', color: 'red' },
-      throw: { label: 'Throw', color: 'orange' }, five: { label: 'Five Balls', color: 'orange' }, ride: { label: 'Ball Ride', color: 'red' },
-      pins: { label: 'Fire Pins', color: 'red' }, piano: { label: 'Piano', color: 'orange' }, scale: { label: 'Scales', color: 'red' },
-      rifle: { label: 'Gel Rifle', color: 'orange' }, grenades: { label: 'Grenades', color: 'red' }, tackle: { label: 'Tackle', color: 'orange' },
-      pushups: { label: 'Push-ups', color: 'red' }, shark: { label: 'KJ Shark', color: 'red' },
+      cannons: {
+        label: 'Cannons', color: 'orange',
+        windup: 0.5, count: 3, perFall: 1, most: 5, every: 0.62, aim: 0.95, lock: 0.3, punish: 1.1,
+      },
+      minions: { label: 'Minions', color: 'orange', windup: 0.7, count: 2, perFall: 1, every: 0.25, punish: 1.2 },
+      kick: {
+        label: 'Lord Lark Kick', color: 'orange',
+        windup: 0.62, nextWindup: 0.5, heldWindup: 0.9, heldChance: 0.4, kicks: 2, lowKicks: 3,
+        active: 0.08, damage: 20, stagger: 24, range: 66, halfAngle: 0.8, lock: 0.14, turnSpeed: 6, stepSpeed: 76, punish: 0.9,
+        puntFrom: 92, puntWindup: 0.8, puntNext: 0.62, punts: 3, puntLock: 0.2, // from further away he kicks a cannonball at you
+      },
+      stomp: {
+        label: 'Stomp', color: 'red',
+        windup: 0.95, radius: 30, damage: 26, stomps: 1, lowStomps: 2, gap: [0.6, 0.95], punish: 1.1,
+      },
+      sweep: {
+        label: 'Stilt Sweep', color: 'red', // in front of him first, then behind
+        windup: 0.95, nextWindup: 0.66, active: 0.1, damage: 24, range: 82, halfAngle: Math.PI / 2, sweeps: 2, lowSweeps: 3, punish: 1.3,
+      },
+      throw: { label: 'Throw', color: 'orange', windup: 0.65, count: 3, enragedCount: 4, every: 0.42, lock: 0.16, punish: 1 },
+      five: { label: 'Five Balls', color: 'orange', windup: 0.95, count: 5, every: 0.36, lock: 0.12, punish: 1.3 },
+      ride: {
+        label: 'Ball Ride', color: 'red',
+        windup: 0.95, nextWindup: 0.68, lock: 0.3, speed: 310, halfWidth: 17, damage: 25, legs: 2, enragedLegs: 3, bow: 2.4,
+      },
+      pins: {
+        label: 'Fire Pins', color: 'red',
+        windup: 0.7, waves: 5, enragedWaves: 6, every: 0.5, perWave: 3, air: 1, radius: 21, gap: 12, damage: 16, punish: 1.4,
+      },
+      piano: { label: 'Piano', color: 'orange', windup: 0.7, notes: 6, every: 0.5, most: 5, spread: 0.5, punish: 0.8 },
+      scale: {
+        label: 'Scales', color: 'red', // one strip after the other, or every second one and then the rest
+        windup: 0.45, warning: 0.95, step: 0.2, chordGap: 0.8, chordChance: 0.5, chords: 3, damage: 18, punish: 0.9,
+      },
+      rifle: { label: 'Gel Rifle', color: 'orange', windup: 0.75, count: 3, enragedCount: 5, every: 0.36, lock: 0.14, punish: 1 },
+      grenades: {
+        label: 'Grenades', color: 'red',
+        windup: 0.65, throws: 3, enragedThrows: 4, every: 0.45, air: 0.6, fuse: 0.65, radius: 32, damage: 22, stagger: 12, punish: 1.2,
+      },
+      tackle: {
+        label: 'Tackle', color: 'orange',
+        windup: 0.8, lock: 0.24, speed: 390, length: 165, halfWidth: 13, damage: 22, stagger: 30, punish: 1.4,
+      },
+      pushups: { label: 'Push-ups', color: 'red', windup: 0.85, count: 3, enragedCount: 4, every: 1.2, punish: 1.5 },
+      shark: {
+        label: 'KJ Shark', color: 'red',
+        windup: 1.15, lock: 0.36, speed: 440, halfWidth: 16, length: 34, damage: 30, launches: 1, enragedLaunches: 2, nextWindup: 0.8,
+        snack: { air: 0.3, fuse: 1.3 }, // angry, he throws a grenade down the lane as well. The shark is always quicker
+        flop: 2.2, crawl: 90, hurtRadius: 16, gulp: 24, // it lies there for a while, then wriggles off this fast
+        whackSpeed: 380, whackStagger: 35, // hit it with the sword and it slides back at him
+        punish: 0.9,
+      },
     },
   },
 

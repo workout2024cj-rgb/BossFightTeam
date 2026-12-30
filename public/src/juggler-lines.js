@@ -32,6 +32,7 @@ export const LINES = {
   divaMode: ['Watch THIS!'],
   bowPaid: ['Bowing is MY bit!'],
   ovation: ['Thank you! ...Oh. For them.'],
+  encore: ['ALL FIVE?! That was MY encore!'],
   victory: ['Tough crowd.'],
 };
 

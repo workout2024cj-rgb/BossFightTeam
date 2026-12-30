@@ -36,6 +36,8 @@ export const LINES = {
   divaMode: ['BEAST MODE! I mean... SEA mode!'],
   bowPaid: ['At ease.'],
   ovation: ['They brought orange slices?'],
+  sharkHit: ['Buddy! Friendly fire!'],
+  sharkGulp: ['Do not EAT that, buddy!'],
   victory: ['Truce! TRUCE!'],
 };
 

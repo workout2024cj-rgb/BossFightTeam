@@ -111,7 +111,17 @@ export const EFFECTS = {
 
   // KJ Lark
   cannonFire: () => [['cannon', 1.1], ['boom', 0.9, 1.2]],
-  cannonLand: () => [['blast', 0.6, 1.2], ['rubble', 0.5]],
+  cannonLand: ({ kind }) => {
+    if (kind === 'cannonball') return [['blast', 0.6, 1.2], ['rubble', 0.5]];
+    return kind === 'gel' ? [[GEL, 0.35, 1.2]] : [[BALLS, 0.4, 0.9]];
+  },
+  ballBat: () => [[PUNCHES, 0.6, 1.2], [BALLS, 0.4]],
+  encore: () => [['trumpet', 0.7], ['applause', 0.8, 1, 0.2]],
+  strike: () => [['bonk', 1], ['wood_crack', 0.8, 1.3], ['applause', 0.5, 1, 0.2]],
+  minionTrip: () => [['bonk', 0.5, 1.4], ['armor_fall', 0.4, 1.5]],
+  sharkGulp: () => [['squish_2', 1, 0.7], ['ice', 0.5, 0.8]],
+  sharkWhack: () => [['slap', 1], ['squish_1', 0.7]],
+  sharkHit: () => [['bonk', 1], ['splash', 0.8], [PUNCHES, 0.8]],
   shotReflect: () => [['whoosh_3', 0.7, 1.3], ['spring', 0.4, 1.2]],
   shotHit: (e, stage) => (stage === 'lord' ? [['blast', 0.8], ['bonk', 0.9]] : [['bonk', 1.1], [BALLS, 0.6]]),
   wallHit: (e) => (e.broken ? [['blast', 1], ['rubble', 1.1], ['slam', 0.8]] : [['rubble', 0.7, 1.2], ['thud', 0.7]]),
@@ -130,7 +140,6 @@ export const EFFECTS = {
   ballBounce: () => [[['bounce', 'pop_1'], 0.4, 1.1]],
   rideLaunch: () => [['drumroll', 0.5], ['clown_horn', 0.7]],
   pinLand: () => [['wood_crack', 0.6, 1.4], ['hiss', 0.4, 0.8]],
-  santa: () => [], // his scene has sounds of its own
   sleighBells: () => [0, 0.27, 0.54, 0.81, 1.08].map((at) => ['tambourine', 0.4, 1.6, at]),
   pianoNote: (e) => [piano(e.index)],
   keyStrike: (e) => [piano(e.index, 0.6), ['thud', 0.4, 1.4]],

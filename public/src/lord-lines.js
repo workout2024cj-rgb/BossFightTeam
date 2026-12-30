@@ -35,6 +35,7 @@ export const LINES = {
   divaMode: ['I feel... TALLER!'],
   bowPaid: ['Finally, some manners!'],
   ovation: ['They love me! ...You?!'],
+  strike: ['My minions are not bowling pins!'],
   victory: ['Somebody get me a stool.'],
 };
 

@@ -3,6 +3,7 @@
 import { CONFIG, toTicks } from '../config.js';
 import { addHype } from './crowd.js';
 import { angleTo, clamp, touches } from './geometry.js';
+import { swordHitsProps } from './kj/sword.js';
 import { startSlow } from './rush.js';
 import { addStyle, styleDamage } from './style.js';
 
@@ -30,8 +31,12 @@ export const isInvincible = (p) =>
 
 export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window);
 
-// Not while he is dead, digging, or being yelled at.
-const canBeHit = (boss) => !isBeaten(boss) && boss.state !== 'mom' && !boss.under && boss.hp > 0;
+// Can a sword get at him? Not while he digs, nor (KJ) up on his balcony, in the air, in armour or in the middle of a grand entrance.
+export const outOfReach = (boss) =>
+  Boolean(boss.under || boss.perched || boss.armored || boss.air > 0) || boss.state === 'santa' || boss.state === 'mount';
+
+// Not while he is dead or being yelled at, either.
+const canBeHit = (boss) => !isBeaten(boss) && boss.state !== 'mom' && !outOfReach(boss) && boss.hp > 0;
 
 // How much tougher he gets for each player after the first. A stage may have numbers of its own.
 export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`] ?? CONFIG.coop[`${what}PerExtra`];
@@ -52,9 +57,12 @@ export function addDrama(world, amount) {
   }
 }
 
+// No use staggering him now
+const HELPLESS = ['kneel', 'mom', 'santa', 'fall', 'downed', 'climb', 'mount'];
+
 export function addStagger(world, amount) {
   const boss = world.boss;
-  if (!boss || ['kneel', 'mom'].includes(boss.state) || isBeaten(boss)) return;
+  if (!boss || HELPLESS.includes(boss.state) || boss.perched || isBeaten(boss)) return;
   boss.sinceHit = 0;
   boss.stagger = Math.min(B.stagger.max, boss.stagger + amount / world.toughness);
 }
@@ -84,7 +92,8 @@ export function hitPlayers(world, attack, shape, { damage, parryable, staggerOnP
       addDrama(world, B.drama.onParry);
       addHype(world, p, H.parry);
       addStyle(world, p, S.parry);
-      if (++p.parries >= P.rush.parries) startSlow(world, p);
+      // His five balls have a reward of their own, see `encore` in kj/shots.js.
+      if (++p.parries >= P.rush.parries && !attack.volley) startSlow(world, p);
       freeze(world, CONFIG.hitStop.parry);
       world.events.push({ type: 'parry', player: p.id, x: p.x, y: p.y, angle: p.facing });
       parried.push(p);
@@ -153,10 +162,10 @@ export function bonkBoss(world, bag) {
   world.events.push({ type: 'bossHit', x: boss.x, y: boss.y - 14, angle: Math.PI / 2, damage: bonkDamage, heavy: false, critical: false });
 }
 
-// His own fan, sent back by a player.
-export function bruiseBoss(world, { damage, stagger, by, angle }) {
+// His own fan, or whatever KJ threw, sent back by a player. `thrown` reaches KJ where a sword doesn't.
+export function bruiseBoss(world, { damage, stagger, by, angle, thrown = false }) {
   const { boss } = world;
-  if (!canBeHit(boss)) return;
+  if (!canBeHit(boss) && !(thrown && boss.hp > 0)) return;
   boss.hp = Math.max(0, boss.hp - damage);
   addStagger(world, stagger);
   const p = world.players.find((q) => q.id === by);
@@ -172,15 +181,16 @@ export function swordHits(world, p, swing, shape) {
     killCat(world, cat, p);
     freeze(world, CONFIG.hitStop.light);
   }
+  if (world.kj) swordHitsProps(world, p, swing, shape);
   if (!boss || !canBeHit(boss) || swing.done.includes('boss')) return;
   if (!touches(shape, boss.x, boss.y, B.hurtRadius)) return;
   swing.done.push('boss');
 
-  const critical = swing.heavy && boss.state === 'kneel' && boss.criticalReady;
+  const critical = swing.heavy && ['kneel', 'downed'].includes(boss.state) && boss.criticalReady;
   if (critical) boss.criticalReady = false;
   const damage = Math.round((critical ? B.stagger.criticalDamage : swing.damage) * styleDamage(p));
   boss.hp = Math.max(0, boss.hp - damage);
-  addStagger(world, swing.stagger);
+  addStagger(world, swing.stagger * (boss.stilts ? CONFIG.kj.wobble : 1));
   offend(world, p, damage);
   if (critical) addHype(world, p, H.critical);
   if (swing.finisher) addHype(world, p, H.comboFinisher);
