@@ -102,7 +102,7 @@ function stepSanta() {
   if (!over && world.boss.state === 'santa') return;
   scene = null;
   if (over?.skipped) audio.stopVoice();
-  audio.playTrack(fight, CONFIG.music[fight].start);
+  audio.playTrack(fight, CONFIG.music[fight].loop[0][0]); // straight back to the drop
 }
 
 function sceneLine() {

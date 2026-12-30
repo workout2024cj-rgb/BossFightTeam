@@ -611,9 +611,10 @@ export const CONFIG = {
     alpha: { file: 'gym-gr0za.mp3', start: 0, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
     wolf: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
     bestie: { file: 'bouncy.mp3', start: 10.468, loop: [[11.268, 49.668], [68.868, 120.068]], beat: 0.4 },
-    lord: { file: 'tavern-phonk.mp3', start: 76.081, loop: [[76.081, 90.449], [97.633, 104.817], [32.977, 61.713]], beat: 0.449 },
-    juggler: { file: 'carnivel-de-ferro.mp3', start: 78.168, loop: [[78.168, 92.344], [21.464, 46.272], [63.992, 78.168]], beat: 0.443 },
-    seal: { file: 'boss-fight-cleared.mp3', start: 109.94, loop: [[109.94, 128.54], [132.26, 139.7], [54.14, 61.58], [69.02, 76.46], [85.76, 93.2]], beat: 0.465 },
+    // KJ's songs play from their first second, then only their loud parts go round
+    lord: { file: 'tavern-phonk.mp3', start: 0, loop: [[32.977, 61.713], [76.081, 90.449], [97.633, 104.817]], beat: 0.449 },
+    juggler: { file: 'carnivel-de-ferro.mp3', start: 0, loop: [[21.464, 46.272], [63.992, 92.344]], beat: 0.443 },
+    seal: { file: 'boss-fight-cleared.mp3', start: 0, loop: [[54.14, 61.58], [69.02, 76.46], [85.76, 93.2], [109.94, 128.54], [132.26, 139.7]], beat: 0.465 },
   },
 
   settings: { volume: 7, music: 7, shake: 10 }, // defaults, 0 to 10
