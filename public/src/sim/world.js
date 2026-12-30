@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { stepHazards } from './attacks.js';
+import { createBall, stepBall } from './ball.js';
 import { createBoss, stepBoss } from './boss.js';
 import { stepCats } from './cats.js';
 import { stepRoses } from './crowd.js';
@@ -24,12 +25,15 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = 'camero
     rings: [],
     sandbags: [],
     spotlight: null, // the safe circle during a Monologue
+    frame: null, // the safe box during a Group Photo
+    ball: null, // the werewolf's tennis ball
     roses: [], // thrown by the crowd, picked up by players
     outcome: null, // 'win' | 'lose'
     cheats: { invincible: false, nextAttack: null },
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
+  if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
 }
 
@@ -55,6 +59,7 @@ export function step(world, inputs) {
   stepCats(world, target);
   stepHazards(world);
   stepRoses(world);
+  stepBall(world);
   separate(world);
 
   if (!world.outcome) {
@@ -65,7 +70,7 @@ export function step(world, inputs) {
 
 // Players can't stand inside Cameron, but they can roll through him.
 function separate({ boss, players }) {
-  if (boss.state === 'dead' || boss.attack?.phase === 'active' && boss.attack.name === 'entrance') return;
+  if (boss.state === 'dead' || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);

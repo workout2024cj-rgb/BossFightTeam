@@ -10,14 +10,16 @@ export function createBoss(world, x, y) {
     x,
     y,
     facing: Math.PI / 2,
-    hp: B.maxHp,
+    hp: CONFIG.fights[world.fight].maxHp,
+    maxHp: CONFIG.fights[world.fight].maxHp,
+    speed: CONFIG.fights[world.fight].speed ?? 1,
     stagger: 0,
     sinceHit: 0,
     drama: 0,
     divaTime: 0,
     enraged: false, // below 40% health: Act II
     encore: false, // after his fake death: Act III
-    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fakeDeath | encore | dead
+    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fetch | fakeDeath | encore | dead
     time: 0,
     wait: 1,
     attack: null, // { name, phase, time, windup, ... }
@@ -33,7 +35,7 @@ export function createBoss(world, x, y) {
 }
 
 export const bossSpeed = (boss) =>
-  (boss.divaTime > 0 ? B.drama.divaSpeed : 1) * (boss.enraged ? B.enragedSpeed : 1);
+  boss.speed * (boss.divaTime > 0 ? B.drama.divaSpeed : 1) * (boss.enraged ? B.enragedSpeed : 1);
 
 function setState(boss, state, extra) {
   Object.assign(boss, { state, time: 0, attack: null, stunned: false }, extra);
@@ -52,7 +54,7 @@ export function stepBoss(world, target) {
     return;
   }
 
-  if (!boss.enraged && boss.hp < B.maxHp * B.enragedBelow) {
+  if (!boss.enraged && boss.hp < boss.maxHp * B.enragedBelow) {
     boss.enraged = true;
     world.events.push({ type: 'enraged' });
   }
@@ -71,6 +73,7 @@ export function stepBoss(world, target) {
   if (!target) {
     if (boss.state !== 'taunt') setState(boss, 'taunt');
     world.spotlight = null;
+    world.frame = null;
     boss.time += TICK;
     return;
   }
@@ -102,7 +105,7 @@ const STATES = {
   },
 
   encore(world, boss, target) {
-    boss.hp = B.maxHp * B.encore.health * Math.min(1, boss.time / B.encore.bowTime);
+    boss.hp = boss.maxHp * B.encore.health * Math.min(1, boss.time / B.encore.bowTime);
     if (boss.time < B.encore.bowTime) return;
     if (target) startAttack(world, boss, target, boss.lastAttack === 'entrance' ? 'note' : 'entrance');
     else rest(world, boss);
@@ -158,11 +161,35 @@ const STATES = {
   },
 
   taunt(world, boss) { rest(world, boss); },
+
+  // He runs to the ball, then sits down with it and forgets all about you.
+  fetch(world, boss) {
+    const { ball } = world;
+    if (boss.sitting) {
+      if (boss.time >= CONFIG.ball.sit) rest(world, boss);
+      return;
+    }
+    boss.facing = angleTo(boss, ball);
+    const gap = distance(boss, ball);
+    walk(boss, boss.facing, Math.min(gap, CONFIG.ball.runSpeed * TICK));
+    if (gap > 4 || ball.state !== 'landed') return;
+    Object.assign(boss, { sitting: true, stunned: true, time: 0 });
+    ball.state = 'gone';
+    world.events.push({ type: 'ballFetched', x: boss.x, y: boss.y });
+  },
 };
 
 function rest(world, boss) {
   setState(boss, 'stalk', { wait: between(world, B.pause), criticalReady: false, chained: false, chainNext: false });
   boss.strafe = random(world) < 0.5 ? -1 : 1;
+}
+
+// Whatever he was doing, the ball is more important.
+export function distract(world) {
+  const { boss } = world;
+  if (boss.hp <= 0 || ['kneel', 'dead'].includes(boss.state)) return false;
+  setState(boss, 'fetch', { sitting: false, chained: false, chainNext: false });
+  return true;
 }
 
 function walk(boss, angle, step) {
@@ -172,7 +199,7 @@ function walk(boss, angle, step) {
 
 // Healing is an opening and bowing is an insult. Decides once for each, on its first tick.
 function reactToPlayer(world, boss, target) {
-  const chance = { heal: B.healPunishChance, bow: B.bowPunishChance }[target.state];
+  const chance = { heal: CONFIG.fights[world.fight].healPunish ?? B.healPunishChance, bow: B.bowPunishChance }[target.state];
   if (!chance || target.stateTicks !== 1 || random(world) >= chance) return false;
   const ranged = boss.lastAttack === 'entrance' ? 'note' : 'entrance';
   startAttack(world, boss, target, distance(boss, target) < B.closeRange ? 'mic' : ranged);
@@ -185,8 +212,10 @@ function pickAttack(world, boss, target, exclude = []) {
     world.cheats.nextAttack = null;
     return forced;
   }
-  const weights = { ...(distance(boss, target) < B.closeRange ? B.weights.close : B.weights.far) };
-  for (const name of [...exclude, ...CONFIG.fights[world.fight].without]) delete weights[name];
+  const { close, far } = CONFIG.fights[world.fight].weights ?? B.weights;
+  const weights = { ...(distance(boss, target) < B.closeRange ? close : far) };
+  for (const name of exclude) delete weights[name];
+  if (boss.hp > boss.maxHp - B.attacks.protein.heal) delete weights.protein;
   // Big attacks never repeat. The swing may, once.
   if (boss.lastAttack !== 'mic' || boss.repeats >= 2) delete weights[boss.lastAttack];
   if (world.cats.length > 1) delete weights.bingus;
@@ -195,6 +224,7 @@ function pickAttack(world, boss, target, exclude = []) {
   if (world.rings.some((ring) => ring.radius < distance(ring, target) + 20) || world.sandbags.length) {
     delete weights.mic;
     delete weights.monologue;
+    delete weights.photo;
   }
   for (const name of Object.keys(weights)) {
     const age = name in boss.usedAt ? boss.attackCount - boss.usedAt[name] + 1 : Infinity;
@@ -223,4 +253,5 @@ function clearHazards(world) {
   world.rings = [];
   world.sandbags = [];
   world.spotlight = null;
+  world.frame = null;
 }

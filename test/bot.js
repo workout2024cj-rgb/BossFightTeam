@@ -1,7 +1,7 @@
 // A simple player for full-fight tests. `skill` is the chance that it reacts to an attack.
 import { CONFIG } from '../public/src/config.js';
 import { bossSpeed } from '../public/src/sim/boss.js';
-import { micArc } from '../public/src/sim/attacks.js';
+import { micArc, pounceSpot } from '../public/src/sim/attacks.js';
 import { angleTo, distance, touches } from '../public/src/sim/geometry.js';
 
 const A = CONFIG.boss.attacks;
@@ -75,6 +75,20 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
       if (a.locked && arrives < 0.12 && !a.rolled && reacts(a)) { a.rolled = true; return act('roll'); }
       return input;
     }
+    if (a?.name === 'pounce' && touches(pounceSpot(b), p.x, p.y, 8) && reacts(a, `leap${a.index}`)) {
+      go(sidestep(p, b, Math.PI / 2));
+      const left = a.phase === 'windup' ? (a.windup - a.time) / bossSpeed(b) + A.pounce.air : A.pounce.air - a.time;
+      return left < 0.2 ? act('roll') : input;
+    }
+    if (world.frame && reacts(world.frame)) {
+      if (distance(p, world.frame) > 12) { go(angleTo(p, world.frame)); return input; }
+      if (gap < 46 && p.stamina >= 40 && (p.state === 'move' || p.state === 'light')) return act('light');
+      return input;
+    }
+    if (world.ball?.state === 'lying' && ['stalk', 'recover', 'approach'].includes(b.state) && p.state === 'move' && b.wait - b.time < 1) {
+      go(angleTo(p, world.ball));
+      return input;
+    }
     const close = a?.name === 'note' && a.phase === 'windup' && (a.windup - a.time) / bossSpeed(b) < 0.06;
     if (close && gap < 40 && !a.rolled && reacts(a)) { a.rolled = true; go(toBoss); return act('roll'); }
     if (bag && reacts(bag)) { go(escape(world, p)); return input; }
@@ -94,7 +108,7 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
     if (pacifist) { if (gap < 60) go(toBoss + Math.PI, 0.6); return input; }
     const offstage = b.state === 'fakeDeath' || b.state === 'encore';
     const opening = b.state === 'recover' && !b.chained ? b.wait - b.time : 0;
-    const safe = opening > 1.05 || b.state === 'kneel' && b.time > 0.8 && b.time < 1.8;
+    const safe = opening > 1.05 || (b.state === 'kneel' || b.sitting && b.state === 'fetch') && b.time > 0.8 && b.time < 1.6;
     if (p.hp <= 60 && p.heals && (safe && p.hp <= 45 || offstage && b.time < 4)) return act('heal');
 
     const rose = world.roses.filter((r) => r.life - r.time > distance(p, r) / 92)
@@ -106,7 +120,7 @@ export function createBot(skill, rand, { pacifist = false } = {}) {
     // Take a bow in the longest openings, when he is there to see it.
     if (safe && !p.bowCooldown && gap < 80 && p.state === 'move' && reacts(b.usedAt, `bow${b.attackCount}`)) return act('bow');
 
-    const open = b.state === 'kneel' || a?.name === 'bingus' || (b.state === 'recover' && b.wait - b.time > 0.3) ||
+    const open = b.state === 'kneel' || b.state === 'fetch' || a?.name === 'protein' || a?.name === 'bingus' || (b.state === 'recover' && b.wait - b.time > 0.3) ||
       (a?.name === 'sandbags' && a.phase === 'active');
     if (gap > 40) go(toBoss, open || gap > 75 ? 1 : 0);
     if (open && gap < 46 && p.state !== 'charge') {

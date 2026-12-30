@@ -203,8 +203,28 @@ export const CONFIG = {
           orbit: 66, sway: 24, swaySpeed: 1.5, ahead: 0.7, turnBackChance: 0.4, // how it wanders
         },
       },
+      // The Alpha's. Not an attack: it is a gift, if you reach him in time.
+      protein: {
+        label: 'Protein', color: 'green',
+        windup: 2.1, spillDamage: 60, spillStun: 2.2, heal: 90, drama: 40, punish: 0.4,
+      },
+      // The werewolf's
+      pounce: {
+        label: 'Pounce', color: 'red',
+        windup: 0.85, nextWindup: 0.62, lock: 0.26, air: 0.24, radius: 27, damage: 26,
+        leaps: 2, enragedLeaps: 3, punish: 1.2,
+      },
+      // The best friend's. Only inside the frame is safe when it flashes.
+      photo: {
+        label: 'Group Photo', color: 'red',
+        windup: 1.7, nextWindup: 1.35, active: 0.12, damage: 22, shots: 2, enragedShots: 3,
+        halfWidth: 34, halfHeight: 25, reach: [45, 85], punish: 1.3,
+      },
     },
   },
+
+  // The werewolf's one weakness. Walk over it to throw it.
+  ball: { first: 8, every: 15, pickup: 13, air: 0.55, distance: [70, 110], runSpeed: 210, sit: 2.6 },
 
   cat: {
     damage: 15,
@@ -247,40 +267,83 @@ export const CONFIG = {
     sandbags: 'chud_clip_5.mp3',
   },
 
-  // Who you can fight. Both share the combat numbers above.
+  // Who you can fight. All share the numbers above; what is listed here is different.
+  // `weights` is how likely each attack is by distance.
   fights: {
-    cameron: { name: 'Drama King Cameron', encore: true, without: [] },
-    christian: { name: 'Christian the Chud', encore: false, without: ['monologue'] },
+    cameron: { name: 'Drama King Cameron', maxHp: 1500, encore: true },
+    chud: {
+      name: 'Christian the Chud', maxHp: 1500,
+      weights: {
+        close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2 },
+        far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4 },
+      },
+    },
+    alpha: {
+      name: 'Christian the Alpha', maxHp: 1450,
+      weights: {
+        close: { mic: 6, note: 2.5, sandbags: 1.5, entrance: 1.2, protein: 1.6 },
+        far: { mic: 2, note: 2, sandbags: 2.5, entrance: 4, protein: 2.5 },
+      },
+    },
+    wolf: {
+      name: 'Christian the Werewolf', maxHp: 1200, speed: 1.08, ball: true,
+      weights: {
+        close: { mic: 6, note: 2, pounce: 3, entrance: 1.2 },
+        far: { mic: 2, note: 2, pounce: 5, entrance: 3 },
+      },
+    },
+    bestie: {
+      name: 'Christian, Your Best Friend', maxHp: 1500, healPunish: 0,
+      weights: {
+        close: { mic: 6, note: 2, sandbags: 1.2, photo: 2.5, entrance: 1.2 },
+        far: { mic: 2, note: 2, sandbags: 1.5, photo: 3.5, entrance: 3 },
+      },
+    },
+  },
+  story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
+
+  // Christian's recordings and the knight's lines, in public/assets/voice/.
+  christian: {
+    grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
+    hitGruntChance: 0.35,
+    // Shouted with the wind-up, one of the list at random. Repeats make one likelier.
+    attacks: {
+      chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], sandbags: ['chud/laundry', 'chud/grunt_2'] },
+      alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], note: ['alpha/legday'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'] },
+      wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'] },
+      bestie: { mic: ['chud/grunt_4', 'chud/grunt_8'], note: ['bestie/coffee'], entrance: ['bestie/slay'], photo: ['bestie/photo'] },
+    },
+    // Seconds each line lasts
+    clips: {
+      'chud/armor': 1.41, 'chud/banned': 4.34, 'chud/casual': 2.30, 'chud/chair': 1.52, 'chud/church': 1.54,
+      'chud/cry_1': 1.10, 'chud/cry_2': 1.23, 'chud/cry_3': 3.89, 'chud/gg': 1.80, 'chud/hydration': 1.62, 'chud/kittens': 8.15,
+      'chud/lag': 1.67, 'chud/laundry': 2.40, 'chud/lit': 4.44, 'chud/longsword': 2.80, 'chud/pushup': 2.27,
+      'chud/ratioed': 1.59, 'chud/streak': 1.72, 'chud/subway': 4.44,
+      'alpha/3am': 2.22, 'alpha/betas': 1.54, 'alpha/gains': 2.51, 'alpha/legday': 1.20, 'alpha/lone_wolf': 6.48,
+      'alpha/protein': 0.97, 'alpha/roll': 2.01, 'alpha/routine': 1.33, 'alpha/spot': 1.20, 'alpha/stayhard': 1.33,
+      'alpha/warmup': 1.54,
+      'wolf/ball': 1.78, 'wolf/goodboy': 3.66, 'wolf/growl': 1.31, 'wolf/howl': 1.72, 'wolf/itchy': 4.88,
+      'wolf/tear': 1.28, 'wolf/was_i': 2.56, 'wolf/whimper': 1.93,
+      'bestie/address': 2.40, 'bestie/again': 2.27, 'bestie/athletic': 4.00, 'bestie/brunch': 4.10, 'bestie/castle': 2.25,
+      'bestie/coffee': 1.70, 'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
+      'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
+      'knight/armor': 1.02, 'knight/ask': 1.67, 'knight/basement': 1.80, 'knight/best': 1.07, 'knight/bill': 2.25,
+      'knight/damp': 0.71, 'knight/dog': 1.65, 'knight/dragon': 1.15, 'knight/fetch': 0.71, 'knight/glowing': 1.59,
+      'knight/greatsword': 1.33, 'knight/kindness': 2.25, 'knight/leash': 1.62, 'knight/lip': 1.33, 'knight/mother': 1.93,
+      'knight/pizza': 2.38, 'knight/preworkout': 1.83, 'knight/regret': 0.99, 'knight/smell': 1.99, 'knight/socks': 3.40,
+      'knight/sunday': 1.67, 'knight/twelve': 2.30, 'knight/typed': 2.14, 'knight/wait': 2.30,
+    },
+    talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
+    beaten: 1.7, // seconds in the room before the next scene
   },
 
-  // Christian's clips, in public/assets/voice/. `seconds` is how long each one lasts.
-  christian: {
-    grunts: ['chud/grunt_1.mp3', 'chud/grunt_3.mp3', 'chud/grunt_5.mp3', 'chud/grunt_6.mp3', 'chud/grunt_7.mp3', 'chud/grunt_9.mp3'],
-    attacks: { mic: 'chud/grunt_8.mp3', entrance: 'chud/cry_1.mp3', sandbags: 'chud/grunt_2.mp3', note: 'chud/grunt_4.mp3' },
-    hitGruntChance: 0.35,
-    clips: {
-      lit: { file: 'chud/lit.mp3', seconds: 4.4 },
-      subway: { file: 'chud/subway.mp3', seconds: 4.4 },
-      longsword: { file: 'chud/longsword.mp3', seconds: 2.8 },
-      banned: { file: 'chud/banned.mp3', seconds: 4.3 },
-      kittens: { file: 'chud/kittens.mp3', seconds: 8.1 },
-      howl: { file: 'chud/cry_2.mp3', seconds: 1.2 },
-      transform: { file: 'chud/cry_3.mp3', seconds: 3.9 },
-      loneWolf: { file: 'alpha/lone_wolf.mp3', seconds: 6.4 },
-      smell: { file: 'knight/smell.mp3', seconds: 1.9 },
-      greatsword: { file: 'knight/greatsword.mp3', seconds: 1.3 },
-      wait: { file: 'knight/wait.mp3', seconds: 2.3 },
-      typed: { file: 'knight/typed.mp3', seconds: 2.1 },
-      twelve: { file: 'knight/twelve.mp3', seconds: 2.3 },
-      pizza: { file: 'knight/pizza.mp3', seconds: 2.4 },
-      mother: { file: 'knight/mother.mp3', seconds: 1.9 },
-      socks: { file: 'knight/socks.mp3', seconds: 3.4 },
-      bill: { file: 'knight/bill.mp3', seconds: 2.2 },
-      glowing: { file: 'knight/glowing.mp3', seconds: 1.6 },
-    },
-    music: { file: 'phonk.mp3', drop: 12.58, loopStart: 17.78, loopEnd: 88.18, volume: 0.6, underVoice: 0.4, ragedRate: 1.05 },
-    talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
-    beaten: 1.7, // seconds in the room before the ending scene
+  // One song per stage, in public/assets/music/. Loop points are in seconds.
+  music: {
+    volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
+    chud: { file: 'phonk.mp3', start: 12.58, loopStart: 17.78, loopEnd: 88.18, beat: 0.4 },
+    alpha: { file: 'gym.mp3', start: 0, loopStart: 11, loopEnd: 62.2, beat: 0.4 },
+    wolf: { file: 'wolf.mp3', start: 0, loopStart: 14, loopEnd: 68.5, beat: 0.375 },
+    bestie: { file: 'disco.mp3', start: 0, loopStart: 7.5, loopEnd: 67.5, beat: 0.46875 },
   },
 
   settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10

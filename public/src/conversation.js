@@ -4,7 +4,7 @@
 import { CONFIG, TICK } from './config.js';
 
 const { clips, talk } = CONFIG.christian;
-const lengthOf = (line) => line.seconds ?? clips[line.clip].seconds;
+const lengthOf = (line) => line.seconds ?? clips[line.clip];
 
 export function createConversation(script) {
   const played = new Set();

@@ -1,9 +1,9 @@
-// Cameron's six attacks. Each has `start`, which returns its state, and `step`, which
+// Every attack a boss can make. CONFIG.fights says who uses which. Each has `start`, which returns its state, and `step`, which
 // runs once per tick and returns { recover, stunned } when the attack is over.
 // `dt` is already sped up when he is enraged or in diva mode.
 
 import { CONFIG, TICK } from '../config.js';
-import { bonkBoss, hitPlayers } from './combat.js';
+import { addDrama, bonkBoss, hitPlayers } from './combat.js';
 import { spawnCats } from './cats.js';
 import { angleDiff, angleTo, clamp, distance, wallDistance } from './geometry.js';
 import { between, random } from './random.js';
@@ -17,6 +17,12 @@ export const micArc = (boss) =>
 
 export const entranceLane = (boss) =>
   ({ kind: 'lane', x: boss.x, y: boss.y, angle: boss.attack.angle, length: boss.attack.left, halfWidth: A.entrance.halfWidth });
+
+export const pounceSpot = (boss) =>
+  ({ kind: 'circle', x: boss.attack.x, y: boss.attack.y, radius: A.pounce.radius });
+
+export const outsideFrame = ({ x, y }) =>
+  ({ kind: 'outside', x, y, halfWidth: A.photo.halfWidth, halfHeight: A.photo.halfHeight });
 
 // Sometimes he holds the moment. The marker stays up, so watch it rather than count.
 const dramaticWindup = (world, { windup, dramaticWindup: long, pauseChance }) =>
@@ -166,7 +172,88 @@ export const ATTACKS = {
       hurtOutsideLight(world);
     },
   },
+
+  protein: {
+    start: () => ({ phase: 'windup', windup: A.protein.windup, offence: 0 }),
+    step(world, boss) {
+      const a = boss.attack;
+      if (a.offence >= A.protein.spillDamage) {
+        world.events.push({ type: 'proteinSpilled', x: boss.x, y: boss.y });
+        return { recover: A.protein.spillStun, stunned: true };
+      }
+      if (a.time < a.windup) return;
+      boss.hp = Math.min(boss.maxHp, boss.hp + A.protein.heal);
+      addDrama(world, A.protein.drama);
+      world.events.push({ type: 'proteinDrunk', x: boss.x, y: boss.y, heal: A.protein.heal });
+      return { recover: A.protein.punish };
+    },
+  },
+
+  pounce: {
+    start: (world, boss, target) => ({
+      phase: 'windup', windup: A.pounce.windup, x: target.x, y: target.y, index: 0, done: [],
+      leaps: boss.enraged ? A.pounce.enragedLeaps : A.pounce.leaps,
+    }),
+    step(world, boss, target, dt) {
+      const a = boss.attack;
+      if (a.phase === 'windup') {
+        if (a.time < a.windup - A.pounce.lock) Object.assign(a, { x: target.x, y: target.y });
+        if (a.time < a.windup) return;
+        Object.assign(a, { phase: 'active', time: 0, done: [] });
+        world.events.push({ type: 'pounceLeap', x: boss.x, y: boss.y });
+      }
+      const share = Math.min(1, dt / Math.max(dt, A.pounce.air - a.time + dt));
+      boss.x += (a.x - boss.x) * share;
+      boss.y += (a.y - boss.y) * share;
+      if (a.time < A.pounce.air) return;
+      hitPlayers(world, a, pounceSpot(boss), { damage: A.pounce.damage, parryable: false });
+      world.events.push({ type: 'pounceLand', x: boss.x, y: boss.y });
+      if (++a.index >= a.leaps) return { recover: A.pounce.punish };
+      Object.assign(a, { phase: 'windup', time: 0, windup: A.pounce.nextWindup, x: target.x, y: target.y });
+    },
+  },
+
+  photo: {
+    start(world, boss, target) {
+      placeFrame(world, target);
+      return { phase: 'windup', windup: A.photo.windup, index: 0, done: [], shots: boss.enraged ? A.photo.enragedShots : A.photo.shots };
+    },
+    step(world, boss, target) {
+      const a = boss.attack;
+      if (a.phase === 'windup') {
+        world.frame.progress = Math.min(1, a.time / a.windup);
+        if (a.time < a.windup) return;
+        Object.assign(a, { phase: 'active', time: 0, done: [] });
+        world.events.push({ type: 'photoFlash', x: world.frame.x, y: world.frame.y });
+        hitPlayers(world, a, outsideFrame(world.frame), { damage: A.photo.damage, parryable: false, from: boss });
+      }
+      if (a.time < A.photo.active) return;
+      world.frame = null;
+      if (++a.index >= a.shots) return { recover: A.photo.punish };
+      placeFrame(world, target);
+      Object.assign(a, { phase: 'windup', time: 0, windup: A.photo.nextWindup });
+    },
+  },
 };
+
+// Never where the player already stands, always near enough to walk to.
+function placeFrame(world, target) {
+  const { halfWidth, halfHeight, reach } = A.photo;
+  const { left, top, right, bottom } = CONFIG.arena;
+  let best = null;
+  for (let i = 0; i < 12; i++) {
+    const angle = random(world) * Math.PI * 2;
+    const far = between(world, reach);
+    const spot = {
+      x: clamp(target.x + Math.cos(angle) * far, left + halfWidth + 4, right - halfWidth - 4),
+      y: clamp(target.y + Math.sin(angle) * far, top + halfHeight + 4, bottom - halfHeight - 4),
+      progress: 0,
+    };
+    if (!best || distance(spot, target) > distance(best, target)) best = spot;
+    if (distance(spot, target) >= reach[0]) break;
+  }
+  world.frame = best;
+}
 
 function spawnRing(world, boss) {
   world.rings.push({ kind: 'ring', x: boss.x, y: boss.y, radius: A.note.startRadius, thickness: A.note.thickness, done: [] });

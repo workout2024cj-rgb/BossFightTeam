@@ -7,7 +7,9 @@ import { createTrack } from './track.js';
 const VOICE_DIR = new URL('../../assets/voice/', import.meta.url);
 const MUSIC_DIR = new URL('../../assets/music/', import.meta.url);
 const CHUD = CONFIG.christian;
-const CHUD_FILES = [...CHUD.grunts, ...Object.values(CHUD.attacks), ...Object.values(CHUD.clips).map((c) => c.file)];
+const STORY_CLIPS = new Set([...CHUD.grunts, ...Object.values(CHUD.attacks).flatMap((lists) => Object.values(lists).flat()), ...Object.keys(CHUD.clips)]);
+const STORY_FILES = [...STORY_CLIPS].map((clip) => `${clip}.mp3`);
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Fetched as soon as the page opens, so the opening scene has its sound ready.
 async function download(url) {
@@ -24,17 +26,17 @@ export function createAudio(settings) {
   let noise;
   let voicePlaying = null;
   const clips = {};
-  let phonk = null;
-  let wantedTrack = null; // { from, asked } while the song should be playing
-  let fightName = 'christian';
+  const tracks = {}; // songs by the name of their stage
+  let wantedTrack = null; // { name, from, asked } while a song should be playing
+  let fightName = CONFIG.story[0];
   const downloads = new Map();
   const fetchEarly = (url) => {
     const promise = download(url);
     promise.catch(() => {}); // reported where it is used
     downloads.set(url.href, promise);
   };
-  for (const file of new Set(CHUD_FILES)) fetchEarly(new URL(file, VOICE_DIR));
-  fetchEarly(new URL(CHUD.music.file, MUSIC_DIR));
+  for (const file of STORY_FILES) fetchEarly(new URL(file, VOICE_DIR));
+  for (const name of CONFIG.story) fetchEarly(new URL(CONFIG.music[name].file, MUSIC_DIR));
 
   // Browsers only allow sound after a click or key press.
   function unlock() {
@@ -55,8 +57,8 @@ export function createAudio(settings) {
     band.connect(master);
     music = createMusic(ac, band);
     applyVolume();
-    for (const file of new Set([...Object.values(CONFIG.voice), ...CHUD_FILES])) loadClip(file);
-    loadPhonk();
+    for (const file of new Set([...Object.values(CONFIG.voice), ...STORY_FILES])) loadClip(file);
+    for (const name of CONFIG.story) loadTrack(name);
   }
 
   async function loadClip(file) {
@@ -68,13 +70,13 @@ export function createAudio(settings) {
     }
   }
 
-  async function loadPhonk() {
+  async function loadTrack(name) {
     try {
-      const url = new URL(CHUD.music.file, MUSIC_DIR);
-      phonk = createTrack(ac, band, await ac.decodeAudioData(await downloads.get(url.href)), CHUD.music);
-      if (wantedTrack) phonk.play(wantedTrack.from + ac.currentTime - wantedTrack.asked);
+      const url = new URL(CONFIG.music[name].file, MUSIC_DIR);
+      tracks[name] = createTrack(ac, band, await ac.decodeAudioData(await downloads.get(url.href)), { ...CONFIG.music, ...CONFIG.music[name] });
+      if (wantedTrack?.name === name) tracks[name].play(wantedTrack.from + ac.currentTime - wantedTrack.asked);
     } catch (error) {
-      console.warn('The music is unavailable:', error.message);
+      console.warn(`The music for ${name} is unavailable:`, error.message);
     }
   }
 
@@ -142,8 +144,9 @@ export function createAudio(settings) {
   // One line at a time: a new one is skipped while another is still playing.
   function speak(attack) {
     if (voicePlaying) return;
-    if (fightName === 'christian') {
-      if (CHUD.attacks[attack]) playClip(CHUD.attacks[attack], 1.1);
+    if (fightName !== 'cameron') {
+      const options = CHUD.attacks[fightName][attack];
+      if (options) playClip(`${pickOne(options)}.mp3`, 1.3);
       return;
     }
     const clip = clips[CONFIG.voice[attack]];
@@ -180,8 +183,8 @@ export function createAudio(settings) {
     bossHit(e) {
       tone(e.heavy ? 150 : 210, 50, e.heavy ? 0.26 : 0.13, 0.5, 'triangle');
       hiss(e.heavy ? 1800 : 2600, 400, e.heavy ? 0.2 : 0.1, 0.5);
-      if (fightName === 'christian' && !voicePlaying && Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) {
-        playClip(CHUD.grunts[Math.floor(Math.random() * CHUD.grunts.length)], 1.2);
+      if (fightName !== 'cameron' && !voicePlaying && Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) {
+        playClip(`${pickOne(CHUD.grunts)}.mp3`, 1.2);
       }
       if (e.critical) { tone(70, 32, 0.7, 0.8, 'sine'); hiss(4000, 300, 0.5, 0.5); gasp(); }
     },
@@ -203,7 +206,12 @@ export function createAudio(settings) {
     wallSlam: () => { tone(95, 28, 0.6, 0.9, 'sine'); hiss(1400, 120, 0.45, 0.9, 'lowpass'); laugh(); },
     // The note itself, wobbling, and slightly flat
     ring: () => {
-      if (fightName === 'christian') { // a burp you can feel
+      if (fightName !== 'cameron' && fightName !== 'chud') {
+        tone(110, 30, 0.7, 0.9, 'sine');
+        if (fightName === 'bestie') { hiss(5000, 900, 0.5, 0.6); for (let i = 0; i < 5; i++) tone(2200 + i * 260, 2600, 0.06, 0.07, 'sine', i * 0.05); } else hiss(700, 120, 0.5, 0.9, 'lowpass');
+        return;
+      }
+      if (fightName === 'chud') { // a burp you can feel
         for (let i = 0; i < 14; i++) tone(95 + Math.random() * 45, 60, 0.07, 0.3, 'sawtooth', i * 0.045);
         tone(140, 45, 0.4, 0.5, 'sine');
         return;
@@ -234,6 +242,15 @@ export function createAudio(settings) {
     door: () => { tone(180, 320, 0.5, 0.06, 'sawtooth'); tone(90, 50, 0.2, 0.5, 'sine', 0.55); },
     rumble: () => { tone(38, 62, 8, 0.6, 'sine'); hiss(80, 900, 8.5, 0.35, 'lowpass'); tone(110, 440, 8.5, 0.06, 'sawtooth'); },
     growPulse: () => { tone(120, 36, 0.5, 0.9, 'sine'); hiss(2200, 200, 0.35, 0.5); },
+    proteinSpilled: () => { hiss(3200, 500, 0.5, 0.7); tone(700, 120, 0.4, 0.3, 'triangle'); sadTrombone(); },
+    proteinDrunk: () => { for (let i = 0; i < 4; i++) tone(170, 260, 0.09, 0.3, 'sine', i * 0.13); [262, 330, 392, 523].forEach((f, i) => tone(f, f, 0.3, 0.13, 'sawtooth', 0.5 + i * 0.07)); },
+    pounceLeap: () => hiss(400, 2600, 0.24, 0.6),
+    pounceLand: () => { tone(120, 32, 0.4, 0.9, 'sine'); hiss(900, 120, 0.25, 0.8, 'lowpass'); },
+    photoFlash: () => { hiss(6000, 4000, 0.05, 0.8, 'highpass'); tone(2400, 3600, 0.3, 0.08, 'sine'); hiss(2500, 1200, 0.06, 0.6, 'bandpass', 0.07); },
+    ballAppears: () => [0, 0.16].forEach((d) => tone(900, 1500, 0.1, 0.18, 'triangle', d)), // squeaky
+    ballThrown: () => { hiss(500, 2400, 0.3, 0.5); tone(700, 1600, 0.4, 0.1, 'sine'); },
+    ballFetched: () => [0, 0.14, 0.28].forEach((d) => tone(1000, 1700, 0.09, 0.2, 'triangle', d)),
+    clink: () => [2637, 3951].forEach((f) => tone(f, f, 0.8, 0.14, 'sine')),
     click: () => tone(520, 700, 0.06, 0.12),
   };
 
@@ -254,23 +271,24 @@ export function createAudio(settings) {
     say(line) {
       if (!ac || !line.clip) return;
       this.stopVoice();
-      playClip(CHUD.clips[line.clip].file, 1.6);
+      playClip(`${line.clip}.mp3`, 1.6);
     },
     updateMusic(mood, act, talking) {
       if (!ac) return;
       if (fightName === 'cameron') {
         if (settings.volume > 0 && settings.music > 0) music.update(mood, act);
-      } else phonk?.mix({ talking, muffled: mood === 'silent', rate: act > 1 ? CHUD.music.ragedRate : 1 });
+      } else tracks[wantedTrack?.name]?.mix({ talking, muffled: mood === 'silent', rate: act > 1 ? CONFIG.music.ragedRate : 1 });
     },
     // `from` is the second of the song to start at.
-    playTrack(from) {
+    playTrack(name, from) {
       if (!ac) return;
-      wantedTrack = { from, asked: ac.currentTime };
-      phonk?.play(from);
+      this.stopTrack();
+      wantedTrack = { name, from, asked: ac.currentTime };
+      tracks[name]?.play(from);
     },
     stopTrack() {
+      tracks[wantedTrack?.name]?.stop();
       wantedTrack = null;
-      phonk?.stop();
     },
     restartMusic() { music?.restart(); },
     stopVoice() {

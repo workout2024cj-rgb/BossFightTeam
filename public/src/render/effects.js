@@ -17,6 +17,12 @@ const THROWN = { tomato: drawTomato, cup: drawCup };
 // His own sandbag landed on him. No sword hits this softly.
 export const isBonk = (e) => e.type === 'bossHit' && e.damage === CONFIG.boss.attacks.sandbags.bonkDamage;
 
+const SPLASH = {
+  chud: ['#2fd07a', '#b6ffd6', '#8fe08a'], alpha: ['#8a8069', '#c4c9d6', '#ffd36b'],
+  wolf: ['#cfe0ff', '#9db7ff', '#ffffff'], bestie: ['#a8703f', '#e8d2b8', '#ffffff'],
+};
+const BUBBLES = ['#ffb347', '#fff0c9', '#ffffff'];
+
 export function createEffects(fight = 'cameron') {
   const theatre = fight === 'cameron';
   let particles = [];
@@ -26,6 +32,7 @@ export function createEffects(fight = 'cameron') {
   let notes = [];
   let thrown = [];
   let shake = 0;
+  let flash = 0; // the camera
 
   const burst = (x, y, count, colors, { speed = 90, angle = 0, spread = Math.PI * 2, life = 0.35, gravity = 0, size = 1 } = {}) => {
     for (let i = 0; i < count; i++) {
@@ -123,10 +130,10 @@ export function createEffects(fight = 'cameron') {
       kick(S.wall);
     },
     sandbagLand(e) {
-      burst(e.x, e.y, 7, ['#e6d6b0', '#c4ad80', '#8a6840'], { speed: 90, angle: -Math.PI / 2, spread: 2.6, gravity: 260, life: 0.45, size: 2 });
+      burst(e.x, e.y, 7, fight === 'bestie' ? BUBBLES : ['#e6d6b0', '#c4ad80', '#8a6840'], { speed: 90, angle: -Math.PI / 2, spread: 2.6, gravity: 260, life: 0.45, size: 2 });
       kick(S.key);
     },
-    ring(e) { singNotes(e.x, e.y - 34, 9); burst(e.x, e.y - 34, 14, theatre ? NOTE_COLORS : ['#2fd07a', '#b6ffd6', '#8fe08a'], { speed: 150, life: 0.4 }); kick(S.heavy); },
+    ring(e) { singNotes(e.x, e.y - 34, 9); burst(e.x, e.y - 34, 14, SPLASH[fight] ?? NOTE_COLORS, { speed: 150, life: 0.4 }); kick(S.heavy); },
     catSpawn(e) { burst(e.x, e.y - 4, 10, ['#eeb2a2', '#ffffff'], { speed: 70 }); },
     catDeath(e) { burst(e.x, e.y - 4, 18, ['#eeb2a2', '#cf8b80', '#ffffff'], { speed: 140, size: 2 }); kick(S.light); },
     healed(e) { burst(e.x, e.y - 6, 18, ['#ff9b3d', '#ffd36b'], { angle: -Math.PI / 2, spread: 1.4, speed: 80, life: 0.7 }); number(e.x, e.y - 26, `+${CONFIG.player.heal.amount}`, '#8fe08a'); },
@@ -142,6 +149,13 @@ export function createEffects(fight = 'cameron') {
     fakeDeath(e) { burst(e.x, e.y - 24, 24, ['#ff5fa8', '#ffc1dd'], { angle: -Math.PI / 2, spread: 2.4, speed: 120, gravity: 120, life: 1.1, size: 2 }); kick(S.heavy); },
     encore(e) { wave(e.x, e.y - 20, 80, '#ffe08a', 0.5); burst(e.x, e.y - 20, 40, GLITTER, { speed: 220, life: 0.8, size: 2 }); celebrate(45); kick(S.critical); },
     victory(e) { burst(e.x, e.y - 20, 60, GLITTER, { speed: 260, life: 1.2, size: 2 }); celebrate(90); kick(10); },
+    proteinSpilled(e) { burst(e.x, e.y - 40, 40, ['#e9dcc0', '#ffffff', '#c9b58e'], { speed: 190, gravity: 260, life: 0.8, size: 2 }); number(e.x, e.y - 66, 'Spilled!', '#8fe08a', 2); kick(S.heavy); },
+    proteinDrunk(e) { wave(e.x, e.y - 20, 50, '#8fe08a', 0.4); burst(e.x, e.y - 30, 20, ['#8fe08a', '#ffffff'], { angle: -Math.PI / 2, spread: 1.6, speed: 90, life: 0.8 }); number(e.x, e.y - 66, `+${e.heal}`, '#8fe08a', 2); },
+    pounceLeap(e) { burst(e.x, e.y + 2, 12, ['#5f7a6c', '#31524a', '#8a7a78'], { speed: 110, life: 0.4, size: 2 }); },
+    pounceLand(e) { wave(e.x, e.y, CONFIG.boss.attacks.pounce.radius, '#ffffff', 0.25); burst(e.x, e.y, 22, ['#5f7a6c', '#31524a', '#cfe0ff'], { speed: 150, gravity: 200, life: 0.5, size: 2 }); kick(S.heavy); },
+    photoFlash(e) { flash = 1; wave(e.x, e.y, 40, '#ffffff', 0.3); },
+    ballAppears(e) { wave(e.x, e.y, 26, '#eaff8a', 0.5); number(e.x, e.y - 18, 'Ball!', '#eaff8a'); },
+    ballFetched(e) { burst(e.x, e.y - 40, 14, ['#ff8ab0', '#ffc2de'], { angle: -Math.PI / 2, spread: 2, speed: 80, life: 0.9, size: 2 }); number(e.x, e.y - 66, 'Hit him!', '#eaff8a', 2); },
     divaMode(e) { if (e.x !== undefined) glitter(e.x, e.y, 26); kick(S.heavy); },
     ovation() { celebrate(60); },
     bow(e) { burst(e.x, e.y - 4, 6, ['#ffe08a', '#ffffff'], { angle: -Math.PI / 2, spread: 2.6, speed: 50, life: 0.5 }); },
@@ -159,6 +173,7 @@ export function createEffects(fight = 'cameron') {
     glitter,
     singNotes,
     step() {
+      flash = Math.max(0, flash - TICK * 4);
       shake = Math.max(0, shake - S.decayPerSecond * TICK);
       for (const p of particles) {
         p.age += TICK;
@@ -209,6 +224,7 @@ export function createEffects(fight = 'cameron') {
         }
       }
       ctx.globalAlpha = 1;
+      if (flash > 0) rect(ctx, 0, 0, width, height, `rgba(255,255,255,${flash * 0.45})`);
       for (const p of particles) rect(ctx, Math.round(p.x), Math.round(p.y), p.size, p.size, p.color);
       for (const c of confetti) {
         const edgeOn = Math.sin(c.age * 11 + c.phase) > 0.3;

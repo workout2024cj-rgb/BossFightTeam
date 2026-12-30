@@ -1,10 +1,9 @@
 // Everything that isn't the fight itself: title, intro, pause, death and victory.
 
 import { CONFIG } from '../config.js';
-import * as cameronLines from '../lines.js';
-import * as chudLines from '../chud-lines.js';
-import { drawChudPortraitOnly } from './chud-head.js';
-import { drawChairBack, drawChairSeat, drawPortraitOnly, drawSitting } from './boss-view.js';
+import { SCRIPTS } from '../scripts.js';
+import { drawPortraitArt } from './christian-head.js';
+import { drawChairBack, drawChairSeat, drawSitting } from './boss-view.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
 
@@ -15,6 +14,8 @@ const CONTROLS = [
   ['Right click', 'Heavy attack, hold to charge'], ['Shift or F', 'Parry orange attacks'],
   ['Space', 'Dodge roll'], ['R', 'Heal'], ['E', 'Bow. It annoys him'], ['Esc', 'Pause'],
 ];
+
+const STAGES = ['1. Chud', '2. Alpha', '3. Werewolf', '4. Best friend'];
 
 const intro = makeCanvas(80, 80);
 const portrait = makeCanvas(36, 36);
@@ -30,6 +31,7 @@ function settingRows(x, y) {
 export function buttonsFor(mode) {
   switch (mode) {
     case 'title': return [
+      ...CONFIG.story.map((stage, i) => ({ id: `stage:${stage}`, text: STAGES[i], x: 14 + (i % 2) * 90, y: 34 + Math.floor(i / 2) * 22, w: 86, h: 18, quiet: true })),
       { id: 'start', text: 'Enter the basement', x: 222, y: 102, w: 100, h: 18 },
       { id: 'cameron', text: "Cameron's show", x: 332, y: 102, w: 80, h: 18, quiet: true },
       ...settingRows(222, 226),
@@ -41,7 +43,7 @@ export function buttonsFor(mode) {
       ...settingRows(178, 166),
     ];
     case 'lost': return [{ id: 'restart', text: 'Enter to retry', x: 190, y: 172, w: 100, h: 18 }];
-    case 'won': return [{ id: 'restart', text: 'Fight again', x: 190, y: 206, w: 100, h: 18 }];
+    case 'won': return [{ id: 'restart', text: 'Play again', x: 190, y: 206, w: 100, h: 18 }];
     default: return [];
   }
 }
@@ -75,12 +77,15 @@ const shade = (ctx, alpha) => rect(ctx, 0, 0, width, height, `rgba(11,9,18,${alp
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 
 export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats, fight }) {
-  const { REVIEWS, TIPS } = fight === 'christian' ? chudLines : cameronLines;
-  const who = fight === 'christian' ? 'Christian' : 'Cameron';
+  const { REVIEWS, TIPS } = SCRIPTS[fight];
+  const story = fight !== 'cameron';
+  const who = story ? 'Christian' : 'Cameron';
   if (mode === 'title') {
     shade(ctx, 0.62);
     portrait.ctx.clearRect(0, 0, 36, 36);
-    drawChudPortraitOnly(portrait.ctx, 0, 0, modeTime % 5 > 4 ? 'taunting' : 'normal');
+    const form = CONFIG.story[Math.floor(modeTime / 3.5) % CONFIG.story.length]; // all four, in turn
+    drawPortraitArt(portrait.ctx, 0, 0, modeTime % 3.5 > 2.6 ? 'taunting' : 'normal', 1, form);
+    drawText(ctx, 'Jump to a stage', 14, 24, '#cfc8e6');
     ctx.drawImage(portrait.canvas, 12, height - 180, 180, 180);
     for (const [text, y, color] of [['Fight', 24, '#ffffff'], ['Christian', 58, '#ff6b76']]) {
       drawText(ctx, text, 226, y + 4, OUTLINE, { scale: 6 });
@@ -113,9 +118,9 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats, figh
     heading(ctx, `${who} defeated`, 62, '#ffd36b', 5);
     heading(ctx, `Time ${clock(stats.time)}`, 106, '#ffffff', 2);
     heading(ctx, `${stats.attempts} ${stats.attempts === 1 ? 'attempt' : 'attempts'}`, 124, '#ffffff', 2);
-    const verdict = fight === 'christian' ? 'His chat gained four hundred viewers. All of them are on your side.' : 'You received a standing ovation. Cameron is telling people it was for him.';
+    const verdict = story ? 'Four Christians. One knight. Zero healthy coping mechanisms.' : 'You received a standing ovation. Cameron is telling people it was for him.';
     drawText(ctx, verdict, width / 2, 144, '#cfc8e6', CENTER);
-    const teaser = fight === 'christian' ? 'Stage 2: The Alpha. Soon...' : "He's hitting the gym...";
+    const teaser = story ? 'See you Sunday.' : "He's hitting the gym...";
     const typed = Math.floor((t - CONFIG.screens.teaserDelay) * 14);
     if (typed > 0) {
       const x = (width - textWidth(teaser, 3)) / 2;

@@ -102,9 +102,15 @@ export function drainPlayer(world, p, damage) {
   world.events.push({ type: 'death', player: p.id, x: p.x, y: p.y, damage });
 }
 
-// Anything rude done to him mid-speech. Enough of it and he stops (see attacks.js).
+// Anything rude done to him mid-speech or mid-shake. Enough of it and he stops (see attacks.js).
 export function offend(world, p, amount) {
   const a = world.boss.attack;
+  if (a?.name === 'protein') {
+    const spills = a.offence < B.attacks.protein.spillDamage && a.offence + amount >= B.attacks.protein.spillDamage;
+    a.offence += amount;
+    if (spills) addHype(world, p, H.interrupt);
+    return;
+  }
   if (a?.name !== 'monologue' || a.phase !== 'active') return;
   const { interruptDamage } = B.attacks.monologue;
   const before = a.offence;

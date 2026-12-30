@@ -3,19 +3,20 @@
 import { TICK } from '../config.js';
 import { drawShadow } from './player-view.js';
 import { OUTLINE, makeCanvas } from './pixels.js';
-import { drawPizzaRoll } from './chud-props.js';
+import { SNACKS } from './christian-props.js';
 import { drawRose, drawTwinkle } from './props.js';
 
 const LAND = 0.5; // seconds in the air; from then on it can be picked up
 const BLINK = 1.5; // blinks for this long before it wilts
 const FROM_Y = 258;
 
-const flower = makeCanvas(12, 12);
-drawRose(flower.ctx, 6, 6);
-
-const roll = makeCanvas(12, 12);
-drawPizzaRoll(roll.ctx, 6, 6);
-const art = (world) => (world.fight === 'christian' ? roll : flower).canvas;
+const pictures = {};
+for (const [fight, draw] of Object.entries({ cameron: drawRose, ...SNACKS })) {
+  const { canvas, ctx } = makeCanvas(12, 12);
+  draw(ctx, 6, 6);
+  pictures[fight] = canvas;
+}
+const art = (world) => pictures[world.fight];
 
 export function drawLandedRoses(ctx, world, clock) {
   for (const rose of world.roses ?? []) {

@@ -5,6 +5,7 @@
 //   ring   { x, y, radius, thickness }
 //   arc    { x, y, range, angle, halfAngle }
 //   lane   { x, y, angle, length, halfWidth }   a line with round ends
+//   outside { x, y, halfWidth, halfHeight }     everywhere except this box
 
 import { CONFIG } from '../config.js';
 
@@ -33,6 +34,7 @@ export function touches(s, x, y, r) {
       if (d > s.range + r) return false;
       return d <= r || Math.abs(angleDiff(Math.atan2(y - s.y, x - s.x), s.angle)) <= s.halfAngle + Math.asin(r / d);
     case 'lane': return laneDistance(s, x, y).off <= s.halfWidth + r;
+    case 'outside': return Math.abs(x - s.x) > s.halfWidth || Math.abs(y - s.y) > s.halfHeight; // the feet decide
   }
   return false;
 }

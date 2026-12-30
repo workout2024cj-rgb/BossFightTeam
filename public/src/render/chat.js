@@ -1,9 +1,10 @@
 // Christian is live. His chat scrolls along the bottom, clear of the floor, and has opinions.
 // Offers the same functions as the theatre audience, so either can stand in the same place.
 
-import { TICK } from '../config.js';
-import { CHAT, CHAT_NAMES } from '../chud-lines.js';
+import { CONFIG, TICK } from '../config.js';
+import { CHAT_NAMES } from '../chud-lines.js';
 import { pick } from '../lines.js';
+import { SCRIPTS } from '../scripts.js';
 import { drawText, textWidth } from './font.js';
 import { rect } from './pixels.js';
 
@@ -11,11 +12,12 @@ const COLORS = ['#ff8ab0', '#8fe08a', '#ffd36b', '#8fd8ff', '#c8a2ff', '#ff9a5c'
 const LEFT = 172;
 const ROWS = 3;
 
-export function createChat() {
+export function createChat(fight) {
+  const { CHAT } = SCRIPTS[fight];
   const messages = [];
   let queue = [];
   let next = 0.5;
-  let viewers = 14;
+  let viewers = [14, 230, 1904, 52100][CONFIG.story.indexOf(fight)]; // word gets around
 
   function post(kind) {
     const name = pick(CHAT_NAMES);
@@ -47,8 +49,9 @@ export function createChat() {
         drawText(ctx, m.name, LEFT, y, m.color);
         drawText(ctx, m.text, LEFT + textWidth(m.name) + 5, y, '#d6d3e4');
       });
-      rect(ctx, 440, 249, 3, 3, '#ff3d5e');
-      drawText(ctx, `Live ${viewers}`, 474, 248, '#ff8a9c', { align: 'right' });
+      const live = `Live ${viewers}`;
+      rect(ctx, 468 - textWidth(live), 249, 3, 3, '#ff3d5e');
+      drawText(ctx, live, 474, 248, '#ff8a9c', { align: 'right' });
     },
   };
 }

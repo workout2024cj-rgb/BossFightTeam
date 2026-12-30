@@ -1,6 +1,7 @@
 import { CONFIG, TICK } from '../config.js';
 import { drawPortrait } from './boss-view.js';
-import { drawChudPortrait } from './chud-head.js';
+import { SCRIPTS } from '../scripts.js';
+import { drawChristianPortrait } from './christian-head.js';
 import { drawSubtitle } from './subtitles.js';
 import { createBubbles } from './bubbles.js';
 import { drawText } from './font.js';
@@ -15,11 +16,6 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
   rect(ctx, x, y, filled, 1, shine);
 }
 
-// What the same meters are called in each fight
-const WORDS = {
-  cameron: { crowd: 'Crowd', drama: 'Drama', diva: 'Diva mode', acts: ['Act I', 'Act II', 'Act III'], ovation: 'Ovation!' },
-  christian: { crowd: 'Chat', drama: 'Aura', diva: 'Aura farming', acts: ['Casual', 'Ranked', ''], ovation: 'Pizza rolls!' },
-};
 const BANNERS = {
   encore: { text: 'Encore!', color: '#ff4f9a', life: 1.7, big: true },
   ovation: { text: 'Ovation!', color: '#ff9fcb', life: 1.1 },
@@ -27,7 +23,7 @@ const BANNERS = {
 };
 
 export function createHud(localId, fight = 'cameron') {
-  const words = WORDS[fight];
+  const words = { crowd: 'Chat', ...SCRIPTS[fight].WORDS };
   let staminaFlash = 0;
   let playerTrail = 1; // recent damage drains out of the bars slowly
   let bossTrail = 1;
@@ -55,7 +51,7 @@ export function createHud(localId, fight = 'cameron') {
       const player = world.players.find((p) => p.id === localId);
       const ease = (trail, now) => Math.max(now, trail - 0.35 * TICK);
       playerTrail = ease(playerTrail, player.hp / CONFIG.player.maxHp);
-      if (world.boss) bossTrail = ease(bossTrail, world.boss.hp / CONFIG.boss.maxHp);
+      if (world.boss) bossTrail = ease(bossTrail, world.boss.hp / world.boss.maxHp);
     },
 
     draw(ctx, world, line) {
@@ -100,6 +96,7 @@ export function createHud(localId, fight = 'cameron') {
   }
 
   function portraitFace(boss) {
+    if (boss.state === 'fetch') return 'happy';
     if (['kneel', 'fakeDeath', 'dead'].includes(boss.state)) return 'crying';
     if (boss.stunned) return 'staggered';
     if (boss.attack?.name === 'note' || boss.attack?.name === 'monologue') return 'singing';
@@ -110,16 +107,18 @@ export function createHud(localId, fight = 'cameron') {
   function drawBossBars(ctx, boss) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
-    (fight === 'christian' ? drawChudPortrait : drawPortrait)(ctx, 114, 4, portraitFace(boss), boss.encore ? 3 : boss.enraged ? 2 : 1);
+    const act = boss.encore ? 3 : boss.enraged ? 2 : 1;
+    if (fight === 'cameron') drawPortrait(ctx, 114, 4, portraitFace(boss), act);
+    else drawChristianPortrait(ctx, 114, 4, portraitFace(boss), act, fight);
 
     const x = 158;
     const w = 220;
+    if (fight === 'bestie') rect(ctx, 152, 0, w + 10, 41, 'rgba(32,18,44,0.82)'); // his sky is too pretty to read on
     const { name } = CONFIG.fights[fight];
     drawText(ctx, name, x + 1, 4, OUTLINE);
     drawText(ctx, name, x, 3, '#ffffff');
-    const act = words.acts[boss.encore ? 2 : boss.enraged ? 1 : 0];
-    drawText(ctx, act, x + w, 3, '#ff6b76', { align: 'right' });
-    bar(ctx, x, 12, w, 8, boss.hp / B.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail });
+    drawText(ctx, words.acts[act - 1], x + w, 3, '#ff6b76', { align: 'right' });
+    bar(ctx, x, 12, w, 8, boss.hp / boss.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail });
     const critical = boss.state === 'kneel' && boss.criticalReady;
     const blink = critical && Math.floor(critGlow * 8) % 2 === 0;
     bar(ctx, x, 24, w - 46, 4, critical ? 1 : boss.stagger / B.stagger.max, blink ? '#ffffff' : '#e0a92e', '#ffe08a');

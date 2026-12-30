@@ -1,8 +1,8 @@
 // Cameron's speech bubble. It stays above or beside him, clear of the floor markers.
 
 import { CONFIG, TICK } from '../config.js';
-import { LINES, MONOLOGUES, pick } from '../lines.js';
-import { LINES as CHUD_LINES } from '../chud-lines.js';
+import { MONOLOGUES, pick } from '../lines.js';
+import { SCRIPTS } from '../scripts.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, rect } from './pixels.js';
 import { wrapText } from './subtitles.js';
@@ -16,7 +16,8 @@ const CHANCE = { parry: 0.45, hurt: 0.6, catDeath: 0.6, healed: 0.7 };
 const URGENT = new Set(['enraged', 'monologueInterrupted', 'fakeDeath', 'encore', 'victory', 'death', 'staggered', 'critical']);
 
 export function createBubbles(fight = 'cameron') {
-  const script = fight === 'christian' ? CHUD_LINES : LINES;
+  const tall = fight === 'alpha' || fight === 'wolf';
+  const script = SCRIPTS[fight].LINES;
   let bubble = null; // { rows, length, time, life, urgent }
   let speech = null; // the Monologue being performed
   let spoken = -1;
@@ -69,7 +70,7 @@ export function createBubbles(fight = 'cameron') {
       const upright = boss.time < 2.9 || (boss.time > 3.4 && boss.time < 3.95);
       const lying = boss.state === 'dead' || (boss.state === 'fakeDeath' && !upright);
       let x = Math.round(boss.x - w / 2);
-      let y = Math.round(boss.y - (lying ? 30 : 56) - h);
+      let y = Math.round(boss.y - (lying ? 30 : tall ? 68 : 56) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
         y = Math.max(HUD_BOTTOM, Math.round(boss.y - 50));

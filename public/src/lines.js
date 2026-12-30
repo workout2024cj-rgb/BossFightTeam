@@ -56,3 +56,5 @@ export function pick(options) {
   last = fresh[Math.floor(Math.random() * fresh.length)];
   return last;
 }
+
+export const WORDS = { crowd: 'Crowd', drama: 'Drama', diva: 'Diva mode', acts: ['Act I', 'Act II', 'Act III'], ovation: 'Ovation!' };

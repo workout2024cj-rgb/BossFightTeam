@@ -14,11 +14,12 @@ import { drawRollBall, drawShadow, drawWarrior } from './player-view.js';
 import { buildRoom } from './room.js';
 import { buildBasement } from './basement.js';
 import { createChat } from './chat.js';
-import { drawLaundry } from './chud-props.js';
-import { drawChud } from './chud-view.js';
+import { FALLING, drawBall } from './christian-props.js';
+import { drawChristian } from './christian-view.js';
 import { createCutscenes } from './cutscenes.js';
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
 import { drawScreen } from './screens.js';
+import { buildBrunch, buildGym, buildWoods } from './stages.js';
 
 const { width, height } = CONFIG.screen;
 
@@ -41,9 +42,9 @@ export function createRenderer(canvas, localId) {
   const screen = canvas.getContext('2d', { alpha: false });
   screen.imageSmoothingEnabled = false;
   const scene = makeCanvas(width, height); // the theatre, which can shake under the HUD
-  const rooms = { cameron: buildRoom(), christian: buildBasement() };
-  const cutscenes = createCutscenes(rooms.christian);
-  let fight = 'christian';
+  const rooms = { cameron: buildRoom(), chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildBrunch() };
+  const cutscenes = createCutscenes(rooms);
+  let fight = CONFIG.story[0];
   const markers = createMarkers();
   const stage = createSpriteStage(192, 96, 120);
   let views;
@@ -60,7 +61,7 @@ export function createRenderer(canvas, localId) {
     views = new Map();
     effects = createEffects(fight);
     hud = createHud(localId, fight);
-    audience = fight === 'christian' ? createChat() : createAudience();
+    audience = fight === 'cameron' ? createAudience() : createChat(fight);
     bossFlash = 0;
     bonk = 0;
     telegraph = 0;
@@ -117,12 +118,12 @@ export function createRenderer(canvas, localId) {
     const color = boss.attack && (CONFIG.boss.attacks[boss.attack.name]?.color ?? 'red');
     const windingUp = boss.attack && boss.attack.phase !== 'active';
     let glow = null;
-    if (windingUp) glow = color === 'orange' ? '#ff9a28' : '#ff3048';
+    if (windingUp) glow = { orange: '#ff9a28', green: '#5fe07a' }[color] ?? '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
     if (fight === 'cameron') drawRope(ctx, boss, x, y, clock);
-    const draw = fight === 'christian' ? drawChud : drawBoss;
-    stage(ctx, x, y, (art) => draw(art, boss, walkCycle, clock, bonk), { glow, flash });
+    const draw = (art) => (fight === 'cameron' ? drawBoss(art, boss, walkCycle, clock, bonk) : drawChristian(art, fight, boss, walkCycle, clock, bonk));
+    stage(ctx, x, y, draw, { glow, flash });
   }
 
   function drawFight(ctx, world, alpha) {
@@ -137,6 +138,7 @@ export function createRenderer(canvas, localId) {
     ctx.globalAlpha = 1;
     if (world.boss?.state === 'fakeDeath') drawDeathLight(ctx, world.boss);
     drawLandedRoses(ctx, world, clock);
+    if (world.ball) drawTennisBall(ctx, world.ball);
 
     // Whatever stands lower on the screen is in front
     for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
@@ -144,12 +146,12 @@ export function createRenderer(canvas, localId) {
       const x = Math.round(view.x + (body.x - view.x) * alpha);
       const y = Math.round(view.y + (body.y - view.y) * alpha);
       if (body === world.boss) {
-        drawShadow(ctx, x, y, 13);
+        drawShadow(ctx, x, y, fight === 'alpha' || fight === 'wolf' ? 18 : 13);
         drawBossSprite(ctx, body, x, y, view.walkCycle);
       } else if (world.cats.includes(body)) {
         drawShadow(ctx, x, y, 5);
         const flash = body.state === 'aim' && Math.floor(clock * 14) % 2 === 0;
-        stage(ctx, x, y, (art) => drawCat(art, body, clock, fight === 'christian'), { glow: flash ? '#ff9a28' : null });
+        stage(ctx, x, y, (art) => drawCat(art, body, clock, fight === 'chud'), { glow: flash ? '#ff9a28' : null });
       } else {
         drawPlayer(ctx, body, x, y, view, inTheDark(world, body));
       }
@@ -172,11 +174,29 @@ export function createRenderer(canvas, localId) {
 
     for (const bag of world.sandbags) {
       const left = 1 - bag.time / CONFIG.boss.attacks.sandbags.warning;
-      (fight === 'christian' ? drawLaundry : drawSandbag)(ctx, Math.round(bag.x), Math.round(bag.y - left * 170));
+      (FALLING[fight] ?? drawSandbag)(ctx, Math.round(bag.x), Math.round(bag.y - left * 170));
     }
     drawFlyingRoses(ctx, world);
     audience.draw(ctx, clock, world);
     effects.draw(ctx);
+  }
+
+  // Bounces where it lies, so it can't be missed. In his mouth it is drawn with him.
+  function drawTennisBall(ctx, ball) {
+    if (ball.state === 'gone') return;
+    const x = Math.round(ball.x);
+    const y = Math.round(ball.y);
+    const hop = ball.state === 'flying' ? Math.sin(Math.min(1, ball.time / CONFIG.ball.air) * Math.PI) * 40
+      : ball.state === 'lying' ? Math.abs(Math.sin(ball.time * 5)) * 7 : 0;
+    if (ball.state === 'lying') {
+      const reach = 9 + Math.round(Math.sin(clock * 6) * 2);
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2 + clock * 2;
+        rect(ctx, Math.round(x + Math.cos(a) * reach), Math.round(y + Math.sin(a) * reach * 0.6), 1, 1, '#eaff8a');
+      }
+    }
+    drawShadow(ctx, x, y, 4);
+    drawBall(ctx, x, y - 3 - Math.round(hop));
   }
 
   const inTheDark = ({ spotlight }, p) =>
@@ -242,10 +262,10 @@ export function createRenderer(canvas, localId) {
       stepViews(world);
     },
 
-    // `ui` is { mode, modeTime, debug, fps, pointer, settings, stats, line }
+    // `ui` is { mode, modeTime, scene, debug, fps, pointer, settings, stats, line }
     draw(world, alpha, ui) {
-      if (fight === 'christian' && (ui.mode === 'intro' || ui.mode === 'outro')) {
-        cutscenes.draw(screen, ui.mode === 'intro' ? 'chudIntro' : 'chudEnd', ui.modeTime, ui.line);
+      if (ui.mode === 'scene') {
+        cutscenes.draw(screen, ui.scene, ui.modeTime, ui.line);
         return;
       }
       if (ui.mode === 'title' || ui.mode === 'intro') {

@@ -1,7 +1,7 @@
 // Floor markers. Each pixel is tested with the same geometry the hits use.
 
 import { CONFIG } from '../config.js';
-import { entranceLane, micArc } from '../sim/attacks.js';
+import { entranceLane, micArc, pounceSpot } from '../sim/attacks.js';
 import { pounceLane } from '../sim/cats.js';
 import { angleDiff, depth } from '../sim/geometry.js';
 import { swingShape } from '../sim/player.js';
@@ -82,6 +82,31 @@ export function createMarkers() {
     eachPixel(pool, (px, py, d) => put(px, py, LIGHT, d * radius > radius - 2 ? 0.95 : 0.3 - d * 0.1));
   }
 
+  // Group Photo: the frame is safe, the rest of the room is the attack.
+  function photo({ x, y, progress }, flashing, clock) {
+    const { halfWidth, halfHeight } = A.photo;
+    const drift = Math.floor(clock * 18);
+    for (let py = top; py < bottom; py++) {
+      for (let px = left; px < right; px++) {
+        const dx = Math.abs(px + 0.5 - x);
+        const dy = Math.abs(py + 0.5 - y);
+        if (dx <= halfWidth && dy <= halfHeight) {
+          const corner = dx > halfWidth - 14 && dy > halfHeight - 12;
+          const edge = dx > halfWidth - 2 || dy > halfHeight - 2;
+          put(px, py, edge ? WHITE : LIGHT, edge ? (corner ? 1 : 0.55) : 0.16);
+        } else if (flashing) put(px, py, RED, 0.62);
+        else {
+          // Red closes in on the frame; when it arrives, the camera goes off.
+          const away = Math.max(dx - halfWidth, dy - halfHeight);
+          const reached = away >= (1 - progress) * 170;
+          const stripe = (px + py + drift) % 14 < 3;
+          put(px, py, RED, reached ? (stripe ? 0.5 : 0.36) : stripe ? 0.2 : 0.1);
+        }
+      }
+    }
+    used = true;
+  }
+
   // Outline plus a fill that grows from the attacker. When it reaches the edge, it hits.
   function area(s, color, progress) {
     eachPixel(s, (x, y, d) => {
@@ -100,6 +125,8 @@ export function createMarkers() {
       const { boss } = world;
       const a = boss?.attack;
       if (world.spotlight) spotlight(world.spotlight, clock);
+      if (world.frame && a?.name === 'photo') photo(world.frame, a.phase === 'active', clock);
+      if (a?.name === 'pounce') area(pounceSpot(boss), RED, a.phase === 'active' ? 1 : a.time / a.windup);
       if (a?.name === 'mic') area(micArc(boss), ORANGE, a.phase === 'active' ? 1 : a.time / a.windup);
       if (a?.name === 'entrance') area(entranceLane(boss), RED, a.phase === 'active' ? 1 : a.time / a.windup);
       if (a?.name === 'note') {
