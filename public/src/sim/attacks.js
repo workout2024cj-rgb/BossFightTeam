@@ -1,5 +1,5 @@
-// Every attack a boss can make. CONFIG.fights says who uses which. The shared ones and Cameron's
-// are here, Christian's own are in stages/. Each has `start`, which returns its state, and `step`,
+// Every attack a boss can make. CONFIG.fights says who uses which. The shared ones
+// are here, those of a single stage are in stages/. Each has `start`, which returns its state, and `step`,
 // which runs once per tick and returns { recover, stunned } when the attack is over.
 // `dt` is already sped up when he is enraged or in diva mode.
 
@@ -8,7 +8,6 @@ import { hitPlayers } from './combat.js';
 import { spawnCats } from './cats.js';
 import { angleDiff, angleTo, clamp, distance, wallDistance } from './geometry.js';
 import { between, random } from './random.js';
-import { createSpotlight, driftSpotlight, hurtOutsideLight } from './spotlight.js';
 import { alphaAttacks } from './stages/alpha.js';
 import { bestieAttacks } from './stages/bestie.js';
 import { chudAttacks } from './stages/chud.js';
@@ -146,39 +145,6 @@ export const ATTACKS = {
         dropSandbags(world);
         world.events.push({ type: 'sandbagDrop', x: boss.x, y: boss.y });
       }
-    },
-  },
-
-  monologue: {
-    start(world, boss, target, speed) {
-      world.spotlight = createSpotlight(world, boss, speed);
-      return { phase: 'windup', windup: world.spotlight.windup, offence: 0 };
-    },
-    step(world, boss, target, dt) {
-      const a = boss.attack;
-      const light = world.spotlight;
-      light.time += dt;
-      if (a.phase === 'windup') {
-        if (distance(boss, light) > A.monologue.stageDistance) {
-          const angle = angleTo(boss, light);
-          boss.x += Math.cos(angle) * A.monologue.strideSpeed * dt;
-          boss.y += Math.sin(angle) * A.monologue.strideSpeed * dt;
-        }
-        if (a.time >= a.windup) Object.assign(a, { phase: 'active', time: 0 });
-        return;
-      }
-      if (a.offence >= A.monologue.interruptDamage) {
-        world.spotlight = null;
-        world.events.push({ type: 'monologueInterrupted', x: boss.x, y: boss.y });
-        return { recover: A.monologue.interruptStun, stunned: true };
-      }
-      if (a.time >= A.monologue.duration) {
-        world.spotlight = null;
-        world.events.push({ type: 'monologueFinished', x: boss.x, y: boss.y });
-        return { recover: A.monologue.punish };
-      }
-      driftSpotlight(world, boss);
-      hurtOutsideLight(world);
     },
   },
 };

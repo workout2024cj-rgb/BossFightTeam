@@ -15,7 +15,7 @@ const N = CONFIG.net;
 const SAME_EVENT = 20; // ticks. A predicted event and the server's are one if this close
 const STILL = { move: { x: 0, y: 0 }, aim: null, press: [], hold: { heavy: false } };
 // Too important to show on a guess
-const CERTAIN = new Set(['victory', 'fakeDeath', 'encore', 'enraged', 'staggered', 'divaMode', 'death', 'revived', 'ovation']);
+const CERTAIN = new Set(['victory', 'enraged', 'staggered', 'divaMode', 'death', 'revived', 'ovation']);
 
 export function createSession({ connect, now = () => performance.now(), onRoom, onEnd }) {
   let socket = null;

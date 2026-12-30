@@ -14,10 +14,9 @@ import { createWorld, step } from './sim/world.js';
 
 const LOCAL_ID = 'p1';
 const attackNames = () => {
-  const { close, far } = CONFIG.fights[fight].weights ?? CONFIG.boss.weights;
+  const { close, far } = CONFIG.fights[fight].weights;
   return Object.keys(CONFIG.boss.attacks).filter((name) => name in close || name in far);
 };
-const inStory = () => CONFIG.story.includes(fight);
 
 const canvas = document.getElementById('game');
 const settings = loadSettings();
@@ -30,9 +29,8 @@ let fight = CONFIG.story[0]; // a name from CONFIG.fights
 let world = newWorld();
 let conversation = null;
 let scene = null; // the cutscene being shown: { ...SCENES[name], name, next, line }
-let mode = 'title'; // title | online (join a game) | lobby | intro (Cameron's) | scene | fight | paused | lost | beaten | won
+let mode = 'title'; // title | online (join a game) | lobby | scene | fight | paused | lost | beaten | won
 let modeTime = 0;
-let nameCardShown = false;
 let debug = false;
 let accumulator = 0;
 let lastTime = performance.now();
@@ -108,19 +106,10 @@ function startStory(stage = CONFIG.story[0]) {
   startScene(INTO[stage]);
 }
 
-function startCameron() {
-  Object.assign(stats, { attempts: 1, time: 0 });
-  choose('cameron');
-  audio.stopTrack();
-  nameCardShown = false;
-  audio.play([{ type: 'introSpin' }]);
-  setMode('intro');
-}
-
 function startFight(musicPlaying = false) {
   if (inOnlineGame()) return; // the server says when
-  conversation = inStory() ? createConversation(SCRIPTS[fight].CONVERSATIONS) : null;
-  if (inStory() && !musicPlaying) audio.playTrack(fight, CONFIG.music[fight].start);
+  conversation = createConversation(SCRIPTS[fight].CONVERSATIONS);
+  if (!musicPlaying) audio.playTrack(fight, CONFIG.music[fight].start);
   const { invincible } = world.cheats;
   world = newWorld();
   world.cheats.invincible = invincible;
@@ -130,7 +119,6 @@ function startFight(musicPlaying = false) {
 function enterFight() {
   accumulator = 0;
   audio.stopVoice();
-  audio.restartMusic();
   renderer.reset(fight, session?.me ?? LOCAL_ID);
   setMode('fight');
 }
@@ -189,19 +177,12 @@ function followServer(room) {
       }
       startScene(room.scene);
       break;
-    case 'intro':
-      choose('cameron');
-      audio.stopTrack();
-      nameCardShown = false;
-      audio.play([{ type: 'introSpin' }]);
-      setMode('intro');
-      break;
     case 'fight': {
       const playing = from?.into === room.fight && modeTime >= from.music;
       if (fight !== room.fight) choose(room.fight);
       if (!playing) audio.stopTrack();
-      if (!playing && inStory()) audio.playTrack(fight, CONFIG.music[fight].start);
-      conversation = inStory() ? createConversation(SCRIPTS[fight].CONVERSATIONS) : null;
+      if (!playing) audio.playTrack(fight, CONFIG.music[fight].start);
+      conversation = createConversation(SCRIPTS[fight].CONVERSATIONS);
       world = session.world;
       enterFight();
       break;
@@ -214,7 +195,7 @@ function followServer(room) {
       }
       if (room.phase === 'won') audio.stopVoice();
       setMode(room.phase);
-      if (room.phase === 'won' && room.fight !== 'cameron') modeTime = CONFIG.screens.victoryDelay;
+      if (room.phase === 'won') modeTime = CONFIG.screens.victoryDelay;
       if (room.phase === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack();
   }
 }
@@ -234,11 +215,10 @@ const ACTIONS = {
     ACTIONS.title();
   },
   start: () => startStory(),
-  cameron: startCameron,
   resume: () => setMode('fight'),
   restart() {
     if (inOnlineGame()) return session.send({ t: 'again' });
-    if (mode === 'won') return inStory() ? startStory() : startCameron();
+    if (mode === 'won') return startStory();
     stats.attempts++;
     startFight();
   },
@@ -253,8 +233,10 @@ const ACTIONS = {
     setMode('title');
   },
 };
-for (const stage of CONFIG.story) ACTIONS[`stage:${stage}`] = () => startStory(stage);
-for (const stage of [...CONFIG.story, 'cameron']) ACTIONS[`go:${stage}`] = () => session.send({ t: 'start', stage });
+for (const stage of CONFIG.story) {
+  ACTIONS[`stage:${stage}`] = () => startStory(stage);
+  ACTIONS[`go:${stage}`] = () => session.send({ t: 'start', stage });
+}
 
 // The death and victory screens fade in, and their buttons with them.
 const buttonsReady = () => mode !== 'won' || modeTime > CONFIG.screens.victoryDelay;
@@ -266,8 +248,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Enter' || e.code === 'NumpadEnter') {
     if (mode === 'title') startStory();
     else if (mode === 'online') ACTIONS[form.code ? 'join' : 'create']();
-    else if (inOnlineGame() && (mode === 'scene' || mode === 'intro')) session.send({ t: 'skip' });
-    else if (mode === 'intro') startFight();
+    else if (inOnlineGame() && mode === 'scene') session.send({ t: 'skip' });
     else if (mode === 'scene') finishScene();
     else if ((mode === 'lost' || mode === 'won') && buttonsReady()) ACTIONS.restart();
   }
@@ -287,8 +268,7 @@ addEventListener('keydown', (e) => {
 addEventListener('mousedown', (e) => {
   audio.unlock();
   if (e.button !== 0) return;
-  if (inOnlineGame() && (mode === 'scene' || mode === 'intro')) return session.send({ t: 'skip' });
-  if (mode === 'intro') return startFight();
+  if (inOnlineGame() && mode === 'scene') return session.send({ t: 'skip' });
   if (mode === 'scene') return finishScene();
   const { x, y } = input.pointer;
   const button = buttonsReady() && buttonsFor(mode, onlineView()).find((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
@@ -325,16 +305,15 @@ function tick() {
   if (mode === 'fight' && world.outcome && !inOnlineGame()) {
     if (world.outcome === 'win') stats.time += world.tick * TICK; // all stages together
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
-    setMode(world.outcome === 'lose' ? 'lost' : inStory() ? 'beaten' : 'won');
+    setMode(world.outcome === 'lose' ? 'lost' : 'beaten');
     if (mode === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack(); // he has earned his song
   }
 }
 
-function musicMood() {
-  const { state, attack } = world.boss;
-  if (mode === 'title' || mode === 'paused' && inOnlineGame()) return 'fight';
-  if (mode !== 'fight' || state === 'fakeDeath' || state === 'encore') return 'silent';
-  return attack?.name === 'monologue' ? 'speech' : 'fight';
+// The song goes quiet in the pause menu and after a fight.
+function isMuffled() {
+  if (scene || mode === 'title') return false;
+  return mode !== 'fight' && !(mode === 'paused' && inOnlineGame());
 }
 
 // What the online screens and names need to know
@@ -368,15 +347,9 @@ function frame(now) {
   if (scene) {
     stepScene();
     if (modeTime > scene.seconds && !inOnlineGame()) finishScene();
-  } else if (mode === 'intro') {
-    if (!nameCardShown && modeTime > 1.7) {
-      nameCardShown = true;
-      audio.play([{ type: 'nameCard' }]);
-    }
-    if (modeTime > CONFIG.screens.intro) startFight();
   }
   const line = mode === 'paused' && !inOnlineGame() ? null : sceneLine() ?? conversation?.line;
-  audio.updateMusic(scene ? 'fight' : musicMood(), world.boss.encore ? 3 : world.boss.enraged ? 2 : 1, line?.who === 'boss');
+  audio.updateMusic({ talking: line?.who === 'boss', muffled: isMuffled(), enraged: world.boss.enraged });
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,
     online: onlineView(), names: inOnlineGame() ? namesOf(session.room) : null, reconnecting: session?.reconnecting,

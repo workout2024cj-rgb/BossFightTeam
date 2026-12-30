@@ -2,7 +2,7 @@
 // Same words as christian-view.js. `since` tells how long ago he last let go of something.
 
 import { CONFIG } from '../config.js';
-import { tremble } from './boss-poses.js';
+import { tremble } from './pose-kit.js';
 import * as P from './christian-props.js';
 import { OUTLINE, limb, rect } from './pixels.js';
 

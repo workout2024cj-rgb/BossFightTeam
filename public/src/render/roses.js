@@ -1,17 +1,16 @@
-// Roses thrown by the crowd: an arc from the front row, then a pickup that glints.
+// The snacks chat sends in: an arc from below, then a pickup that glints.
 
 import { TICK } from '../config.js';
 import { drawShadow } from './player-view.js';
-import { OUTLINE, makeCanvas } from './pixels.js';
+import { OUTLINE, drawTwinkle, makeCanvas } from './pixels.js';
 import { SNACKS } from './christian-props.js';
-import { drawRose, drawTwinkle } from './props.js';
 
 const LAND = 0.5; // seconds in the air; from then on it can be picked up
 const BLINK = 1.5; // blinks for this long before it wilts
 const FROM_Y = 258;
 
 const pictures = {};
-for (const [fight, draw] of Object.entries({ cameron: drawRose, ...SNACKS })) {
+for (const [fight, draw] of Object.entries(SNACKS)) {
   const { canvas, ctx } = makeCanvas(12, 12);
   draw(ctx, 6, 6);
   pictures[fight] = canvas;

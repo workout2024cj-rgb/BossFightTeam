@@ -3,8 +3,7 @@
 import { CONFIG } from '../config.js';
 import { drawText, textWidth } from './font.js';
 import { drawShadow } from './player-view.js';
-import { OUTLINE, makeCanvas, rect } from './pixels.js';
-import { drawTwinkle } from './props.js';
+import { OUTLINE, drawTwinkle, makeCanvas, rect } from './pixels.js';
 
 const BLINK = 2.5; // seconds of warning before it is gone
 

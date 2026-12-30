@@ -22,7 +22,7 @@ export function createRoom(code) {
   let sent = null; // the state every browser has by now
   let events = []; // since the last update
   let time = 0; // on this screen
-  const show = { id: 0, phase: 'lobby', fight: story[0], scene: null }; // lobby | scene | intro | fight | beaten | lost | won
+  const show = { id: 0, phase: 'lobby', fight: story[0], scene: null }; // lobby | scene | fight | beaten | lost | won
   const stats = { attempts: 1, time: 0, bossHealth: 1 };
 
   const list = () => [...members.values()];
@@ -60,8 +60,7 @@ export function createRoom(code) {
   }
 
   function startStage(stage) {
-    if (stage === 'cameron') go('intro', { fight: 'cameron' });
-    else go('scene', { fight: stage, scene: INTO[stage] });
+    go('scene', { fight: stage, scene: INTO[stage] });
   }
 
   function finishScene() {
@@ -115,7 +114,7 @@ export function createRoom(code) {
     if (show.phase !== 'fight' || !world.outcome) return;
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
     if (world.outcome === 'win') stats.time += world.tick * TICK;
-    go(world.outcome === 'lose' ? 'lost' : show.fight === 'cameron' ? 'won' : 'beaten');
+    go(world.outcome === 'lose' ? 'lost' : 'beaten');
   }
 
   function remove(member) {
@@ -131,19 +130,19 @@ export function createRoom(code) {
 
   function checkSkips() {
     const here = online();
-    if (!['scene', 'intro'].includes(show.phase) || !here.length || !here.every((m) => m.skip)) return;
+    if (show.phase !== 'scene' || !here.length || !here.every((m) => m.skip)) return;
     finishScene();
   }
 
   const COMMANDS = {
     start(member, { stage }) {
       if (show.phase !== 'lobby' || member.id !== host()) return;
-      if (stage !== 'cameron' && !story.includes(stage)) return;
+      if (!story.includes(stage)) return;
       Object.assign(stats, { attempts: 1, time: 0 });
       startStage(stage);
     },
     skip(member) {
-      if (!['scene', 'intro'].includes(show.phase) || time < C.skipDelay || member.skip) return;
+      if (show.phase !== 'scene' || time < C.skipDelay || member.skip) return;
       member.skip = true;
       announce();
       checkSkips();
@@ -153,7 +152,7 @@ export function createRoom(code) {
       if (show.phase === 'lost' && time > CONFIG.screens.deathDelay) {
         stats.attempts++;
         stats.time = 0;
-        startFight(show.fight === 'cameron' ? 'cameron' : story[0]);
+        startFight(story[0]);
       } else if (show.phase === 'won' && time > CONFIG.screens.victoryDelay) go('lobby', { fight: story[0] });
     },
     i(member, { k, i }) {
@@ -215,7 +214,6 @@ export function createRoom(code) {
       }
       if (!members.size) return;
       if (show.phase === 'scene' && time > SCENES[show.scene].seconds) finishScene();
-      else if (show.phase === 'intro' && time > CONFIG.screens.intro) finishScene();
       else if (show.phase === 'beaten' && time > C.beaten) {
         const next = story[story.indexOf(show.fight) + 1];
         if (next) startStage(next);

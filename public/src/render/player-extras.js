@@ -1,8 +1,7 @@
 // What can be going on around a player: a counter waiting, a boost, sticky shoes.
 
 import { CONFIG, toTicks } from '../config.js';
-import { rect } from './pixels.js';
-import { drawTwinkle } from './props.js';
+import { drawTwinkle, rect } from './pixels.js';
 
 const SWORD_TIP = 25;
 

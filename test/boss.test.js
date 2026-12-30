@@ -5,14 +5,13 @@ import { bossSpeed } from '../public/src/sim/boss.js';
 import { depth, distance, touches } from '../public/src/sim/geometry.js';
 import { fight, setup } from './setup.js';
 
-const B = CONFIG.boss;
 
 test('light combo does 25, 25, 40 and costs 15 stamina each', () => {
   const { b, p, run, seen } = setup({ y: 145 });
   let lowest = 100;
   run(120, (w) => { lowest = Math.min(lowest, p.stamina); return { press: w.tick < 70 && w.tick % 6 === 1 ? ['light'] : [] }; });
   assert.deepEqual(seen.filter((e) => e.type === 'bossHit').slice(0, 3).map((e) => e.damage), [25, 25, 40]);
-  assert.ok(b.hp < B.maxHp);
+  assert.ok(b.hp < CONFIG.fights.chud.maxHp);
 });
 
 test('heavy does 60 when tapped and 100 when fully charged', () => {
@@ -85,7 +84,7 @@ test('red attacks cannot be parried but can be rolled through', () => {
   }
 });
 
-test('grand entrance: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5 s', () => {
+test('charge: locks 0.3 s before launch, stays in its marker, wall stuns for 2.5 s', () => {
   const s = setup({ attack: 'entrance', x: 420, y: 120 });
   s.until(() => s.b.attack?.locked);
   const early = s.b.attack.windup - s.b.attack.time;

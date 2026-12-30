@@ -10,3 +10,11 @@ export const knight = (text) => ({
 });
 export const hit = (e) => e.type === 'bossHit';
 export const below = ({ boss: b }, part) => b.hp / b.maxHp < part;
+
+let last = null;
+// Random, but never the same thing twice running.
+export function pick(options) {
+  const fresh = options.length > 1 ? options.filter((o) => o !== last) : options;
+  last = fresh[Math.floor(Math.random() * fresh.length)];
+  return last;
+}

@@ -55,8 +55,8 @@ test('counter: runs out, and an ordinary roll earns none', () => {
   assert.equal(t.p.counterTicks, 0);
 });
 
-test('counter: never at a man who is underground or pretending to be dead', () => {
-  for (const change of [{ under: true }, { state: 'fakeDeath' }]) {
+test('counter: never at a man who is underground or beaten', () => {
+  for (const change of [{ under: true }, { state: 'dead' }]) {
     const s = setup();
     s.p.counterTicks = 40;
     Object.assign(s.b, change);
@@ -123,7 +123,7 @@ test('airhorn: ends his wind-up, stuns him, clears the floor and scares the cats
 });
 
 test('airhorn: stays in the pocket when he cannot hear it', () => {
-  for (const state of ['kneel', 'fakeDeath', 'encore']) {
+  for (const state of ['kneel', 'dead']) {
     const s = setup();
     s.p.item = 'airhorn';
     s.b.state = state;

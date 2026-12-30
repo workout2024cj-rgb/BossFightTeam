@@ -5,7 +5,7 @@ import { CONFIG } from '../config.js';
 import { FUR, FUR_LIGHT, SKIN, drawHead } from './christian-head.js';
 import { MOVES } from './christian-moves.js';
 import * as P from './christian-props.js';
-import { BONK_TIME, dizzyStars, micSpot, tremble } from './boss-poses.js';
+import { BONK_TIME, dizzyStars, micSpot, tremble } from './pose-kit.js';
 import { OUTLINE, disc, limb, rect } from './pixels.js';
 
 const HOODIE = '#30303f';

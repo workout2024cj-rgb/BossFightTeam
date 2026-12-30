@@ -39,8 +39,6 @@ They come from three npm packages: `game-sound-effects` 0.2.6 (which does not na
 | `bounce` | Ben Burnes · BB_Retail Therapy Sample Pack (CC0-1.0) |
 | `glasses` | Ben Burnes · BB_Retail Therapy Sample Pack (CC0-1.0) |
 | `trumpet` | Freesound author, `trumpet-3` in game-sound-effects |
-| `trumpet_long` | Freesound author, `trumpet-2` in game-sound-effects |
-| `whistle` | OpenGameArt author, `steam_whistle-1` in game-sound-effects |
 | `skid` | Freesound author, `tire_skid-2` in game-sound-effects |
 | `slam` | Lunardrive, https://freesound.org/people/Lunardrive/sounds/48980 |
 | `rubble` | xkeril, https://freesound.org/people/xkeril/sounds/703247 |
@@ -66,11 +64,7 @@ They come from three npm packages: `game-sound-effects` 0.2.6 (which does not na
 | `hiss` | OpenGameArt author, `hiss-1` in game-sound-effects |
 | `bark_1` | OpenGameArt author, `dog-2` in game-sound-effects |
 | `bark_2` | OpenGameArt author, `dog-5` in game-sound-effects |
-| `gasp` | Freesound author, `gasp-2` in game-sound-effects |
-| `laugh` | OpenGameArt author, `laugh-1` in game-sound-effects |
 | `applause` | OpenGameArt author, `applause-1` in game-sound-effects |
-| `crowd` | OpenGameArt author, `crowd-1` in game-sound-effects |
-| `cow` | OpenGameArt author, `cow-1` in game-sound-effects |
 | `tambourine` | Freesound author, `tambourine-5` in game-sound-effects |
 | `creak_1` | Kenney (kenney.nl), `creak1` |
 | `creak_2` | Kenney (kenney.nl), `creak2` |

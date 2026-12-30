@@ -357,16 +357,6 @@ test('together, his blows go round the team', () => {
   assert.equal(prey.size, 3);
 });
 
-test('Cameron keeps his own numbers for teams', () => {
-  const world = createWorld(['a', 'b'], { boss: true, coop: true });
-  assert.equal(world.boss.maxHp, 1500 * 1.6);
-  Object.assign(world.boss, { x: 240, y: 120, wait: 1e9 });
-  Object.assign(world.players[0], { x: 240, y: 200 });
-  world.rings.push({ kind: 'ring', x: 240, y: 120, radius: 78, thickness: 10, done: [] });
-  step(world, {});
-  assert.equal(world.players[0].hp, 100 - A.note.damage);
-});
-
 test('a copy of the world, sent as JSON at any moment, plays on exactly the same', () => {
   for (const fight of Object.keys(CONFIG.fights)) {
     for (const count of [1, 3]) {

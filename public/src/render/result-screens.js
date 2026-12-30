@@ -2,7 +2,6 @@
 
 import { CONFIG } from '../config.js';
 import { SCRIPTS } from '../scripts.js';
-import { drawPortrait } from './boss-view.js';
 import { drawPortraitArt } from './christian-head.js';
 import { drawText, textWidth } from './font.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
@@ -21,8 +20,7 @@ export function heading(ctx, text, y, color, scale, x = width / 2) {
 
 function framed(ctx, x, y, size, mood, form, act = 1) {
   face.ctx.clearRect(0, 0, 40, 40);
-  if (form === 'cameron') drawPortrait(face.ctx, 2, 2, mood, act);
-  else drawPortraitArt(face.ctx, 2, 2, mood, act, form);
+  drawPortraitArt(face.ctx, 2, 2, mood, act, form);
   rect(ctx, x - 2, y - 2, size + 4, size + 4, OUTLINE);
   rect(ctx, x - 1, y - 1, size + 2, size + 2, '#6a5a94');
   rect(ctx, x, y, size, size, '#2b2140');
@@ -31,7 +29,6 @@ function framed(ctx, x, y, size, mood, form, act = 1) {
 
 export function drawLost(ctx, t, { stats, fight }) {
   const { REVIEWS, TIPS } = SCRIPTS[fight];
-  const who = fight === 'cameron' ? 'Cameron' : 'Christian';
   rect(ctx, 0, 0, width, height, `rgba(14,6,14,${Math.min(0.78, t * 2)})`);
   const drop = Math.round((1 - settle(t * 3)) * -70);
   heading(ctx, 'You got cooked', 34 + drop, '#ff4f5e', 6);
@@ -45,7 +42,7 @@ export function drawLost(ctx, t, { stats, fight }) {
   const left = Math.max(1, Math.ceil(stats.bossHealth * 100));
   const shown = 1 - (1 - left / 100) * settle((t - 0.5) * 1.2);
   drawText(ctx, `Attempt ${stats.attempts}`, 150, 83, '#ffffff', { scale: 2 });
-  drawText(ctx, `${who} had ${left}% left`, 150, 101, '#cfc8e6');
+  drawText(ctx, `Christian had ${left}% left`, 150, 101, '#cfc8e6');
   rect(ctx, 149, 109, 272, 10, OUTLINE);
   rect(ctx, 150, 110, 270, 8, '#2a2438');
   rect(ctx, 150, 110, Math.max(1, Math.round(270 * shown)), 8, '#c2374a'); rect(ctx, 150, 110, Math.max(1, Math.round(270 * shown)), 1, '#ee6f78');
@@ -55,14 +52,13 @@ export function drawLost(ctx, t, { stats, fight }) {
   drawText(ctx, `Tip: ${TIPS[stats.attempts % TIPS.length]}`, width / 2, 208, '#cfc8e6', CENTER);
 }
 
-export function drawWon(ctx, t, { stats, fight }) {
-  const story = fight !== 'cameron';
+export function drawWon(ctx, t, { stats }) {
   rect(ctx, 0, 0, width, height, `rgba(20,12,30,${Math.min(0.8, t * 2)})`);
   confetti(ctx, t);
-  heading(ctx, `${story ? 'Christian' : 'Cameron'} defeated`, 24 + Math.round((1 - settle(t * 3)) * -60), '#ffd36b', 5);
+  heading(ctx, 'Christian defeated', 24 + Math.round((1 - settle(t * 3)) * -60), '#ffd36b', 5);
 
   // Everyone who had to be talked down, one after another
-  const cast = story ? CONFIG.story : ['cameron'];
+  const cast = CONFIG.story;
   cast.forEach((form, i) => {
     const age = t - 0.4 - i * 0.22;
     if (age < 0) return;
@@ -72,9 +68,9 @@ export function drawWon(ctx, t, { stats, fight }) {
   const attempts = `${stats.attempts} ${stats.attempts === 1 ? 'attempt' : 'attempts'}`;
   heading(ctx, `Time ${time(stats.time)}`, 120, '#ffffff', 2, 164);
   heading(ctx, attempts, 120, '#ffffff', 2, 316);
-  const verdict = story ? 'Four Christians. One knight. Zero healthy coping mechanisms.' : 'You received a standing ovation. Cameron is telling people it was for him.';
+  const verdict = 'Four Christians. One knight. Zero healthy coping mechanisms.';
   drawText(ctx, verdict, width / 2, 142, '#cfc8e6', CENTER);
-  const teaser = story ? 'See you Sunday.' : "He's hitting the gym...";
+  const teaser = 'See you Sunday.';
   const typed = Math.floor((t - CONFIG.screens.teaserDelay) * 14);
   if (typed > 0) drawText(ctx, teaser.slice(0, typed), (width - textWidth(teaser, 3)) / 2, 164, '#ff6b76', { scale: 3 });
 }

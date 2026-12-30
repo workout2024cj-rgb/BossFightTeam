@@ -1,9 +1,8 @@
 // Christian is live. His chat scrolls along the bottom, clear of the floor, and has opinions.
-// Offers the same functions as the theatre audience, so either can stand in the same place.
 
 import { CONFIG, TICK } from '../config.js';
 import { CHAT_NAMES } from '../chud-lines.js';
-import { pick } from '../lines.js';
+import { pick } from '../script-parts.js';
 import { SCRIPTS } from '../scripts.js';
 import { drawText, textWidth } from './font.js';
 import { rect } from './pixels.js';

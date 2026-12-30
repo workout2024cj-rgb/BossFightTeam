@@ -1,5 +1,5 @@
 import { CONFIG, TICK, toTicks } from '../config.js';
-import { addDrama, isOffstage, offend, swordHits } from './combat.js';
+import { addDrama, isBeaten, offend, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { useItem } from './items.js';
@@ -32,7 +32,6 @@ export function createPlayer(id, x, y, slot = 0) {
     comboTicks: 0, // time left to continue the combo
     safeTicks: 0, // invincible while above 0
     reviving: null, // id of the friend being picked up
-    darkTime: 0, // seconds spent outside the spotlight, see spotlight.js
     bowCooldown: 0, // ticks until a bow can pay again
     fiveCooldown: 0, // ticks until another high five
     counterTicks: 0, // time left to turn a last-moment dodge into a counter
@@ -102,7 +101,7 @@ function finishState(world, p, input) {
 }
 
 // Right after a last-moment dodge, with him there to be hit
-const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !boss.under && !isOffstage(boss);
+const canCounter = ({ boss }, p) => p.counterTicks > 0 && Boolean(boss) && !boss.under && !isBeaten(boss);
 
 function canStart(world, p, action) {
   if (p.state === 'move') return true;
@@ -271,19 +270,19 @@ function finishRevive(world, p) {
   const { health, safe, hype } = CONFIG.coop.revive;
   const friend = fallenFriend(world, p, p.reviving);
   if (!friend) return;
-  Object.assign(friend, { hp: health, stamina: C.stamina.max, safeTicks: toTicks(safe), buffer: null, darkTime: 0 });
+  Object.assign(friend, { hp: health, stamina: C.stamina.max, safeTicks: toTicks(safe), buffer: null });
   setState(friend, 'move');
   addHype(world, p, hype);
   world.events.push({ type: 'revived', player: friend.id, by: p.id, x: friend.x, y: friend.y });
 }
 
-// Only pays with Cameron there to be insulted by it.
+// Only pays with him there to be insulted by it.
 function finishBow(world, p) {
   const { boss } = world;
-  if (!boss || isOffstage(boss) || p.bowCooldown > 0 || distance(p, boss) > C.bow.reach) return;
+  if (!boss || isBeaten(boss) || p.bowCooldown > 0 || distance(p, boss) > C.bow.reach) return;
   p.bowCooldown = toTicks(C.bow.cooldown);
   addDrama(world, C.bow.drama);
-  offend(world, p, CONFIG.boss.attacks.monologue.bowOffence);
+  offend(world, p, C.bow.offence);
   addHype(world, p, CONFIG.crowd.bow);
   world.events.push({ type: 'bowPaid', player: p.id, x: p.x, y: p.y, hype: CONFIG.crowd.bow });
 }

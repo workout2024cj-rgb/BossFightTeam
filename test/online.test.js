@@ -186,8 +186,10 @@ test('a wipe sends the team back to the first stage', async () => {
 
 test('a scene nobody skips ends by itself', async () => {
   const a = await player('Ann');
-  a.session.send({ t: 'start', stage: 'cameron' });
-  await until(() => a.session.room.phase === 'intro', 'the intro');
+  a.session.send({ t: 'start', stage: 'cameron' }); // no longer in the game
+  a.session.send({ t: 'start', stage: 'chud' });
+  await until(() => a.session.room.phase === 'scene', 'the opening');
+  assert.equal(a.session.room.fight, 'chud');
   a.session.leave();
   const b = await player('Bo');
   b.session.send({ t: 'start', stage: 'bestie' });

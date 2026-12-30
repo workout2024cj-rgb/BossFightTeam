@@ -11,7 +11,7 @@ import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { distance, keepInArena } from './geometry.js';
 import { between, random } from './random.js';
 
-export function createWorld(playerIds, { boss = false, seed = 1, fight = 'cameron', coop = false } = {}) {
+export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.story[0], coop = false } = {}) {
   const { left, top, right, bottom } = CONFIG.arena;
   const middle = (left + right) / 2;
   const world = {
@@ -100,7 +100,7 @@ export function removePlayer(world, id) {
   boss.hp *= change;
 }
 
-// Players can't stand inside Cameron, but they can roll through him.
+// Players can't stand inside him, but they can roll through him.
 function separate({ boss, players }) {
   if (boss.state === 'dead' || boss.under || boss.attack?.phase === 'active' && ['entrance', 'pounce'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;

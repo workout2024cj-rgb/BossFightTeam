@@ -10,17 +10,12 @@ import { pounceSpot } from '../sim/stages/wolf.js';
 import { paintNewAttacks, paintPuddles } from './attack-markers.js';
 import { ORANGE, RED, createFloorPaint, tint } from './floor-paint.js';
 import { swingProgress, swingSide } from './player-view.js';
-import { rect } from './pixels.js';
-import { drawNote } from './props.js';
 
-const { width, height } = CONFIG.screen;
-const { left, top, right, bottom } = CONFIG.arena;
+const { width } = CONFIG.screen;
 const A = CONFIG.boss.attacks;
 const WHITE = [255, 255, 255];
 const HOT = [255, 236, 190];
 const LIGHT = [255, 246, 214];
-const NIGHT = [12, 6, 30];
-const BLOOD = [96, 4, 22];
 const INK = [14, 8, 20];
 const WHOLE_FLOOR = { kind: 'column', x: width / 2, halfWidth: width };
 const LAST_CALL = 0.1; // seconds before the hit in which the edge turns white
@@ -51,22 +46,6 @@ export function createMarkers() {
 
   // What an attack with a plain wind-up looks like at this moment
   const windup = (a) => (a.phase === 'active' ? [1, {}] : [a.time / a.windup, { left: a.windup - a.time }]);
-
-  // The Monologue: inside the light is safe, everywhere else is the attack.
-  function spotlight({ x, y, radius, time, windup: length }, clock) {
-    const pool = { kind: 'circle', x, y, radius };
-    const active = time >= length;
-    const fade = Math.min(1, time / 0.3);
-    if (active) {
-      paint.fillOutside(pool, tint(BLOOD, 0.68));
-      paint.stripes(WHOLE_FLOOR, tint(RED, 0.5), { every: 16, wide: 3, drift: Math.floor(clock * 14) });
-    } else paint.fillOutside(pool, tint(NIGHT, 0.58 * fade));
-    paint.fill(pool, tint(LIGHT, 0.95));
-    paint.fill(pool, tint(LIGHT, 0.24), -2);
-    // Closes in on the pool; when it arrives, the dark starts to hurt.
-    if (active) paint.ring(x, y, radius + 1.5, 3, tint(RED, 0.95));
-    else paint.ring(x, y, radius + 2 + (1 - time / length) * 80, 3, tint(RED, 0.85 * fade));
-  }
 
   // Group Photo: the frame is safe, the rest of the room is the attack.
   function photo({ x, y, progress }, flashing, clock) {
@@ -127,7 +106,6 @@ export function createMarkers() {
     drawFloor(target, world, clock) {
       paint.clear();
       paintPuddles(tools, world, clock);
-      if (world.spotlight) spotlight(world.spotlight, clock);
       bossAreas(world, clock);
       paintNewAttacks(tools, world, clock);
       const { warning } = A.sandbags;
@@ -138,36 +116,8 @@ export function createMarkers() {
       for (const ring of world.rings) soundWave(ring, clock);
       for (const p of world.players) if (['light', 'heavy', 'counter'].includes(p.state) && p.swing) slash(p);
       paint.show(target);
-      if (world.fight === 'cameron') for (const ring of world.rings) rideNotes(target, ring);
-      if (world.spotlight) dimHouse(target, world.spotlight);
     },
   };
-
-  // Notes surf along the middle of the wave and fit inside its thickness.
-  function rideNotes(target, ring) {
-    const count = Math.max(4, Math.round(ring.radius / 9));
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2 + 0.3;
-      const x = Math.round(ring.x + Math.cos(angle) * ring.radius);
-      const y = Math.round(ring.y + Math.sin(angle) * ring.radius);
-      if (x > left + 4 && x < right - 4 && y > top + 4 && y < bottom - 4) drawNote(target, x, y, '#ffffff', '#7a0f22');
-    }
-  }
-
-  // House lights down, with the beam showing against the backdrop
-  function dimHouse(target, light) {
-    const fade = Math.min(1, light.time / 0.3);
-    const dark = `rgba(8,4,20,${0.6 * fade})`;
-    rect(target, 0, 0, width, top, dark);
-    rect(target, 0, top, left, height - top, dark);
-    rect(target, right, top, width - right, height - top, dark);
-    const lampX = 240 + (light.x - 240) * 0.3;
-    for (let y = 0; y < top; y++) {
-      const t = y / light.y;
-      const half = Math.round(4 + (light.radius - 4) * t);
-      rect(target, Math.round(lampX + (light.x - lampX) * t) - half, y, half * 2, 1, `rgba(255,240,196,${0.2 * fade})`);
-    }
-  }
 
   // The trail behind the player's sword: thin where it began, bright at the blade
   function slash(p) {

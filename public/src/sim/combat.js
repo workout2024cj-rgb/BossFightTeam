@@ -8,8 +8,7 @@ const P = CONFIG.player;
 const B = CONFIG.boss;
 const H = CONFIG.crowd;
 
-// Dead, pretending to be dead, or bowing about it.
-export const isOffstage = (boss) => ['dead', 'fakeDeath', 'encore'].includes(boss.state);
+export const isBeaten = (boss) => boss.state === 'dead';
 
 export const living = (world) => world.players.filter((p) => p.state !== 'dead');
 
@@ -29,9 +28,9 @@ export const isInvincible = (p) =>
 export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(P.parry.window);
 
 // Not while he is dead, or digging.
-const canBeHit = (boss) => !isOffstage(boss) && !boss.under && boss.hp > 0;
+const canBeHit = (boss) => !isBeaten(boss) && !boss.under && boss.hp > 0;
 
-// How much tougher he gets for each player after the first. Cameron has numbers of his own.
+// How much tougher he gets for each player after the first. A stage may have numbers of its own.
 export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`] ?? CONFIG.coop[`${what}PerExtra`];
 
 // One player's hit must not stop time for the others.
@@ -42,7 +41,7 @@ export function freeze(world, seconds) {
 
 export function addDrama(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.divaTime > 0 || isOffstage(boss)) return;
+  if (!boss || boss.divaTime > 0 || isBeaten(boss)) return;
   boss.drama = clamp(boss.drama + amount, 0, B.drama.max);
   if (boss.drama >= B.drama.max) {
     boss.divaTime = B.drama.divaTime;
@@ -52,7 +51,7 @@ export function addDrama(world, amount) {
 
 export function addStagger(world, amount) {
   const boss = world.boss;
-  if (!boss || boss.state === 'kneel' || isOffstage(boss)) return;
+  if (!boss || boss.state === 'kneel' || isBeaten(boss)) return;
   boss.sinceHit = 0;
   boss.stagger = Math.min(B.stagger.max, boss.stagger + amount / world.toughness);
 }
@@ -119,36 +118,15 @@ function hurtPlayer(world, p, amount, from) {
   world.events.push({ type: p.hp > 0 ? 'hurt' : 'death', player: p.id, x: p.x, y: p.y, damage });
 }
 
-// Damage that wears a player down without a flinch, a push or a safe moment afterwards.
-export function drainPlayer(world, p, damage) {
-  if (world.cheats.invincible) return;
-  p.hp = Math.max(0, p.hp - damage);
-  addDrama(world, B.drama.onOutOfLight);
-  addHype(world, p, H.outOfLight);
-  world.events.push({ type: 'outOfLight', player: p.id, x: p.x, y: p.y, damage });
-  if (p.hp > 0) return;
-  Object.assign(p, { state: 'dead', stateTicks: 0, buffer: null });
-  world.events.push({ type: 'death', player: p.id, x: p.x, y: p.y, damage });
-}
-
-// Anything rude done to him mid-speech or mid-shake. Enough of it and he stops (see attacks.js).
+// Hits while he drinks his shake. Enough of them and he spills it (see stages/alpha.js).
 export function offend(world, p, amount) {
   const a = world.boss.attack;
   amount /= world.toughness;
-  if (a?.name === 'protein') {
-    const spills = a.offence < B.attacks.protein.spillDamage && a.offence + amount >= B.attacks.protein.spillDamage;
-    a.offence += amount;
-    if (spills) addHype(world, p, H.interrupt);
-    return;
-  }
-  if (a?.name !== 'monologue' || a.phase !== 'active') return;
-  const { interruptDamage } = B.attacks.monologue;
-  const before = a.offence;
+  if (a?.name !== 'protein') return;
+  const { spillDamage } = B.attacks.protein;
+  const spills = a.offence < spillDamage && a.offence + amount >= spillDamage;
   a.offence += amount;
-  if (before < interruptDamage && a.offence >= interruptDamage) {
-    addDrama(world, B.drama.onInterrupt);
-    addHype(world, p, H.interrupt);
-  }
+  if (spills) addHype(world, p, H.interrupt);
 }
 
 // His own sandbags don't care who he is. They never finish him off: that's the player's job.

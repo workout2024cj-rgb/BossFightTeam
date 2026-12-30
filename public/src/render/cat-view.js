@@ -1,4 +1,4 @@
-// Bingus: a small, wrinkly, hairless cat. Each one has his own idea of a costume.
+// Bingus: a small, wrinkly, hairless cat.
 
 import { OUTLINE, drawGrid, rect } from './pixels.js';
 
@@ -27,45 +27,8 @@ const LEAP = [
   '.ooo........ooo.',
 ];
 
-function drawRuff(ctx, x, y) {
-  rect(ctx, x - 1, y - 1, 9, 5, OUTLINE);
-  for (let i = 0; i < 7; i++) rect(ctx, x + i, y + (i % 2), 1, 2, i % 2 ? '#cfc8dc' : '#ffffff');
-}
-
-function drawCape(ctx, y, color, trim, flutter) {
-  rect(ctx, -6, y - 1, 9, 6, OUTLINE);
-  rect(ctx, -10, y + flutter, 6, 5, OUTLINE);
-  rect(ctx, -5, y, 7, 4, color);
-  rect(ctx, -9, y + 1 + flutter, 5, 3, color);
-  rect(ctx, -9, y + 3 + flutter, 5, 1, trim);
-  rect(ctx, 2, y - 1, 2, 2, '#ffe08a');
-}
-
-// `head` is the top left of the face, `back` the height of the spine.
-const COSTUMES = [
-  (ctx, head) => { // the leading man
-    drawRuff(ctx, head.x - 2, head.y + 5);
-    rect(ctx, head.x, head.y - 2, 6, 3, OUTLINE);
-    for (const i of [0, 2, 4]) rect(ctx, head.x + i, head.y - 2, 1, 2, '#f7cf3d');
-    rect(ctx, head.x, head.y - 1, 5, 1, '#f7cf3d');
-  },
-  (ctx, head, back, flutter) => drawCape(ctx, back, '#6b3fa0', '#d9a441', flutter),
-  (ctx, head) => { // the villain
-    rect(ctx, head.x + 1, head.y + 4, 5, 1, OUTLINE);
-    rect(ctx, head.x, head.y + 3, 1, 1, OUTLINE);
-    rect(ctx, head.x + 6, head.y + 3, 1, 1, OUTLINE);
-    rect(ctx, head.x - 1, head.y, 8, 1, OUTLINE);
-    rect(ctx, head.x + 1, head.y - 5, 5, 5, OUTLINE);
-    rect(ctx, head.x + 1, head.y - 1, 5, 1, '#b04a9c');
-  },
-  (ctx, head, back, flutter) => { // understudy to all of the above
-    drawCape(ctx, back, '#2f9f97', '#efe3bf', flutter);
-    drawRuff(ctx, head.x - 2, head.y + 5);
-  },
-];
-
 const HEADSETS = ['#ff5c8a', '#5cc8ff', '#8fe08a'];
-// Christian's Discord kittens: the same cat, now with a role badge
+// Christian's Discord kittens: each wears a headset, one has a role badge
 const MEMBERS = HEADSETS.map((color, i) => (ctx, head) => {
   rect(ctx, head.x - 1, head.y - 1, 7, 2, OUTLINE);
   rect(ctx, head.x, head.y - 1, 5, 1, color);
@@ -77,7 +40,7 @@ const MEMBERS = HEADSETS.map((color, i) => (ctx, head) => {
   rect(ctx, head.x - 6, head.y + 7, 1, 1, '#5fd07a');
 });
 
-export function drawCat(ctx, cat, clock, online = false) {
+export function drawCat(ctx, cat, clock) {
   const left = Math.cos(cat.angle) < 0;
   const fleeing = cat.state === 'flee';
   const bound = fleeing && Math.sin(clock * 24 + cat.id) > 0; // flat out, in leaps
@@ -89,9 +52,7 @@ export function drawCat(ctx, cat, clock, online = false) {
   if (left) ctx.scale(-1, 1);
   drawGrid(ctx, rows, COLORS, -8, top);
   const head = { x: leaping ? 4 : 3, y: top + 1 };
-  const flutter = leaping ? -2 : Math.sin(clock * 10 + cat.id) > 0 ? 1 : 0;
-  const costumes = online ? MEMBERS : COSTUMES;
-  costumes[(cat.id ?? 0) % costumes.length](ctx, head, top + (leaping ? 4 : 6), flutter);
+  MEMBERS[(cat.id ?? 0) % MEMBERS.length](ctx, head);
   if (!fleeing) return;
   rect(ctx, head.x - 1, top - 9, 4, 8, OUTLINE);
   rect(ctx, head.x, top - 8, 2, 4, '#ffd36b');

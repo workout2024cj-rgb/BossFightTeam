@@ -81,8 +81,8 @@ export const CONFIG = {
 
     hurt: { flinch: 0.25, invincible: 0.5, knockback: 190 },
 
-    // Bowing at Cameron: helpless while it lasts, adored if it works.
-    bow: { duration: 0.9, reach: 90, drama: 15, cooldown: 8 },
+    // Bowing at him: helpless while it lasts, adored if it works.
+    bow: { duration: 0.9, reach: 90, drama: 15, cooldown: 8, offence: 60 }, // `offence` counts as damage towards spilling his shake
   },
 
   // Playing together. None of this touches a solo fight.
@@ -110,19 +110,18 @@ export const CONFIG = {
     maxRooms: 40,
   },
 
-  // What the audience thinks of a player. Hype never fades by itself.
+  // What chat thinks of a player. Hype never fades by itself.
   crowd: {
     max: 100,
     parry: 8,
     lastMomentDodge: 8,
     critical: 25,
     interrupt: 25,
-    knockout: 30, // the blow that starts his fake death
+    knockout: 30, // the last blow
     catDeath: 5,
     comboFinisher: 4, // the third hit of a combo
     bow: 35,
     hurt: -15,
-    outOfLight: -4,
     roses: {
       count: 3,
       reach: [34, 56], // how far from the player they land
@@ -137,8 +136,6 @@ export const CONFIG = {
   },
 
   boss: {
-    name: 'Drama King Cameron',
-    maxHp: 1500,
     bodyRadius: 11, // the player can't walk through this, but can roll through
     hurtRadius: 14, // what the sword has to touch
     walkSpeed: 54,
@@ -151,13 +148,6 @@ export const CONFIG = {
     enragedBelow: 0.4, // fraction of health
     enragedSpeed: 1.15,
     chainPause: 0.3, // gap between two chained attacks when enraged
-
-    encore: {
-      deathTime: 5, // how long he spends dying the first time
-      bowTime: 1.8,
-      health: 0.25, // fraction he comes back with
-      weights: { monologue: 1.4, entrance: 1.3, bingus: 0.7 }, // multiplies the ones below
-    },
 
     stagger: {
       max: 100,
@@ -176,24 +166,17 @@ export const CONFIG = {
       onHit: 15,
       onParry: -10,
       onLastMomentDodge: -10,
-      onOutOfLight: 4,
-      onInterrupt: -20,
       divaTime: 8,
       divaSpeed: 1.2,
     },
 
-    // How likely each attack is by distance to the player.
-    closeRange: 85,
-    weights: {
-      close: { mic: 6, note: 2, sandbags: 1.5, bingus: 1.2, entrance: 1.2, monologue: 1.5 },
-      far: { mic: 2, note: 2, sandbags: 2, bingus: 3, entrance: 4, monologue: 2 },
-    },
+    closeRange: 85, // see `weights` in `fights`
     // An attack grows likelier the longer he hasn't used it.
     freshness: { perAttack: 0.4, max: 1.6 },
 
     attacks: {
       mic: {
-        label: 'Mic Swing', color: 'orange',
+        label: 'Swing', color: 'orange',
         windup: 0.5, nextWindup: 0.42, delayedWindup: 0.9, delayChance: 0.5, threeHitChance: 0.6,
         active: 0.08, damage: 20, range: 64, halfAngle: 1.2,
         lock: 0.14, // stops turning this long before the hit
@@ -204,36 +187,22 @@ export const CONFIG = {
         windup: 1.0, cats: 3, punish: 0.5, // together the 1.5 s summoning window
       },
       note: {
-        label: 'The High Note', color: 'red',
+        label: 'Shockwave', color: 'red',
         windup: 1.2, dramaticWindup: 1.75, pauseChance: 0.3, damage: 30, ringSpeed: 165, thickness: 10, startRadius: 12,
         secondRingGap: [0.55, 0.95], punish: 1.0,
       },
       entrance: {
-        label: 'Grand Entrance', color: 'red',
+        label: 'Charge', color: 'red',
         windup: 0.9, dramaticWindup: 1.45, pauseChance: 0.3, lock: 0.3, damage: 35, speed: 330, halfWidth: 14,
         minLength: 170, overshoot: 50, // how far past the player he rolls
         wallStun: 2.5, punish: 0.6,
       },
       sandbags: {
-        label: 'Sandbags', color: 'red',
+        label: 'Falling weights', color: 'red',
         windup: 1.0, duration: 3, waveEvery: 0.5, perWave: 9, damage: 14,
         radius: 15, warning: 0.85, gap: 14, // clear floor between two circles
         bonkDamage: 10, bonkStagger: 6, // they fall on him too
         punish: 1.2,
-      },
-      monologue: {
-        label: 'The Monologue', color: 'red',
-        windup: 1.2, duration: 5, damage: 8, damageEvery: 0.6,
-        stageDistance: 84, strideSpeed: 130, // he strides this near to the light first
-        interruptDamage: 120,
-        bowOffence: 60, // upstaging him with a bow counts as this much damage
-        interruptStun: 2.2, punish: 1.2,
-        minGap: 3, // other attacks between two speeches
-        light: {
-          radius: 34, speed: 32, smoothing: 4,
-          lead: 40, near: 46, spread: 1.6, reaction: 0.35, // where it first appears
-          orbit: 66, sway: 24, swaySpeed: 1.5, ahead: 0.7, turnBackChance: 0.4, // how it wanders
-        },
       },
       // The Chud's
       lag: {
@@ -345,25 +314,14 @@ export const CONFIG = {
   },
 
   screens: {
-    intro: 3.4,
     deathDelay: 0.7,
     victoryDelay: 1.6,
     teaserDelay: 2.4, // after the victory screen appears
   },
 
-  // Voice clip for each attack. It starts with the wind-up.
-  voice: {
-    mic: 'chud_clip_1.mp3',
-    bingus: 'chud_clip_2.mp3',
-    note: 'chud_clip_3.mp3',
-    entrance: 'chud_clip_4.mp3',
-    sandbags: 'chud_clip_5.mp3',
-  },
-
   // Who you can fight. All share the numbers above; what is listed here is different.
   // `weights` is how likely each attack is by distance.
   fights: {
-    cameron: { name: 'Drama King Cameron', maxHp: 1500, healthPerExtra: 0.6, damagePerExtra: 0, encore: true },
     chud: {
       name: 'Christian the Chud', maxHp: 1500,
       weights: {

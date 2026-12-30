@@ -87,3 +87,8 @@ export function createSpriteStage(size, anchorX, anchorY) {
     ctx.drawImage(flash ? silhouette(flash) : sprite.canvas, left, top);
   };
 }
+
+export function drawTwinkle(ctx, x, y, size, color) {
+  rect(ctx, x - size, y, size * 2 + 1, 1, color);
+  rect(ctx, x, y - size, 1, size * 2 + 1, color);
+}

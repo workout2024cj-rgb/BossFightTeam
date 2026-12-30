@@ -1,5 +1,5 @@
-// The audience. Stylish play fills a player's hype; a full bar is a standing ovation,
-// and the crowd throws roses that heal whoever picks them up.
+// His chat. Stylish play fills a player's hype; a full bar is an ovation, and chat sends in
+// snacks (`roses`) that heal whoever picks them up.
 
 import { CONFIG, TICK } from '../config.js';
 import { clamp, distance } from './geometry.js';
@@ -25,7 +25,7 @@ function throwRoses(world, p) {
   }
 }
 
-// Turns the throw a little at a time until it lands clear of the walls and Cameron.
+// Turns the throw a little at a time until it lands clear of the walls and him.
 function roseSpot(world, p, angle, reach) {
   const { left, top, right, bottom } = CONFIG.arena;
   const { wallGap, bossGap } = H.roses;

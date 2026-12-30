@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { CONFIG } from '../public/src/config.js';
 import { EFFECTS, effectFiles } from '../public/src/audio/effects.js';
 import { SCENES } from '../public/src/scenes.js';

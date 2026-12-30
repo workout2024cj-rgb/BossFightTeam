@@ -37,7 +37,7 @@ export function stepCats(world, target) {
   // The Chud's lag asks for as much attention as a red one.
   const redAttack = world.rings.length > 0 || world.sandbags.length > 0 || world.cans.length > 0 ||
     (boss.attack && (CONFIG.boss.attacks[boss.attack.name].color === 'red' || boss.attack.name === 'lag'));
-  // A cat caught mid-aim by a red attack stands down: understudies never upstage the star.
+  // A cat caught mid-aim by a red attack stands down.
   if (redAttack) for (const cat of cats) if (cat.state === 'aim') Object.assign(cat, { state: 'circle', time: 0 });
   const busy = cats.some((c) => c.state === 'aim' || c.state === 'leap');
   if (target && cats.length && !busy && !redAttack) {

@@ -6,7 +6,7 @@ import { angleDiff, angleTo, distance, touches } from '../public/src/sim/geometr
 
 const A = CONFIG.boss.attacks;
 
-// The direction whose spot 24 px away is furthest from every circle, wall and Cameron.
+// The direction whose spot 24 px away is furthest from every circle, every wall and him.
 function escape(world, p) {
   const { left, right, top, bottom } = CONFIG.arena;
   let best = 0;
@@ -195,16 +195,6 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     if (close && gap < 40 && reacts(a) && once(a, 'roll')) { go(toBoss); return act('roll'); }
     if (bag && reacts(bag)) { go(escape(world, p)); return input; }
 
-    // Stay lit. Each second or so is a new chance to stop paying attention.
-    const light = world.spotlight;
-    if (light) {
-      const second = Math.floor(light.time / 1.2);
-      const margin = distance(p, light) - light.radius;
-      if (margin > -14 && reacts(light, second)) { go(angleTo(p, light)); return input; }
-      const heckles = !pacifist && reacts(light, 'heckle') && a?.phase === 'active' && margin < -8 && p.stamina >= 20;
-      if (heckles && gap < 46 && (p.state === 'move' || p.state === 'light')) return act('light');
-      return input;
-    }
     if (world.rings.length && p.state === 'move') return input;
 
     const friend = world.players.filter((q) => q !== p && q.state === 'dead').sort((q, r) => distance(p, q) - distance(p, r))[0];
@@ -218,18 +208,16 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
     if (!pacifist && p.counterTicks && !b.under && gap < 150 && reacts(b.usedAt, `counter${b.attackCount}`)) return act('light');
 
     if (pacifist) { if (gap < 60) go(toBoss + Math.PI, 0.6); return input; }
-    const offstage = b.state === 'fakeDeath' || b.state === 'encore';
     const opening = b.state === 'recover' && !b.chained ? b.wait - b.time : 0;
     const safe = opening > 1.05 || (b.state === 'kneel' || b.sitting && b.state === 'fetch') && b.time > 0.8 && b.time < 1.6;
-    if (p.hp <= 60 && p.heals && (safe && p.hp <= 45 || offstage && b.time < 4)) return act('heal');
+    if (p.hp <= 60 && p.heals && safe && p.hp <= 45) return act('heal');
 
     const rose = world.roses.filter((r) => r.life - r.time > distance(p, r) / 92)
       .sort((r, s) => distance(p, r) - distance(p, s))[0];
-    const calm = offstage || b.state === 'stalk' || b.state === 'recover' || a?.name === 'bingus';
+    const calm = b.state === 'stalk' || b.state === 'recover' || a?.name === 'bingus';
     if (rose && calm && p.hp < 95 && p.state === 'move') { go(angleTo(p, rose)); return input; }
     const { item } = world;
     if (item && !p.item && calm && p.state === 'move' && item.life - item.time > distance(p, item) / 92 && reacts(item)) { go(angleTo(p, item)); return input; }
-    if (offstage) return input;
 
     // Take a bow in the longest openings, when he is there to see it.
     if (safe && !p.bowCooldown && gap < 80 && p.state === 'move' && reacts(b.usedAt, `bow${b.attackCount}`)) return act('bow');

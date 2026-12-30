@@ -1,5 +1,4 @@
 import { CONFIG, TICK } from '../config.js';
-import { drawPortrait } from './boss-view.js';
 import { SCRIPTS } from '../scripts.js';
 import { drawChristianPortrait } from './christian-head.js';
 import { drawSubtitle } from './subtitles.js';
@@ -21,7 +20,6 @@ function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail 
 
 const BANNERS = {
   revived: { text: 'Back up!', color: '#8fe08a', life: 1 },
-  encore: { text: 'Encore!', color: '#ff4f9a', life: 1.7, big: true },
   ovation: { text: 'Ovation!', color: '#ff9fcb', life: 1.1 },
   enraged: { text: 'Act II', color: '#ff6b76', life: 1.2 },
 };
@@ -43,7 +41,7 @@ function createTrail() {
   };
 }
 
-export function createHud(localId, fight = 'cameron') {
+export function createHud(localId, fight) {
   const words = { crowd: 'Chat', ...SCRIPTS[fight].WORDS };
   let staminaFlash = 0;
   const playerTrail = createTrail();
@@ -92,7 +90,7 @@ export function createHud(localId, fight = 'cameron') {
         drawSubtitle(ctx, line);
       }
       bubbles.draw(ctx, world);
-      drawBanner(ctx, world);
+      drawBanner(ctx);
     },
   };
 
@@ -100,7 +98,7 @@ export function createHud(localId, fight = 'cameron') {
     const C = CONFIG.player;
     const cheering = player.hype >= CONFIG.crowd.max * 0.8 && Math.floor(critGlow * 6) % 2 === 0;
     const shake = hurt > 0 ? (Math.floor(hurt * 40) % 2) * 2 - 1 : 0;
-    rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the front row
+    rect(ctx, 0, 244, 165, 26, '#120a14'); // keeps the bars readable over the chat
     bar(ctx, 8, 246, 96, 3, player.hype / CONFIG.crowd.max, cheering ? '#ffffff' : '#ff7ab8', '#ffc2de');
     drawText(ctx, words.crowd, 110, 246, '#ff9fcb');
     bar(ctx, 8 + shake, 253, 96, 6, player.hp / C.maxHp, '#c2374a', '#ee6f78', { trail: playerTrail.value });
@@ -128,36 +126,30 @@ export function createHud(localId, fight = 'cameron') {
     });
   }
 
-  // His fake death gets a fake victory message.
-  function drawBanner(ctx, { boss }) {
-    const fooled = boss?.state === 'fakeDeath' && boss.time > 2.4;
-    const show = fooled ? { text: 'Cameron defeated', time: boss.time - 2.4, color: '#ffd36b', big: true } : banner;
-    if (!show) return;
-    // Only big while nobody can be hurt; during the fight it must not hide an attack.
-    const size = show.big ? 5 : 2;
-    const scale = show.time < 0.06 ? size + 1 : size;
-    const y = !show.big ? 44 : boss.y > 175 ? 54 : 200; // clear of his performance and his speech bubble
+  function drawBanner(ctx) {
+    if (!banner) return;
+    // Small, because it must not hide an attack
+    const scale = banner.time < 0.06 ? 3 : 2;
     const x = CONFIG.screen.width / 2;
-    drawText(ctx, show.text, x + Math.ceil(size / 2), y + Math.ceil(size / 2), OUTLINE, { scale, align: 'center' });
-    drawText(ctx, show.text, x, y, show.color, { scale, align: 'center' });
+    drawText(ctx, banner.text, x + 1, 45, OUTLINE, { scale, align: 'center' });
+    drawText(ctx, banner.text, x, 44, banner.color, { scale, align: 'center' });
   }
 
   function portraitFace(boss) {
     if (boss.state === 'fetch') return 'happy';
-    if (['kneel', 'fakeDeath', 'dead'].includes(boss.state)) return 'crying';
+    if (['kneel', 'dead'].includes(boss.state)) return 'crying';
     if (boss.stunned || ouch > 0.06) return 'staggered';
-    if (boss.attack?.name === 'note' || boss.attack?.name === 'monologue') return 'singing';
-    if (tauntTime > 0 || boss.divaTime > 0 || boss.state === 'taunt' || boss.state === 'encore') return 'taunting';
+    if (boss.attack?.name === 'note') return 'singing';
+    if (tauntTime > 0 || boss.divaTime > 0 || boss.state === 'taunt') return 'taunting';
     return 'normal';
   }
 
   function drawBossBars(ctx, boss) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
-    const act = boss.encore ? 3 : boss.enraged ? 2 : 1;
+    const act = boss.enraged ? 2 : 1;
     const px = 114 + (ouch > 0 ? (Math.floor(ouch * 40) % 2) * 4 - 2 : 0);
-    if (fight === 'cameron') drawPortrait(ctx, px, 4, portraitFace(boss), act);
-    else drawChristianPortrait(ctx, px, 4, portraitFace(boss), act, fight);
+    drawChristianPortrait(ctx, px, 4, portraitFace(boss), act, fight);
     if (ouch > 0.1) rect(ctx, px, 4, 36, 36, 'rgba(255,255,255,0.35)');
 
     const x = 158;

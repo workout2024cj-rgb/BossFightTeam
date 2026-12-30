@@ -11,13 +11,13 @@ import { fight, setup } from './setup.js';
 const C = CONFIG.christian;
 const asset = (file) => new URL(`../public/assets/${file}`, import.meta.url);
 
-test('Christian goes down for real, without the fake death', () => {
-  const s = setup({ fight: 'chud' });
+test('he goes down for good, and it counts as a win', () => {
+  const s = setup();
   s.b.hp = 0;
   s.run(2);
   assert.equal(s.b.state, 'dead');
   assert.equal(s.world.outcome, 'win');
-  assert.equal(s.count('fakeDeath'), 0);
+  assert.equal(s.count('victory'), 1);
 });
 
 test('every stage uses exactly the attacks it lists', () => {
@@ -89,14 +89,13 @@ test('the scenes lead through all four stages, and each starts the song of the n
 
 test('every line and song that is used exists and has a length', () => {
   const spoken = [
-    ...Object.values(SCRIPTS).flatMap((script) => script.CONVERSATIONS ?? []).flatMap((c) => c.lines),
+    ...Object.values(SCRIPTS).flatMap((script) => script.CONVERSATIONS).flatMap((c) => c.lines),
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
   for (const { who, clip } of spoken) assert.equal(Boolean(clip), who === 'boss', 'only Christian is heard');
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
-  for (const file of Object.values(CONFIG.voice)) assert.ok(existsSync(asset(`voice/${file}`)), file);
   for (const stage of CONFIG.story) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);
 });
 

@@ -1,6 +1,6 @@
 import { CONFIG, TICK } from '../config.js';
 import { ATTACKS } from './attacks.js';
-import { addStagger, living } from './combat.js';
+import { addStagger } from './combat.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { clearHazards, leftovers } from './hazards.js';
 import { between, pickWeighted, random } from './random.js';
@@ -21,8 +21,7 @@ export function createBoss(world, x, y) {
     drama: 0,
     divaTime: 0,
     enraged: false, // below 40% health: Act II
-    encore: false, // after his fake death: Act III
-    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fetch | fakeDeath | encore | dead
+    state: 'stalk', // stalk | approach | attack | recover | kneel | taunt | fetch | dead
     time: 0,
     wait: 1,
     attack: null, // { name, phase, time, windup, ... }
@@ -48,11 +47,6 @@ function setState(boss, state, extra) {
 export function stepBoss(world, target) {
   const boss = world.boss;
   if (boss.state === 'dead') return;
-  if (boss.state === 'fakeDeath' || boss.state === 'encore') {
-    boss.time += TICK;
-    STATES[boss.state](world, boss, target);
-    return;
-  }
   if (boss.hp <= 0) {
     collapse(world, boss);
     return;
@@ -76,7 +70,7 @@ export function stepBoss(world, target) {
 
   if (!target) {
     if (boss.state !== 'taunt') setState(boss, 'taunt');
-    Object.assign(world, { spotlight: null, frame: null, beams: [] });
+    Object.assign(world, { frame: null, beams: [] });
     boss.time += TICK;
     return;
   }
@@ -88,32 +82,16 @@ export function stepBoss(world, target) {
   keepInArena(boss, B.bodyRadius);
 }
 
-// Cameron's first death is an act. The second one isn't.
 function collapse(world, boss) {
-  const final = boss.encore || !CONFIG.fights[world.fight].encore;
-  const event = final ? 'victory' : 'fakeDeath';
-  setState(boss, final ? 'dead' : 'fakeDeath', {
+  setState(boss, 'dead', {
     stagger: 0, drama: 0, divaTime: 0, enraged: true, criticalReady: false, chained: false, chainNext: false,
   });
   clearHazards(world);
   world.cats = [];
-  world.events.push({ type: event, x: boss.x, y: boss.y });
+  world.events.push({ type: 'victory', x: boss.x, y: boss.y });
 }
 
 const STATES = {
-  fakeDeath(world, boss) {
-    if (boss.time < B.encore.deathTime) return;
-    setState(boss, 'encore', { encore: true });
-    world.events.push({ type: 'encore', x: boss.x, y: boss.y });
-  },
-
-  encore(world, boss, target) {
-    boss.hp = boss.maxHp * B.encore.health * Math.min(1, boss.time / B.encore.bowTime);
-    if (boss.time < B.encore.bowTime) return;
-    if (target) startAttack(world, boss, target, boss.lastAttack === 'entrance' ? 'note' : 'entrance');
-    else rest(world, boss);
-  },
-
   stalk(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
     if (reactToPlayer(world, boss, target)) return;
@@ -123,7 +101,7 @@ const STATES = {
     if (boss.time >= boss.wait) chooseAttack(world, boss, target);
   },
 
-  // Walks into range for a Mic Swing. If the player keeps away, he does something else.
+  // Walks into range for a swing. If the player keeps away, he does something else.
   approach(world, boss, target, dt) {
     boss.facing = angleTo(boss, target);
     if (reactToPlayer(world, boss, target)) return;
@@ -200,7 +178,7 @@ export function distract(world) {
 // An airhorn. Whatever he was up to is over, unless he is already helpless. Returns whether he heard it.
 export function startle(world, { stun, stagger }) {
   const { boss } = world;
-  if (boss.hp <= 0 || ['kneel', 'dead', 'fakeDeath', 'encore'].includes(boss.state)) return false;
+  if (boss.hp <= 0 || ['kneel', 'dead'].includes(boss.state)) return false;
   addStagger(world, stagger);
   for (const cat of world.cats) Object.assign(cat, { state: 'flee', time: 0 });
   if (boss.stunned || boss.state === 'fetch') return true;
@@ -223,10 +201,10 @@ function reactToPlayer(world, boss, target) {
   return true;
 }
 
-const weightsOf = (world) => CONFIG.fights[world.fight].weights ?? B.weights;
+const weightsOf = (world) => CONFIG.fights[world.fight].weights;
 
 // Attacks that ask for a parry, or for standing in one place.
-const NEEDS_CALM = ['mic', 'monologue', 'photo', 'lag', 'slam', 'flex', 'moon', 'fans', 'tea'];
+const NEEDS_CALM = ['mic', 'photo', 'lag', 'slam', 'flex', 'moon', 'fans', 'tea'];
 
 function pickAttack(world, boss, target, exclude = []) {
   const forced = world.cheats.nextAttack;
@@ -244,8 +222,7 @@ function pickAttack(world, boss, target, exclude = []) {
   if (leftovers(world)) for (const name of NEEDS_CALM) delete weights[name];
   for (const name of Object.keys(weights)) {
     const age = name in boss.usedAt ? boss.attackCount - boss.usedAt[name] + 1 : Infinity;
-    if (name === 'monologue' && age <= B.attacks.monologue.minGap) delete weights.monologue;
-    else weights[name] *= Math.min(B.freshness.max, age * B.freshness.perAttack) * (boss.encore && B.encore.weights[name] || 1);
+    weights[name] *= Math.min(B.freshness.max, age * B.freshness.perAttack);
   }
   return pickWeighted(world, weights);
 }

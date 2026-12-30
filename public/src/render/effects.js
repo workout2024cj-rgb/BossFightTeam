@@ -1,12 +1,11 @@
-// Particles, damage numbers, shockwaves, things thrown by the crowd and screen shake.
+// Particles, damage numbers, shockwaves, confetti and screen shake.
 // Purely visual. What happens at which event is in event-effects.js.
 
 import { CONFIG, TICK } from '../config.js';
 import { createHandlers } from './event-effects.js';
 import { drawText, textWidth } from './font.js';
 import { drawSillyStar } from './silly-star.js';
-import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
-import { drawCup, drawNote, drawTomato, drawTwinkle } from './props.js';
+import { OUTLINE, disc, drawTwinkle, makeCanvas, rect } from './pixels.js';
 
 export { isBonk } from './event-effects.js';
 
@@ -14,9 +13,6 @@ const S = CONFIG.shake;
 const { width, height } = CONFIG.screen;
 const CONFETTI = ['#ff5fa8', '#ffd36b', '#5cc8ff', '#8fe08a', '#d9a6ff', '#ffffff'];
 const GLITTER = ['#ffe08a', '#ffffff', '#d9a6ff', '#ff9dcf'];
-const NOTE_COLORS = ['#ffe9c9', '#ff9dcf', '#ffd36b'];
-const PIT = 256; // the height the crowd throws from
-const THROWN = { tomato: drawTomato, cup: drawCup };
 const MOST = 420; // particles at once; the oldest make room
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -39,8 +35,7 @@ const KINDS = {
   block(ctx, p, x, y) { rect(ctx, x, y, p.size * 3, p.size, p.color); },
 };
 
-export function createEffects(fight = 'cameron') {
-  const theatre = fight === 'cameron';
+export function createEffects(fight) {
   let particles = [];
   let numbers = [];
   let waves = [];
@@ -49,8 +44,7 @@ export function createEffects(fight = 'cameron') {
   let shouts = [];
   let smiles = [];
   let confetti = [];
-  let notes = [];
-  let thrown = [];
+  let twinkles = [];
   let shake = 0;
   let flash = 0; // the camera, or a hit worth remembering
 
@@ -90,38 +84,17 @@ export function createEffects(fight = 'cameron') {
     number: (x, y, text, color, scale = 1) => numbers.push({ x, y, text, color, scale, age: 0 }),
     shout: (x, y, text, color, back, life = 0.8) => shouts.push({ x, y, text, color, back, life, age: 0 }),
     smile: (x, y, life = 1.1) => smiles.push({ x, y, life, age: 0 }),
-    twinkle: (x, y, size, color) => notes.push({ x, y, vx: 0, vy: 0, age: 0, life: 0.45, phase: 0, color, twinkle: true, big: size }),
+    twinkle: (x, y, size, color) => twinkles.push({ x, y, vx: 0, vy: 0, age: 0, life: 0.45, phase: 0, color, big: size }),
     kick(amount) { shake = Math.max(shake, amount); },
     flash(amount) { flash = Math.max(flash, amount); },
-    // From both wings, so the middle of the stage stays visible
+    // From both wings, so the middle of the room stays visible
     celebrate(count) {
-      if (!theatre) count /= 2;
       popper(6, 190, count, -0.75);
       popper(width - 6, 190, count, -Math.PI + 0.75);
     },
-    // To both sides, so they never cover his open mouth
-    singNotes(x, y, count) {
-      if (!theatre) return;
-      const first = Math.random() < 0.5 ? 0 : 1;
-      for (let i = first; i < count + first; i++) {
-        const side = i % 2 ? 1 : -1;
-        notes.push({ x: x + side * 14, y, vx: side * (10 + Math.random() * 30), vy: -25 - Math.random() * 40, age: 0, life: 0.8 + Math.random() * 0.6, phase: i, color: NOTE_COLORS[i % 3] });
-      }
-    },
     glitter(x, y, count) {
       for (let i = 0; i < count; i++) {
-        notes.push({ x: x + (Math.random() - 0.5) * 34, y: y - Math.random() * 44, vx: 0, vy: -14, age: -Math.random() * 0.3, life: 0.5 + Math.random() * 0.4, phase: i, color: GLITTER[i % 4], twinkle: true });
-      }
-    },
-    // The crowd has opinions. Everything lands on Cameron.
-    heckle(x, y, count) {
-      if (!theatre) return;
-      for (let i = 0; i < count; i++) {
-        const toX = x + (Math.random() - 0.5) * 22;
-        thrown.push({
-          kind: i % 3 === 2 ? 'cup' : 'tomato', fromX: Math.min(width - 10, Math.max(170, x + (Math.random() - 0.5) * 220)),
-          toX, toY: y - 10 - Math.random() * 26, age: -i * 0.13, life: 0.5 + Math.random() * 0.15,
-        });
+        twinkles.push({ x: x + (Math.random() - 0.5) * 34, y: y - Math.random() * 44, vx: 0, vy: -14, age: -Math.random() * 0.3, life: 0.5 + Math.random() * 0.4, phase: i, color: GLITTER[i % 4] });
       }
     },
   };
@@ -135,10 +108,6 @@ export function createEffects(fight = 'cameron') {
       });
     }
   }
-  const splat = (item) => {
-    if (item.kind === 'tomato') burst(item.toX, item.toY, 12, ['#d8432f', '#a62f24', '#ff9d80', '#ffd9a0'], { speed: 85, gravity: 220, life: 0.6 });
-    else burst(item.toX, item.toY, 6, ['#f4efe9', '#5c9bd6'], { speed: 70, gravity: 220, life: 0.5 });
-  };
   const handlers = createHandlers(fx, fight);
   const alive = (list) => list.filter((it) => it.age < it.life);
 
@@ -205,7 +174,6 @@ export function createEffects(fight = 'cameron') {
     },
     burst,
     glitter: fx.glitter,
-    singNotes: fx.singNotes,
     dust: fx.dust,
     step() {
       flash = Math.max(0, flash - TICK * 4);
@@ -219,21 +187,16 @@ export function createEffects(fight = 'cameron') {
         c.x += (c.vx + Math.sin(c.age * 5 + c.phase) * 18) * TICK;
         c.y += Math.min(c.vy, 60) * TICK;
       }
-      for (const n of notes) {
+      for (const n of twinkles) {
         n.age += TICK;
         if (n.age < 0) continue;
         n.x += (n.vx + Math.sin(n.age * 6 + n.phase) * (n.big ? 0 : 16)) * TICK;
         n.y += n.vy * TICK;
       }
-      for (const t of thrown) {
-        t.age += TICK;
-        if (t.age >= t.life) splat(t);
-      }
       confetti = confetti.filter((c) => c.age < c.life && c.y < height);
       numbers = numbers.filter((n) => n.age < 0.8);
       particles = alive(particles);
-      notes = alive(notes);
-      thrown = alive(thrown);
+      twinkles = alive(twinkles);
       waves = alive(waves);
       stars = alive(stars);
       whirls = alive(whirls);
@@ -254,20 +217,13 @@ export function createEffects(fight = 'cameron') {
         const edgeOn = Math.sin(c.age * 11 + c.phase) > 0.3;
         rect(ctx, Math.round(c.x), Math.round(c.y), 2, edgeOn ? 1 : 2, c.color);
       }
-      for (const n of notes) {
+      for (const n of twinkles) {
         if (n.age < 0) continue;
         const t = n.age / n.life;
         ctx.globalAlpha = Math.min(1, (1 - t) * 2);
-        if (n.twinkle) drawTwinkle(ctx, Math.round(n.x), Math.round(n.y), n.big ? Math.round(Math.sin(t * Math.PI) * n.big) : Math.sin(t * Math.PI) > 0.7 ? 2 : 1, n.color);
-        else drawNote(ctx, Math.round(n.x), Math.round(n.y), n.color);
+        drawTwinkle(ctx, Math.round(n.x), Math.round(n.y), n.big ? Math.round(Math.sin(t * Math.PI) * n.big) : Math.sin(t * Math.PI) > 0.7 ? 2 : 1, n.color);
       }
       ctx.globalAlpha = 1;
-      for (const t of thrown) {
-        if (t.age < 0) continue;
-        const p = t.age / t.life;
-        const y = PIT + (t.toY - PIT) * p - Math.sin(p * Math.PI) * 40;
-        THROWN[t.kind](ctx, Math.round(t.fromX + (t.toX - t.fromX) * p), Math.round(y));
-      }
       for (const n of numbers) drawNumber(ctx, n);
       for (const s of shouts) drawShout(ctx, s);
     },

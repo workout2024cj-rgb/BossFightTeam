@@ -18,7 +18,6 @@ export const noHazards = () => ({
   cracks: [], // the Alpha's
   beams: [], // the werewolf's moonlight
   fans: [], // the best friend's
-  spotlight: null, // the safe circle during a Monologue
   frame: null, // the safe box during a Group Photo
 });
 

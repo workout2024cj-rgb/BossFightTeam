@@ -2,7 +2,7 @@
 
 import { CONFIG, TICK, toTicks } from '../config.js';
 import { startle } from './boss.js';
-import { isOffstage } from './combat.js';
+import { isBeaten } from './combat.js';
 import { addHype } from './crowd.js';
 import { distance } from './geometry.js';
 import { between, pickWeighted } from './random.js';
@@ -11,7 +11,7 @@ const I = CONFIG.items;
 
 export function stepItems(world) {
   const { item, boss } = world;
-  if (isOffstage(boss)) return;
+  if (isBeaten(boss)) return;
   if (!item) {
     world.itemIn -= TICK * (1 + (world.players.length - 1) * I.perExtraPlayer);
     if (world.itemIn <= 0) appear(world);

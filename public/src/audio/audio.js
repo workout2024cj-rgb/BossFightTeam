@@ -2,7 +2,6 @@
 
 import { CONFIG } from '../config.js';
 import { EFFECTS, effectFiles } from './effects.js';
-import { createMusic } from './music.js';
 import { createTrack } from './track.js';
 
 const VOICE_DIR = new URL('../../assets/voice/', import.meta.url);
@@ -26,7 +25,6 @@ export function createAudio(settings) {
   let ac = null;
   let master;
   let band; // volume of the music alone
-  let music;
   let voicePlaying = null;
   const clips = {};
   const effects = {};
@@ -58,9 +56,8 @@ export function createAudio(settings) {
     master.connect(limiter).connect(ac.destination);
     band = ac.createGain();
     band.connect(master);
-    music = createMusic(ac, band);
     applyVolume();
-    for (const file of new Set([...Object.values(CONFIG.voice), ...STORY_FILES])) load(clips, VOICE_DIR, file);
+    for (const file of STORY_FILES) load(clips, VOICE_DIR, file);
     for (const file of SFX_FILES) load(effects, SFX_DIR, file);
     for (const name of CONFIG.story) loadTrack(name);
   }
@@ -118,12 +115,8 @@ export function createAudio(settings) {
   // One line at a time: a new one is skipped while another is still playing.
   function speak(attack) {
     if (voicePlaying) return;
-    if (fightName !== 'cameron') {
-      const options = CHUD.attacks[fightName][attack];
-      if (options) playClip(`${pickOne(options)}.mp3`, 1.3);
-      return;
-    }
-    playClip(CONFIG.voice[attack], 1.5);
+    const options = CHUD.attacks[fightName][attack];
+    if (options) playClip(`${pickOne(options)}.mp3`, 1.3);
   }
 
   function playClip(file, volume) {
@@ -140,7 +133,7 @@ export function createAudio(settings) {
 
   // Christian grunts when he is hit, if he isn't talking.
   function grunt(e) {
-    if (fightName === 'cameron' || voicePlaying) return;
+    if (voicePlaying) return;
     if (Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) playClip(`${pickOne(CHUD.grunts)}.mp3`, 1.2);
   }
 
@@ -153,7 +146,7 @@ export function createAudio(settings) {
       for (const event of events) {
         if (played.has(event.type)) continue;
         EFFECTS[event.type]?.(event, fightName).forEach(playLayer);
-        if (event.type === 'attack' && event.name !== 'monologue') speak(event.name);
+        if (event.type === 'attack') speak(event.name);
         if (event.type === 'bossHit') grunt(event);
         played.add(event.type);
       }
@@ -168,11 +161,8 @@ export function createAudio(settings) {
       this.stopVoice();
       playClip(`${line.clip}.mp3`, 1.6);
     },
-    updateMusic(mood, act, talking) {
-      if (!ac) return;
-      if (fightName === 'cameron') {
-        if (settings.volume > 0 && settings.music > 0) music.update(mood, act);
-      } else tracks[wantedTrack?.name]?.mix({ talking, muffled: mood === 'silent', rate: act > 1 ? CONFIG.music.ragedRate : 1 });
+    updateMusic({ talking, muffled, enraged }) {
+      if (ac) tracks[wantedTrack?.name]?.mix({ talking, muffled, rate: enraged ? CONFIG.music.ragedRate : 1 });
     },
     // `from` is the second of the song to start at.
     playTrack(name, from) {
@@ -185,7 +175,6 @@ export function createAudio(settings) {
       tracks[wantedTrack?.name]?.stop();
       wantedTrack = null;
     },
-    restartMusic() { music?.restart(); },
     stopVoice() {
       voicePlaying?.stop();
       voicePlaying = null;
