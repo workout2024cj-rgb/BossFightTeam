@@ -147,6 +147,57 @@ export function drawBall(ctx, x, y) {
   rect(ctx, x + 2, y - 1, 1, 3, '#ffffff');
 }
 
+// A folding fan, open, held at its pivot. `spread` 0 to 1.
+export function drawFan(ctx, x, y, angle = -Math.PI / 2, spread = 1, size = 13) {
+  const ribs = 6;
+  for (const [grow, paint] of [[1, () => OUTLINE], [0, (i) => (i % 2 ? '#ffc2de' : '#ff5fa0')]]) {
+    for (let i = 0; i <= ribs * 3; i++) {
+      const a = angle + ((i / (ribs * 3)) * 2 - 1) * 1.15 * spread;
+      for (let d = 3; d <= size + grow; d++) rect(ctx, Math.round(x + Math.cos(a) * d) - grow, Math.round(y + Math.sin(a) * d) - grow, 1 + grow * 2, 1 + grow * 2, d > size - 2 && !grow ? '#ffe08a' : paint(Math.floor(i / 2)));
+    }
+  }
+  rect(ctx, Math.round(x) - 1, Math.round(y) - 1, 3, 3, '#ffe08a');
+}
+
+// Teapot by its handle. `dir` is the side the spout points to.
+export function drawTeapot(ctx, x, y, dir = 1) {
+  const box = (dx, dy, w, h, color) => rect(ctx, dir > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, color);
+  box(1, -6, 13, 11, OUTLINE);
+  box(13, -4, 4, 4, OUTLINE);
+  box(15, -7, 4, 5, OUTLINE);
+  box(-1, -5, 4, 8, OUTLINE);
+  box(2, -5, 11, 9, '#fff4fa');
+  box(2, 2, 11, 2, '#e3c8dc');
+  box(13, -3, 3, 2, '#fff4fa');
+  box(16, -6, 2, 3, '#fff4fa');
+  box(5, -3, 2, 2, '#ff7ab8'); box(9, -1, 2, 2, '#ff7ab8'); box(7, 0, 1, 1, '#69bb7c');
+  box(4, -8, 7, 3, OUTLINE);
+  box(5, -7, 5, 1, '#ffd36b');
+  box(6, -10, 3, 3, OUTLINE);
+  box(7, -9, 1, 1, '#ffd36b');
+}
+
+// A werewolf under the lawn: ears, a few curls and two eyes. `rising` 0 to 1 pushes it up.
+export function drawMound(ctx, clock, rising = 0) {
+  const wobble = Math.round(Math.sin(clock * (26 + rising * 50)));
+  const h = 9 + Math.round(rising * 7);
+  for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
+    rect(ctx, side * 7 - 1 - (i >> 1) + wobble, -h - 6 + i, 3 + (i & 6), 1, OUTLINE);
+    if (i > 1) rect(ctx, side * 7 - (i >> 1) + wobble, -h - 6 + i, 1 + (i & 6), 1, '#94725a');
+  }
+  for (let y = 0; y < h + 3; y++) {
+    const half = Math.round(Math.sqrt(1 - ((h - y) / (h + 1)) ** 2 || 0) * 19);
+    rect(ctx, -half - 1, y - h, half * 2 + 3, 2, OUTLINE);
+  }
+  for (let y = 1; y < h + 2; y++) {
+    const half = Math.round(Math.sqrt(Math.max(0, 1 - ((h - y) / (h + 1)) ** 2)) * 18);
+    rect(ctx, -half, y - h, half * 2 + 1, 1, y < 3 ? '#8a6a4c' : y < h - 1 ? '#6b4d38' : '#4f382b');
+  }
+  for (let i = 0; i < 9; i++) rect(ctx, ((i * 11 + Math.floor(clock * 14) * 5) % 31) - 15, 1 - ((i * 7) % h), 2, 1, i % 2 ? '#9c7b5a' : '#3e2c23');
+  for (const x of [-7, 4]) { rect(ctx, x - 1 + wobble, -h + 3, 5, 4, OUTLINE); rect(ctx, x + wobble, -h + 4, 3, 2, rising > 0.6 ? '#ff5a4a' : '#ffd84a'); }
+  for (const [x, c] of [[-14, '#4f8a5c'], [-9, '#31524a'], [11, '#4f8a5c'], [15, '#31524a']]) rect(ctx, x, -3 - (x & 3), 1, 4, c);
+}
+
 function drawProteinBar(ctx, x, y) {
   rect(ctx, x - 6, y - 3, 12, 6, OUTLINE);
   rect(ctx, x - 5, y - 2, 5, 4, '#ffb52e');
