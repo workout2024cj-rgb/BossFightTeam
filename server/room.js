@@ -2,9 +2,9 @@
 // The server is the referee. Browsers only send key presses (see net/session.js).
 
 import { randomBytes } from 'node:crypto';
-import { CONFIG, TICK } from '../public/src/config.js';
+import { CONFIG, STAGES, TICK, storyOf } from '../public/src/config.js';
 import { diff, pack } from '../public/src/net/delta.js';
-import { ENDING, INTO, SCENES } from '../public/src/scenes.js';
+import { ENDINGS, INTO, SCENES, endingOf } from '../public/src/scenes.js';
 import { cleanInput } from '../public/src/sim/input-message.js';
 import { createWorld, removePlayer, step } from '../public/src/sim/world.js';
 
@@ -64,7 +64,7 @@ export function createRoom(code) {
   }
 
   function finishScene() {
-    if (show.scene === ENDING) go('won');
+    if (ENDINGS.includes(show.scene)) go('won');
     else startFight(show.fight);
   }
 
@@ -137,7 +137,7 @@ export function createRoom(code) {
   const COMMANDS = {
     start(member, { stage }) {
       if (show.phase !== 'lobby' || member.id !== host()) return;
-      if (!story.includes(stage)) return;
+      if (!STAGES.includes(stage)) return;
       Object.assign(stats, { attempts: 1, time: 0 });
       startStage(stage);
     },
@@ -152,7 +152,7 @@ export function createRoom(code) {
       if (show.phase === 'lost' && time > CONFIG.screens.deathDelay) {
         stats.attempts++;
         stats.time = 0;
-        startFight(story[0]);
+        startFight(storyOf(show.fight)[0]);
       } else if (show.phase === 'won' && time > CONFIG.screens.victoryDelay) go('lobby', { fight: story[0] });
     },
     i(member, { k, i }) {
@@ -215,9 +215,10 @@ export function createRoom(code) {
       if (!members.size) return;
       if (show.phase === 'scene' && time > SCENES[show.scene].seconds) finishScene();
       else if (show.phase === 'beaten' && time > C.beaten) {
-        const next = story[story.indexOf(show.fight) + 1];
+        const stages = storyOf(show.fight);
+        const next = stages[stages.indexOf(show.fight) + 1];
         if (next) startStage(next);
-        else go('scene', { scene: ENDING });
+        else go('scene', { scene: endingOf(show.fight) });
       } else if (world && ['fight', 'beaten', 'lost', 'won'].includes(show.phase)) stepFight();
     },
   };

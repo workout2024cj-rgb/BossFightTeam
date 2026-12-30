@@ -1,6 +1,6 @@
 # Sound effects
 
-Real recordings, all public domain (CC0), so no credit is required. Trimmed and levelled for the game.
+Real recordings, all public domain (CC0) except the piano, which is CC-BY 3.0: keep its credit. Trimmed and levelled for the game.
 They come from three npm packages: `game-sound-effects` 0.2.6 (which does not name its OpenGameArt and Freesound authors per file), `media-cut-workbench-sounds-sfx` 0.1.0 and `com.mavrodiev.asset-library` 1.4.0.
 
 | File | From |
@@ -74,3 +74,22 @@ They come from three npm packages: `game-sound-effects` 0.2.6 (which does not na
 | `camera` | OpenGameArt author, `camera-1` in game-sound-effects |
 | `twig` | OpenGameArt author, `twig_snap-1` in game-sound-effects |
 | `click` | Kenney (kenney.nl), `mouseclick1` |
+| `cannon` | OpenGameArt author, `gunshot-1` in game-sound-effects |
+| `blast` | Kenney (kenney.nl), `explosionCrunch_003` |
+| `squish_1` | OpenGameArt author, `squish-2` in game-sound-effects |
+| `squish_2` | OpenGameArt author, `squish-3` in game-sound-effects |
+| `pop_1` | OpenGameArt author, `pop-1` in game-sound-effects |
+| `pop_2` | OpenGameArt author, `pop-2` in game-sound-effects |
+| `spring` | OpenGameArt author, `spring-1` in game-sound-effects |
+| `clown_horn` | OpenGameArt author, `bicycle_horn-1` in game-sound-effects |
+| `slap` | OpenGameArt author, `slap-1` in game-sound-effects |
+| `wave` | OpenGameArt author, `ocean_wave-1` in game-sound-effects |
+| `seagull` | OpenGameArt author, `seagull-2` in game-sound-effects |
+| `wind` | OpenGameArt author, `wind-1` in game-sound-effects |
+| `clippers` | OpenGameArt author, `drill-3` in game-sound-effects |
+| `drumroll` | OpenGameArt author, `drumroll-1` in game-sound-effects |
+| `spray` | OpenGameArt author, `spray-1` in game-sound-effects |
+| `light_on` | com.mavrodiev.asset-library, `Light-On-Hall-Heavy` (CC0) |
+| `wood_crack` | com.mavrodiev.asset-library, `Wood-Crack` (CC0) |
+| `piano` | Salamander Grand Piano V3 by Alexander Holm, `C4v10` (CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/), shortened |
+| `bonk` | media-cut-workbench-sounds-sfx, `099-bonk` (CC0-1.0) |
