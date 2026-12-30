@@ -459,9 +459,9 @@ export const CONFIG = {
       'alpha/warmup': 1.54,
       'wolf/ball': 1.78, 'wolf/goodboy': 3.66, 'wolf/growl': 1.31, 'wolf/howl': 1.72, 'wolf/itchy': 4.88,
       'wolf/tear': 1.28, 'wolf/was_i': 2.56, 'wolf/whimper': 1.93,
-      'bestie/address': 2.40, 'bestie/again': 2.27, 'bestie/athletic': 4.00, 'bestie/brunch': 4.10, 'bestie/castle': 2.25,
-      'bestie/feel': 1.78, 'bestie/foryou': 2.17, 'bestie/hydrate': 2.95, 'bestie/loveyou': 1.80,
-      'bestie/photo': 1.88, 'bestie/slay': 1.62, 'bestie/worried': 3.53,
+      'bestie/loveyou': 1.80, 'bestie/photo': 1.88, 'bestie/slay': 1.62,
+      'maid/welcome': 2.82, 'maid/outfit': 1.88, 'maid/college': 1.62, 'maid/mopped': 1.28, 'maid/refills': 1.54, 'maid/dessert': 1.70, 'maid/tip': 1.57,
+      'maid/clock': 2.09, 'maid/paid': 1.65, 'maid/wall': 1.31, 'maid/closed': 1.70, 'maid/star': 1.49, 'maid/fight': 1.88, 'maid/bill': 2.35,
     },
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
     beaten: 3.1, // seconds in the room before the next scene
