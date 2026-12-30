@@ -326,7 +326,7 @@ function tick() {
     if (world.outcome === 'win') stats.time += world.tick * TICK; // all stages together
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
     setMode(world.outcome === 'lose' ? 'lost' : inStory() ? 'beaten' : 'won');
-    if (mode === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack(); // he has earned his disco
+    if (mode === 'beaten' && fight !== CONFIG.story.at(-1)) audio.stopTrack(); // he has earned his song
   }
 }
 

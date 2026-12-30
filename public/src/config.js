@@ -430,9 +430,9 @@ export const CONFIG = {
   music: {
     volume: 0.6, underVoice: 0.4, ragedRate: 1.05,
     chud: { file: 'phonk.mp3', start: 58.88, loopStart: 26.3077, loopEnd: 78, beat: 0.46154 },
-    alpha: { file: 'gym.mp3', start: 0, loopStart: 11, loopEnd: 62.2, beat: 0.4 },
-    wolf: { file: 'wolf.mp3', start: 0, loopStart: 14, loopEnd: 68.5, beat: 0.375 },
-    bestie: { file: 'disco.mp3', start: 0, loopStart: 7.5, loopEnd: 67.5, beat: 0.46875 },
+    alpha: { file: 'gym.mp3', start: 0, loopStart: 8, loopEnd: 123.2, beat: 0.4 },
+    wolf: { file: 'wolf.mp3', start: 48.505, loopStart: 21.563, loopEnd: 86.216, beat: 0.33674 },
+    bestie: { file: 'bouncy.mp3', start: 10.468, loopStart: 43.268, loopEnd: 120.068, beat: 0.4 },
   },
 
   settings: { volume: 7, music: 5, shake: 10 }, // defaults, 0 to 10
