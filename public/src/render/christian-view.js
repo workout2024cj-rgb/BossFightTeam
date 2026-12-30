@@ -3,6 +3,7 @@
 
 import { CONFIG } from '../config.js';
 import { FUR, FUR_LIGHT, SKIN, drawHead } from './christian-head.js';
+import { MOVES } from './christian-moves.js';
 import * as P from './christian-props.js';
 import { BONK_TIME, dizzyStars, micSpot, tremble } from './boss-poses.js';
 import { OUTLINE, disc, limb, rect } from './pixels.js';
@@ -95,12 +96,18 @@ const FORMS = {
 
 function drawTorso(ctx, drop, pose) {
   const F = FORMS[pose.form];
-  const { left = F.hands[0], right = F.hands[1], lean = 0, head = [0, 0] } = pose;
+  const { left = F.hands[0], right = F.hands[1], lean = 0, head = [0, 0], elbow, bulk = 0 } = pose;
   const arm = (side, [hx, hy]) => {
     const [sx, sy] = F.shoulder;
-    limb(ctx, side * sx, sy + drop, hx, hy + drop, F.arm + 2, OUTLINE);
-    limb(ctx, side * sx, sy + drop, hx, hy + drop, F.arm, F.sleeve);
-    limb(ctx, side * sx - 1, sy - 1 + drop, hx - 1, hy + drop - 1, 1, F.light);
+    const joints = [[side * sx, sy + drop], ...(elbow ? [[side * elbow[0], elbow[1] + drop]] : []), [hx, hy + drop]];
+    const along = (dx, dy, size, color) => {
+      for (let i = 1; i < joints.length; i++) limb(ctx, joints[i - 1][0] + dx, joints[i - 1][1] + dy, joints[i][0] + dx, joints[i][1] + dy, size, color);
+    };
+    along(0, 0, F.arm + 2, OUTLINE);
+    if (bulk) disc(ctx, side * (sx + 6), sy + drop - 5, 4 + bulk, OUTLINE); // the biceps has its own biceps
+    along(0, 0, F.arm, F.sleeve);
+    if (bulk) { disc(ctx, side * (sx + 6), sy + drop - 5, 3 + bulk, F.sleeve); rect(ctx, side * (sx + 6) - 2, sy + drop - 7 - bulk, 4, 1, F.light); }
+    along(-1, -1, 1, F.light);
     disc(ctx, hx, hy + drop, F.claws ? 5 : 3, OUTLINE);
     disc(ctx, hx, hy + drop, F.claws ? 4 : 2, F.hand);
     if (F.claws) for (const dx of [-3, 0, 3]) { rect(ctx, hx + dx - 1, hy + drop + 3, 3, 5, OUTLINE); rect(ctx, hx + dx, hy + drop + 3, 1, 4, '#f7f0dc'); }
@@ -264,6 +271,8 @@ const ATTACKS = {
   },
 };
 
+for (const form of Object.keys(ATTACKS)) Object.assign(ATTACKS[form], MOVES[form]);
+
 const HELD = {
   chud: [P.drawController, [12, -15], 0], alpha: [P.drawDumbbell, [23, -20], 3], wolf: null, bestie: [P.drawIcedCoffee, [12, -24], -2],
 };
@@ -299,7 +308,23 @@ const STATES = {
 };
 STATES.approach = STATES.stalk;
 
-export function drawChristian(ctx, form, boss, walkCycle, clock, bonk = 0) {
+// His last fight, slowed down to be enjoyed: hit, knees, floor
+function falling(time, clock) {
+  if (time < 0.3) return { face: 'gasp', back: false, look: 0, lean: -Math.round(time * 14), left: [-20, -34], right: [20, -34], air: Math.round(Math.sin((time / 0.3) * Math.PI) * 5), lift: 0 };
+  if (time < 0.75) return { kneel: true, face: 'dizzy', back: false, look: 0, left: [-12, -4], right: [13, -4], shake: tremble(clock, 40) };
+  const tip = Math.min(1, (time - 0.75) / 0.22);
+  return { face: 'dizzy', back: false, look: 0, left: [-14, -20], right: [14, -22], stride: 0, tip: tip * tip, air: time > 0.97 && time < 1.07 ? 3 : 0 };
+}
+
+// An air horn, right behind him
+const startled = (time, clock) => ({
+  face: 'gasp', back: false, look: 0, kneel: false, stride: 5, air: Math.round(Math.abs(Math.sin((time / 0.5) * Math.PI)) * 20),
+  left: [-24, -48], right: [24, -48], shake: tremble(clock, 70),
+});
+
+// `extra` is what only the drawing knows: { since, horn, fall }, seconds since he last threw
+// something, was honked at, and lost.
+export function drawChristian(ctx, form, boss, walkCycle, clock, bonk = 0, { since = Infinity, horn = Infinity, fall = Infinity } = {}) {
   const chosen = ATTACKS[form][boss.attack?.name] ?? STATES[boss.state] ?? STATES.stalk;
   const pose = {
     form,
@@ -310,14 +335,28 @@ export function drawChristian(ctx, form, boss, walkCycle, clock, bonk = 0) {
     back: Math.sin(boss.facing) < -0.55,
     look: Math.round(Math.cos(boss.facing)),
     face: 'smirk',
-    ...chosen(boss, clock, form),
+    ...chosen(boss, clock, form, since),
+    ...(boss.state === 'dead' && fall < 1.1 && { lying: false, ...falling(fall, clock) }),
+    ...(horn < 0.5 && boss.state !== 'dead' && startled(horn, clock)),
     ...boss.pose, // cutscenes direct him themselves
   };
   if (bonk > 0) Object.assign(pose, { face: 'dizzy', back: false });
+  ctx.save();
+  if (pose.sink > 0) {
+    if (pose.sink >= 70) {
+      P.drawMound(ctx, clock, pose.buried);
+      return ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.rect(-96, -120, 192, 123);
+    ctx.clip();
+    ctx.translate(0, pose.sink);
+  }
   ctx.translate(pose.shake ?? 0, -(pose.air ?? 0));
-  if (pose.lying) {
-    ctx.translate(18, -4);
-    ctx.rotate(-Math.PI / 2);
+  const tip = pose.lying ? 1 : pose.tip ?? 0;
+  if (tip) {
+    ctx.translate(18 * tip, -4 * tip);
+    ctx.rotate((-Math.PI / 2) * tip);
   }
   if (pose.chair) drawChudSitting(ctx, pose);
   else drawBody(ctx, pose);
@@ -326,4 +365,5 @@ export function drawChristian(ctx, form, boss, walkCycle, clock, bonk = 0) {
     const slide = (BONK_TIME - bonk) / BONK_TIME;
     P.FALLING[form]?.(ctx, Math.round(slide * slide * 26), Math.round(-42 + slide * slide * 40));
   }
+  ctx.restore();
 }

@@ -63,7 +63,16 @@ export function createSpriteStage(size, anchorX, anchorY) {
     rect(mask.ctx, 0, 0, size, size, color);
     return mask.canvas;
   };
-  return (ctx, x, y, paint, { glow, flash } = {}) => {
+  // Torn into strips that slide sideways, with the colours coming apart
+  const tear = (ctx, left, top, amount) => {
+    const shift = () => Math.round((Math.random() * 2 - 1) * amount);
+    ctx.globalAlpha = 0.65;
+    ctx.drawImage(silhouette('#ff2d62'), left - 2 - Math.abs(shift()), top);
+    ctx.drawImage(silhouette('#5cc8ff'), left + 2 + Math.abs(shift()), top);
+    ctx.globalAlpha = 1;
+    for (let y = 0; y < size; y += 8) ctx.drawImage(sprite.canvas, 0, y, size, 8, left + (Math.random() < 0.4 ? shift() : 0), top + y, size, 8);
+  };
+  return (ctx, x, y, paint, { glow, flash, glitch } = {}) => {
     sprite.ctx.setTransform(1, 0, 0, 1, 0, 0);
     sprite.ctx.clearRect(0, 0, size, size);
     sprite.ctx.translate(anchorX, anchorY);
@@ -74,6 +83,7 @@ export function createSpriteStage(size, anchorX, anchorY) {
       const shape = silhouette(glow);
       for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(shape, left + dx, top + dy);
     }
+    if (glitch) return tear(ctx, left, top, glitch);
     ctx.drawImage(flash ? silhouette(flash) : sprite.canvas, left, top);
   };
 }

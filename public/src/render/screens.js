@@ -1,25 +1,19 @@
 // Everything that isn't the fight itself: title, intro, pause, death and victory.
 
 import { CONFIG } from '../config.js';
-import { SCRIPTS } from '../scripts.js';
-import { drawPortraitArt } from './christian-head.js';
 import { drawChairBack, drawChairSeat, drawSitting } from './boss-view.js';
-import { drawText, textWidth } from './font.js';
+import { drawText } from './font.js';
 import { drawField, drawOnlineScreen, onlineButtons } from './online-screens.js';
 import { OUTLINE, makeCanvas, rect } from './pixels.js';
+import { drawLost, drawWon, heading } from './result-screens.js';
+import { drawStageCard, drawTitle } from './title-screen.js';
 
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
-const CONTROLS = [
-  ['WASD', 'Move'], ['Mouse', 'Aim'], ['Left click', 'Light attack, 3 hit combo'],
-  ['Right click', 'Heavy attack, hold to charge'], ['Shift or F', 'Parry orange attacks'],
-  ['Space', 'Dodge roll'], ['R', 'Heal'], ['E', 'Bow at him, or revive a friend'], ['Esc', 'Pause'],
-];
 
-const STAGES = ['1. Chud', '2. Alpha', '3. Werewolf', '4. Best friend'];
+const STAGES = ['Chud', 'Alpha', 'Werewolf', 'Bestie'];
 
 const intro = makeCanvas(80, 80);
-const portrait = makeCanvas(36, 36);
 
 function settingRows(x, y) {
   return [['volume', 'Volume'], ['music', 'Music'], ['shake', 'Shake']].flatMap(([key, label], row) =>
@@ -32,11 +26,11 @@ function settingRows(x, y) {
 export function buttonsFor(mode, online) {
   switch (mode) {
     case 'title': return [
-      ...CONFIG.story.map((stage, i) => ({ id: `stage:${stage}`, text: STAGES[i], x: 14 + (i % 2) * 90, y: 34 + Math.floor(i / 2) * 22, w: 86, h: 18, quiet: true })),
-      { id: 'start', text: 'Enter the basement', x: 222, y: 102, w: 100, h: 18 },
-      { id: 'online', text: 'Play with friends', x: 14, y: 80, w: 176, h: 18 },
-      { id: 'cameron', text: "Cameron's show", x: 332, y: 102, w: 80, h: 18, quiet: true },
-      ...settingRows(222, 226),
+      ...CONFIG.story.map((stage, i) => ({ id: `stage:${stage}`, stage, text: STAGES[i], x: 251 + i * 55, y: 212, w: 51, h: 51 })),
+      { id: 'start', text: 'Enter the basement', x: 14, y: 80, w: 218, h: 18 },
+      { id: 'online', text: 'Play with friends', x: 14, y: 102, w: 128, h: 18 },
+      { id: 'cameron', text: "Cameron's show", x: 146, y: 102, w: 86, h: 18, quiet: true },
+      ...settingRows(14, 230),
     ];
     case 'online':
     case 'lobby': return onlineButtons(mode, online);
@@ -50,7 +44,7 @@ export function buttonsFor(mode, online) {
       { id: 'title', text: 'Quit to title', x: 195, y: 136, w: 90, h: 18 },
       ...settingRows(178, 166),
     ];
-    case 'lost': return [{ id: 'restart', text: online?.room ? 'Back to stage 1' : 'Enter to retry', x: 190, y: 172, w: 100, h: 18 }];
+    case 'lost': return [{ id: 'restart', text: online?.room ? 'Back to stage 1' : 'Enter to retry', x: 190, y: 176, w: 100, h: 18 }];
     case 'won': return [{ id: 'restart', text: online?.room ? 'To the lobby' : 'Play again', x: 190, y: 206, w: 100, h: 18 }];
     default: return [];
   }
@@ -61,6 +55,10 @@ function drawButtons(ctx, mode, pointer, settings, online) {
     const hover = pointer.x >= b.x && pointer.x < b.x + b.w && pointer.y >= b.y && pointer.y < b.y + b.h;
     if (b.field) {
       drawField(ctx, b, online.form, hover);
+      continue;
+    }
+    if (b.stage) {
+      drawStageCard(ctx, b, hover);
       continue;
     }
     if (b.text) {
@@ -80,33 +78,11 @@ function drawButtons(ctx, mode, pointer, settings, online) {
   }
 }
 
-function heading(ctx, text, y, color, scale) {
-  drawText(ctx, text, width / 2 + scale, y + scale, OUTLINE, { scale, align: 'center' });
-  drawText(ctx, text, width / 2, y, color, { scale, align: 'center' });
-}
-
 const shade = (ctx, alpha) => rect(ctx, 0, 0, width, height, `rgba(11,9,18,${alpha})`);
-const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 
 export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats, fight, online }) {
-  const { REVIEWS, TIPS } = SCRIPTS[fight];
-  const story = fight !== 'cameron';
-  const who = story ? 'Christian' : 'Cameron';
   if (mode === 'title') {
-    shade(ctx, 0.62);
-    portrait.ctx.clearRect(0, 0, 36, 36);
-    const form = CONFIG.story[Math.floor(modeTime / 3.5) % CONFIG.story.length]; // all four, in turn
-    drawPortraitArt(portrait.ctx, 0, 0, modeTime % 3.5 > 2.6 ? 'taunting' : 'normal', 1, form);
-    drawText(ctx, 'Jump to a stage', 14, 24, '#cfc8e6');
-    ctx.drawImage(portrait.canvas, 12, height - 180, 180, 180);
-    for (const [text, y, color] of [['Fight', 24, '#ffffff'], ['Christian', 58, '#ff6b76']]) {
-      drawText(ctx, text, 226, y + 4, OUTLINE, { scale: 6 });
-      drawText(ctx, text, 222, y, color, { scale: 6 });
-    }
-    CONTROLS.forEach(([key, action], i) => {
-      drawText(ctx, key, 222, 128 + i * 10, '#ffd36b');
-      drawText(ctx, action, 276, 128 + i * 10, '#e6e0f5');
-    });
+    drawTitle(ctx, modeTime);
   } else if (mode === 'online' || mode === 'lobby') {
     shade(ctx, 0.8);
     drawOnlineScreen(ctx, mode, online);
@@ -118,30 +94,10 @@ export function drawScreen(ctx, { mode, modeTime, pointer, settings, stats, figh
     if (online?.room) drawText(ctx, `The fight goes on without you! Ping ${online.ping}`, width / 2, 84, '#ffd36b', CENTER);
   } else if (mode === 'lost') {
     const t = modeTime - CONFIG.screens.deathDelay;
-    if (t < 0) return;
-    shade(ctx, Math.min(0.75, t * 3));
-    heading(ctx, 'You got cooked', 62, '#ff4f5e', 6);
-    heading(ctx, `Attempt ${stats.attempts}`, 104, '#ffffff', 2);
-    heading(ctx, `${who} had ${Math.max(1, Math.ceil(stats.bossHealth * 100))}% health left`, 120, '#cfc8e6', 2);
-    const [quote, critic] = REVIEWS[stats.attempts % REVIEWS.length];
-    drawText(ctx, `"${quote}"`, width / 2, 144, '#ffd36b', CENTER);
-    drawText(ctx, `- ${critic}`, width / 2, 153, '#a99a6a', CENTER);
-    drawText(ctx, `Tip: ${TIPS[stats.attempts % TIPS.length]}`, width / 2, 202, '#cfc8e6', CENTER);
+    if (t >= 0) drawLost(ctx, t, { stats, fight });
   } else if (mode === 'won') {
     const t = modeTime - CONFIG.screens.victoryDelay;
-    if (t < 0) return;
-    shade(ctx, Math.min(0.78, t * 2));
-    heading(ctx, `${who} defeated`, 62, '#ffd36b', 5);
-    heading(ctx, `Time ${clock(stats.time)}`, 106, '#ffffff', 2);
-    heading(ctx, `${stats.attempts} ${stats.attempts === 1 ? 'attempt' : 'attempts'}`, 124, '#ffffff', 2);
-    const verdict = story ? 'Four Christians. One knight. Zero healthy coping mechanisms.' : 'You received a standing ovation. Cameron is telling people it was for him.';
-    drawText(ctx, verdict, width / 2, 144, '#cfc8e6', CENTER);
-    const teaser = story ? 'See you Sunday.' : "He's hitting the gym...";
-    const typed = Math.floor((t - CONFIG.screens.teaserDelay) * 14);
-    if (typed > 0) {
-      const x = (width - textWidth(teaser, 3)) / 2;
-      drawText(ctx, teaser.slice(0, typed), x, 164, '#ff6b76', { scale: 3 });
-    }
+    if (t >= 0) drawWon(ctx, t, { stats, fight });
   }
   const ready = mode === 'lost' ? modeTime > CONFIG.screens.deathDelay : mode === 'won' ? modeTime > CONFIG.screens.victoryDelay : true;
   if (ready) drawButtons(ctx, mode, pointer, settings, online);
