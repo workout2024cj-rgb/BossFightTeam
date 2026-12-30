@@ -93,10 +93,7 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
-  for (const { who, clip } of spoken) if (who === 'knight') assert.ok(!clip, 'the knight is never heard');
-  // Only the maid still has lines to record. They show as subtitles until then.
-  const maid = new Set(SCRIPTS.bestie.CONVERSATIONS.flatMap((c) => c.lines).concat(SCENES.toBestie.cues, SCENES.ending.cues).map((c) => c.say ?? c));
-  for (const line of spoken) if (line.who !== 'knight' && !line.clip) assert.ok(maid.has(line), `${line.text} has no recording`);
+  for (const { who, clip } of spoken) assert.equal(Boolean(clip), who !== 'knight', 'the knight is never heard');
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const stage of CONFIG.story) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);

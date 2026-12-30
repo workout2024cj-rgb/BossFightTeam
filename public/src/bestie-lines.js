@@ -1,58 +1,57 @@
-// The maid cafe's script. See chud-lines.js for how it works.
-import { below, boss, hit, knight, later } from './script-parts.js';
+// The best friend's script, in a maid cafe. See chud-lines.js for how it works.
+import { below, boss, hit, knight } from './script-parts.js';
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [later('maid/oopsie', 'Oopsie woopsie! You died!'), knight('Killed by a headband.')] },
-  { id: 'booboo', urgent: true, within: 1, when: (e) => e.type === 'staggered', lines: [later('maid/booboo', 'Owie! I have a boo-boo! Kiss it better!'), knight('No.')] },
+  { id: 'death', urgent: true, within: 9, when: (e) => e.type === 'death', lines: [boss('bestie/again', "Oh, babe, no. We'll try again."), knight('Killed with kindness.')] },
   { id: 'loveyou', within: 6, when: (e) => e.type === 'hurt', lines: [boss('bestie/loveyou', "I'm hitting you because I LOVE you.")] },
-  { id: 'apron', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [later('maid/apron', 'Nyaa! Not the apron! It is a RENTAL!'), knight('It has your name on it.')] },
-  { id: 'speedy', within: 1.5, when: (e) => e.type === 'roll', lines: [later('maid/speedy', 'Uwaaa! So speedy, senpai!'), knight("Don't call me that.")] },
-  { id: 'blow', within: 2, when: (e) => e.type === 'healStart', lines: [later('maid/blow', 'Careful, it is hot! Fuu, fuu!')] },
+  { id: 'castle', within: 20, when: (e, w) => hit(e) && below(w, 0.95), lines: [boss('bestie/castle', 'Who let you leave the castle in that?'), knight("It's armor.")] },
+  { id: 'athletic', within: 1.5, when: (e) => e.type === 'roll', lines: [{ ...boss('bestie/athletic', 'Not the dodge roll! Okay, athletic!'), then: [[2.4, 'I see you. Slay.']] }] },
+  { id: 'hydrate', within: 2, when: (e) => e.type === 'healStart', lines: [boss('bestie/hydrate', 'Healing? Good. You better hydrate too, babe.')] },
   {
-    id: 'ketchup', within: 20, when: (e, w) => hit(e) && below(w, 0.75),
-    lines: [later('maid/ketchup', 'Do you want ketchup on your omurice, Master?'), knight('Is it poisoned?'), later('maid/heart', 'I drew you a widdle heart!'), knight('...It is a good heart.')],
+    id: 'foryou', within: 20, when: (e, w) => hit(e) && below(w, 0.75),
+    lines: [boss('bestie/foryou', 'Babe, when did you last do something for YOU?'), knight('I killed a guy in a basement.'), boss('bestie/feel', 'And how did that make you FEEL?'), knight('Damp.')],
   },
-  { id: 'uwu', within: 20, when: (e, w) => hit(e) && below(w, 0.4), lines: [later('maid/uwu', 'You made me do this. Uwu mode... ACTIVATED!'), knight('Please deactivate it.')] },
+  { id: 'address', within: 20, when: (e, w) => hit(e) && below(w, 0.4), lines: [boss('bestie/address', "Drop your ex's address. I have time."), knight("She's a dragon.")] },
 ];
 
 export const LINES = {
-  attack: { mic: ['Order up, nya!', 'Table for ONE!'], note: ['Magical latte!'], entrance: ['Cleaning time!'], photo: ['Cheki time! Say nyaa!'], fans: ['Flying omurice!', 'Fresh from the kitchen!'], tea: ['Tea time, desu!', 'Say when! ...Too late!'] },
+  attack: { mic: ['Order up!', 'Table for ONE!'], note: ['HOT latte!'], entrance: ['Cleaning time. SLAY.'], photo: ['Group photo! Everybody in!'], fans: ['Flying omurice!', 'Fresh from the kitchen!'], tea: ['Okay so, the TEA...', 'Say when. Too late!'] },
   fanReflect: ['You sent it BACK?!', 'No refunds! OW!'],
-  airhorn: ['NYAAA! My sensitive ears!'],
-  counter: ['Hidoi! OW!'],
-  itemUsed: ['Itadakimasu!'],
-  highFive: ['Friendship! So kawaii!'],
-  parry: ['Sugoi!', 'Nani?!', 'Ara ara... OW.'],
-  hurt: ['Gomen nasai!', 'Oopsie woopsie!', 'Service with a smile!'],
+  airhorn: ['Who invited the DJ?!'],
+  counter: ['Love that for you! OW!'],
+  itemUsed: ['Snacks! Self-care!'],
+  highFive: ['Healthy friendships! I am CRYING.'],
+  parry: ['Okay, REFLEXES!', 'Hey, I just polished that!', 'So proud. Also, ow.'],
+  hurt: ['That was tough love!', 'Service with a smile!', 'I say this with love.'],
   critical: ['My frills!', 'I just ironed that!'],
   wallSlam: ['Wet floor. Classic.', 'I meant to dust there.'],
-  photoFlash: ['Kawaii!', 'One more!', 'Ears up!'],
-  divaMode: ['Moe... moe... KYUN!'],
-  bowPaid: ['So polite! Ten out of ten, Master!'],
+  photoFlash: ['Cute!', 'One more!', 'Work with me!'],
+  divaMode: ['Employee of the MONTH.'],
+  bowPaid: ['Manners?! I am OBSESSED.'],
   ovation: ['Omurice, on the house!'],
-  victory: ['Come again soon, Master...'],
+  victory: ["I'm so proud of you."],
 };
 
 export const CHAT = {
   fanThrow: ['EGG INCOMING', 'the omurice is airborne'],
   fanReflect: ['SENT IT BACK TO THE KITCHEN', 'one star review'],
-  teaPour: ['TEA TIME DESU', 'that is NOT how you pour', 'refill?'],
+  teaPour: ['TEA TIME', 'that is NOT how you pour', 'refill?'],
   airhorn: ['the ears went flat', 'management is coming'],
-  counter: ['COUNTERED', 'omae wa mou'],
-  highFive: ['kawaii teamwork', 'bestie approved'],
-  idle: ['uwu', 'UWU', 'who let him cook', 'the werewolf did this??', 'he ironed the apron himself', 'cover charge is 99 btw', 'i am never leaving this cafe', 'the ears are real right', 'mom is watching this one'],
-  parry: ['NANI', 'parried the TRAY', 'sent back to the kitchen'],
-  hurt: ['service with a smile', 'moe moe OW', 'rip master'],
-  staggered: ['he has a boo-boo', 'kiss it better'],
+  counter: ['COUNTERED', 'he is quick'],
+  highFive: ['bestie approved'],
+  idle: ['who let him cook', 'the werewolf did this??', 'he ironed the apron himself', 'cover charge is 99 btw', 'i am never leaving this cafe', 'the ears are real right', 'mom is watching this one'],
+  parry: ['parried the TRAY', 'sent back to the kitchen'],
+  hurt: ['service with a smile', 'tough love', 'rip'],
+  staggered: ['give him a sec', 'who is watching table four'],
   critical: ['THE FRILLS NOOO', 'not the rental'],
   wallSlam: ['wet floor sign diff', 'dusted himself'],
   photoFlash: ['that is 20 dollars', 'you blinked', 'framing this'],
-  enraged: ['UWU MODE', 'IT GOT WORSE', 'moe moe NO'],
-  bowPaid: ['manners uwu', 'ten out of ten master'],
+  enraged: ['HE TOOK OFF THE NAME TAG', 'IT GOT WORSE', 'lunch rush mode'],
+  bowPaid: ['manners slay', 'ten out of ten'],
   ovation: ['OMURICE', 'free food arc'],
-  healed: ['fuu fuu', 'he blew on it for you'],
-  death: ['oopsie woopsie', 'killed by a headband'],
-  victory: ['KYUN', 'im sobbing', 'five stars', 'he deserves a tip'],
+  healed: ['he said hydrate', 'free refill'],
+  death: ['we will try again', 'killed by a man in a headband'],
+  victory: ['SLAY', 'im sobbing', 'five stars', 'he deserves a tip'],
 };
 
 export const REVIEWS = [
@@ -63,7 +62,7 @@ export const TIPS = [
   'Dodge at the last moment, then left click for a counterattack.',
   'Parry an omurice and it flies back at him.',
   'The tea turns like clock hands. Walk the same way round.',
-  'Cheki time: stand inside the frame when it flashes.', 'He will never attack you for healing. That would be rude to a guest.',
+  'Group photo: stand inside the frame when it flashes.', 'He will never attack you for healing. That would be rude to a guest.',
   'The latte is a thin wave. Roll through it.', 'The tray is orange. Parry it.', 'If his dusting ends at a wall, you get a long opening.',
 ];
-export const WORDS = { drama: 'Moe', diva: 'Moe moe kyun', acts: ['Kawaii', 'Uwu mode'], ovation: 'Omurice!' };
+export const WORDS = { drama: 'Slay', diva: 'Employee of the month', acts: ['Table service', 'Lunch rush'], ovation: 'Omurice!' };

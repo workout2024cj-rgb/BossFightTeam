@@ -146,7 +146,7 @@ const cafe = () => backdrop('cafe', (ctx, r) => {
   // Shelves of cups, and the menu
   for (const y of [78, 108]) { r(60, y, 120, 4, '#a8607c'); r(60, y + 4, 120, 1, '#7c4460'); for (let i = 0; i < 7; i++) { const x = 66 + i * 16; r(x, y - 9, 10, 9, '#14101c'); r(x + 1, y - 8, 8, 7, ['#ffffff', '#ffd0e2', '#a8e4ff'][(i + y) % 3]); r(x + 3, y - 6, 4, 2, PINK); } }
   r(438, 52, 92, 74, '#14101c'); r(440, 54, 88, 70, '#33283f');
-  drawText(ctx, 'Menu', 484, 60, '#ffe08a', { align: 'center', scale: 2 }); drawText(ctx, 'Omurice', 484, 78, '#ffffff', { align: 'center' }); drawText(ctx, 'Also omurice', 484, 90, '#ffffff', { align: 'center' }); drawText(ctx, 'Nyaa: extra', 484, 106, '#ff9fcb', { align: 'center' });
+  drawText(ctx, 'Menu', 484, 60, '#ffe08a', { align: 'center', scale: 2 }); drawText(ctx, 'Omurice', 484, 78, '#ffffff', { align: 'center' }); drawText(ctx, 'Also omurice', 484, 90, '#ffffff', { align: 'center' }); drawText(ctx, 'Slay: extra', 484, 106, '#ff9fcb', { align: 'center' });
   r(0, 150, 560, 3, '#ffffff'); r(0, 153, 560, 52, '#f6e6f0'); for (let x = 8; x < 560; x += 46) { r(x, 160, 34, 38, '#d8bfd4'); r(x + 1, 161, 33, 37, '#fbf0f7'); }
   for (let y = 0; y < 5; y++) for (let x = -20; x < 40; x++) if ((x + y) % 2) r(280 + (x - 14) * (22 + y * 5), 205 + y * 14, 22 + y * 5, 14, '#c98aa8'); else r(280 + (x - 14) * (22 + y * 5), 205 + y * 14, 22 + y * 5, 14, '#fbe3ee');
   for (let x = 0; x < 560; x += 20) { const y = 30 + Math.round(((x % 140) - 70) ** 2 / -330 + 14); r(x, y, 20, 1, '#ffffff'); const c = [PINK, '#ffe08a', '#8fd8ff', '#ffffff'][(x / 20) % 4]; for (let i = 0; i < 7; i++) r(x + 4 + i, y + 1 + i, 13 - i * 2, 1, c); }
@@ -188,19 +188,15 @@ function hug(ctx, t, from, line, cues) {
   return { zoom: 1.02 + squeeze * 0.015, at: [240, 120] };
 }
 
-// The spell. It is mostly in the wrists.
+// "And..." wait for it
 const HEART_HANDS = { left: [[-92, 168], [-13, 134]], right: [[92, 168], [13, 134]], fist: 'fist', front: true };
-function kyun(ctx, t, from, line, cues, card) {
+function slay(ctx, t, from, line, cues, card) {
   const since = t - from;
-  const hit = since - 1.2;
+  const hit = since - 0.55;
   if (hit < 0) {
-    const step = since > 0.65 ? 1 : 0;
-    const local = since - step * 0.65;
-    gradient(ctx, step ? ['#a0308c', '#d84c98', '#ff7ab8', '#ffb3d4'] : ['#4a1a58', '#8a2c80', '#d84c98', '#ff9fb0'], TOP, 216);
-    rays(ctx, 240, 130, t * 0.5, { color: '#ffffff', count: 12, alpha: 0.1 + step * 0.1 });
-    drawFigure(ctx, 240 + (step ? 1 : -1) * 16 * overshoot(local / 0.25), 96, { form: 'bestie', s: 1.25, legs: false, pose: HEART_HANDS, face: { open: mouthAt(cues, line, t), mood: 'smile', lids: 0.05, brow: { up: 4 } }, rim: { color: '#ffd9a0', width: 3, side: [1, -0.4] } });
-    heart(ctx, 240 + (step ? 1 : -1) * 16, 236 - ease(local / 0.3) * 6, 3 + step);
-    bigText(ctx, 'Moe', step ? 384 : 96, step ? 150 : 70, { scale: 6, zoom: slam(local), colors: ['#ffffff', '#ffe0ee', '#ffb3d4'], drop: '#a0308c' });
+    gradient(ctx, ['#4a1a58', '#8a2c80', '#d84c98', '#ff9fb0'], TOP, 216);
+    rays(ctx, 240, 130, t * 0.5, { color: '#ffffff', count: 12, alpha: 0.1 });
+    drawFigure(ctx, 240, 100, { form: 'bestie', s: 1.25, legs: false, pose: HEART_HANDS, face: { open: mouthAt(cues, line, t), mood: 'smile', lids: 0.05, brow: { up: 4 } }, rim: { color: '#ffd9a0', width: 3, side: [1, -0.4] } });
     vignette(ctx, 0.6);
     return { zoom: 1 + since * 0.08, at: [240, 130] };
   }
@@ -209,7 +205,7 @@ function kyun(ctx, t, from, line, cues, card) {
   for (let i = 0; i < 3; i++) { const s = Math.min(2.7, hit * 5) - i * 0.4; if (s > 0) bigHeart(ctx, 240, 110, s, ['#ffffff', PINK, '#ffc2de'][i]); }
   drawFigure(ctx, 240, 84, { form: 'bestie', s: 0.62, low: 0.0009, rim: { color: '#ffffff', width: 2, side: [1, -0.5] }, pose: HEART_HANDS, head: [0, hit < 0.2 ? 2 : 0], face: { open: mouthAt(cues, line, t), mood: 'smile', lids: 1.1, wink: true, brow: { up: 4 } } });
   for (let i = 0; i < 14; i++) { const a = i * 0.45; const d = hit * 260; heart(ctx, 240 + Math.cos(a) * d, 120 + Math.sin(a) * d * 0.7, 2 + (i % 2), i % 2 ? '#ffffff' : '#ff4f9c'); }
-  if (hit > 0.05) bigText(ctx, 'Kyun!', 240, 172, { scale: 11, zoom: slam(hit - 0.05), colors: ['#ffffff', '#ffe0ee', '#ff9fcb'], drop: '#a0308c' });
+  if (hit > 0.05) bigText(ctx, 'Slay!', 240, 172, { scale: 11, zoom: slam(hit - 0.05), colors: ['#ffffff', '#ffe0ee', '#ff9fcb'], drop: '#a0308c' });
   burst(ctx, 240, 100, hit, { colors: PARTY, count: 60, size: 5, speed: 420 });
   shockwave(ctx, 240, 100, hit, { speed: 700 });
   flash(ctx, hit, 0.2, '#ffffff', 0.7);
@@ -247,8 +243,8 @@ export function toBestie(ctx, t, { shots: S, cues }, line) {
   if (t < S.dress) return floating(ctx, t, S.float, S.dress);
   if (t < S.reveal) return outfit(ctx, t, S);
   if (t < S.hug) return reveal(ctx, t, S.reveal, line, cues);
-  if (t < S.kyun) return hug(ctx, t, S.hug, line, cues);
-  if (t < S.card) return kyun(ctx, t, S.kyun, line, cues, S.card);
+  if (t < S.slay) return hug(ctx, t, S.hug, line, cues);
+  if (t < S.card) return slay(ctx, t, S.slay, line, cues, S.card);
   return card(ctx, t - S.card, kick);
 }
 export { cafe, heart };

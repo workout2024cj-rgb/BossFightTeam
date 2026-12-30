@@ -3,7 +3,7 @@
 // `into` is the stage a scene leads to, `music` the second its song has started by.
 
 import { CONFIG } from './config.js';
-import { boss, knight, later } from './script-parts.js';
+import { boss, knight } from './script-parts.js';
 
 export const INTO = { chud: 'chudIntro', alpha: 'toAlpha', wolf: 'toWolf', bestie: 'toBestie' };
 export const ENDING = 'ending';
@@ -76,7 +76,7 @@ export const SCENES = {
   },
   toBestie: {
     into: 'bestie', seconds: 21.2, music: 17.8,
-    shots: { pat: 3.4, float: 5.3, dress: 7.7, bell: 8.6, ears: 9.5, reveal: 10.8, hug: 13.05, kyun: 15.4, card: 17.8 },
+    shots: { pat: 3.4, float: 5.3, dress: 7.7, bell: 8.6, ears: 9.5, reveal: 10.8, hug: 13.05, slay: 15.4, card: 17.8 },
     cues: [
       { at: 0.6, say: boss('wolf/was_i', 'W-was I... a good boy?') },
       { at: 3.65, say: knight('The best.') },
@@ -89,9 +89,9 @@ export const SCENES = {
       { at: 8.82, sound: 'rosePickup' },
       { at: 9.72, sound: 'fullyCharged' },
       { at: 10.8, sound: 'victory' },
-      { at: 11.3, say: later('maid/welcome', 'Welcome home, Master! Nyaa!', 3.4) },
-      { at: 15.45, say: later('maid/kyun', 'Moe... moe... KYUN!', 2.3) },
-      { at: 16.6, sound: 'photoFlash' },
+      { at: 11.3, say: boss('bestie/worried', "Okay, so I've been SO worried about you. Oh my gosh.") },
+      { at: 15.45, say: boss('bestie/slay', 'And... slay.') },
+      { at: 16.02, sound: 'photoFlash' },
       { at: 17.8, sound: 'nameCard' },
     ],
   },
@@ -100,14 +100,13 @@ export const SCENES = {
     into: null, seconds: 25.6,
     shots: { sunset: 0, close: 1.95, visor: 4.95, photos: 6.7, table: 9.9, bill: 12.2, regret: 14.7, card: 16.2, cardEnd: 20.7, chair: 21.7, reveal: 23.2 },
     cues: [
-      { at: 0.6, say: later('maid/promise', 'You did so good, Master! Come back Sunday? Pinky promise?', 4.1) },
+      { at: 0.6, say: boss('bestie/brunch', "I'm so proud of you. Brunch Sunday, maybe? Slay.") },
       { at: 5.1, say: knight('Fine. Sunday.') },
       { at: 6.7, sound: 'photoFlash' },
       { at: 7.5, sound: 'photoFlash' },
       { at: 8.3, sound: 'photoFlash' },
       { at: 9.1, sound: 'photoFlash' },
       { at: 10.8, sound: 'clink' },
-      { at: 12.5, say: later('maid/bill', 'That will be three hundred dollars, nya!', 2.1) },
       { at: 14.7, sound: 'heavySwing' },
       { at: 14.9, say: knight('Regret.') },
       { at: 16.2, sound: 'nameCard' },

@@ -23,12 +23,14 @@ const LIPS = {
   'wolf/howl': '0012333333333322221101000',
   'wolf/tear': '0120123322233100000',
   'wolf/was_i': '00001220000000001212333210330033331000',
+  'bestie/worried': '0212212033122200111133323322112211122122210132111100',
+  'bestie/slay': '012221100111333331100000',
+  'bestie/brunch': '0221111320133211211000001321110132232100231200131210001133200',
 };
 
 // `line` is what is being said, `cues` the scene it is said in
 export function mouthAt(cues, line, t) {
   if (line?.who !== 'boss') return 0;
-  if (!line.clip) return Number('0212101320120'[Math.floor(t * PER_SECOND) % 13]); // not recorded yet
   const cue = cues.find((c) => c.say?.clip === line.clip);
   return Number(LIPS[line.clip]?.[Math.floor((t - (cue?.at ?? 0)) * PER_SECOND)] ?? 0);
 }

@@ -138,7 +138,7 @@ export function buildCafe() {
   box(18, 6, 56, 28, '#33283f'); rect(18, 6, 56, 1, '#6a5480');
   drawText(ctx, 'Omurice 24', 46, 10, '#ffe08a', CENTER);
   drawText(ctx, 'Latte 18', 46, 18, '#ffffff', CENTER);
-  drawText(ctx, 'Nyaa 10 ea.', 46, 26, '#ff9fcb', CENTER);
+  drawText(ctx, 'Slay 10 ea.', 46, 26, '#ff9fcb', CENTER);
   // Window with the evening outside
   box(112, 8, 34, 34, '#ffffff'); rect(114, 10, 30, 30, '#6a4a98');
   blend([255, 170, 150], (x, y) => (y - 10) / 34, { area: [114, 10, 30, 30], steps: 6 });

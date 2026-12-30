@@ -163,7 +163,7 @@ function sunday(ctx, t, from) {
   return { shift: shake(hit, 3, 0.25), zoom: 1 + since * 0.015 };
 }
 
-const ROWS = [['Latte', '18'], ['Omurice', '24'], ['Omurice, stolen', '24'], ['Cuteness fee', '99'], ['Headband rental', '35'], ['Nyaa x10', '100']];
+const ROWS = [['Latte', '18'], ['Omurice', '24'], ['Omurice, stolen', '24'], ['Cuteness fee', '99'], ['Headband rental', '35'], ['Slay x10', '100']];
 function theBill(ctx, t, from, line, cues) {
   const since = t - from;
   ctx.drawImage(cafe(), -66, 0);
