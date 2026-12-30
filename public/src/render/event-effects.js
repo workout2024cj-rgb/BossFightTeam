@@ -1,6 +1,7 @@
 // What each event of the fight looks like. `fx` are the tools from effects.js.
 
 import { CONFIG } from '../config.js';
+import { createKjHandlers } from './kj-effects.js';
 
 const S = CONFIG.shake;
 const A = CONFIG.boss.attacks;
@@ -12,11 +13,11 @@ const SPLASH = {
 };
 const BUBBLES = ['#ffb347', '#fff0c9', '#ffffff'];
 const SOIL = ['#6b4d38', '#8a6a4c', '#3e2c23', '#4f8a5c'];
-const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#c9a6c4', '#a685a8'] };
+const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#c9a6c4', '#a685a8'], lord: ['#8d919b', '#6f747f'], juggler: ['#a88467', '#8d6b52'], seal: ['#c9a878', '#a08560'] };
 const STEEL = ['#ffffff', '#fff2b8', '#ffd36b'];
 
 // His own weight landed on him. No sword hits this softly.
-export const isBonk = (e) => e.type === 'bossHit' && e.damage === A.sandbags.bonkDamage;
+export const isBonk = (e) => e.type === 'bossHit' && e.player === undefined && e.damage === A.sandbags.bonkDamage;
 
 export function createHandlers(fx, fight) {
   const { burst, streaks, dust, chunks, star, number, wave, shout, smile, kick, flash, celebrate, glitter } = fx;
@@ -209,5 +210,5 @@ export function createHandlers(fx, fight) {
       kick(S.heavy);
     },
   };
-  return H;
+  return CONFIG.fights[fight].kj ? { ...H, ...createKjHandlers(fx, smoke) } : H;
 }

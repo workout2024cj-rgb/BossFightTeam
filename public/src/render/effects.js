@@ -44,6 +44,7 @@ export function createEffects(fight, kick) {
   let smiles = [];
   let confetti = [];
   let twinkles = [];
+  let strips = []; // columns of light, as wide as a key
   let flash = 0; // the camera, or a hit worth remembering
 
   const spray = (kind, x, y, count, colors, { speed = 90, angle = 0, spread = Math.PI * 2, life = 0.35, gravity = 0, size = 1, drag = 0.95, floor } = {}) => {
@@ -83,6 +84,7 @@ export function createEffects(fight, kick) {
     shout: (x, y, text, color, back, life = 0.8) => shouts.push({ x, y, text, color, back, life, age: 0 }),
     smile: (x, y, life = 1.1) => smiles.push({ x, y, life, age: 0 }),
     twinkle: (x, y, size, color) => twinkles.push({ x, y, vx: 0, vy: 0, age: 0, life: 0.45, phase: 0, color, big: size }),
+    strip: (x, halfWidth, color) => strips.push({ x, halfWidth, color, age: 0, life: 0.32 }),
     kick,
     flash(amount) { flash = Math.max(flash, amount); },
     // From both wings, so the middle of the room stays visible
@@ -120,6 +122,19 @@ export function createEffects(fight, kick) {
     p.y = p.floor;
     p.vy *= -0.35;
     p.vx *= 0.6;
+  }
+
+  function drawStrips(ctx) {
+    const { top, bottom } = CONFIG.arena;
+    for (const { x, halfWidth, color, age, life } of strips) {
+      const left = 1 - age / life;
+      for (const [share, paint, alpha] of [[1, color, 0.5], [0.7, '#ffffff', 0.45], [0.25, '#ffffff', 0.6]]) {
+        const half = Math.round(halfWidth * share * (0.4 + left * 0.6));
+        ctx.globalAlpha = alpha * left;
+        rect(ctx, Math.round(x) - half, top, half * 2, bottom - top, paint);
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawWaves(ctx) {
@@ -176,7 +191,7 @@ export function createEffects(fight, kick) {
     step() {
       flash = Math.max(0, flash - TICK * 4);
       for (const p of particles) moveParticle(p);
-      for (const list of [numbers, waves, stars, whirls, shouts, smiles]) for (const thing of list) thing.age += TICK;
+      for (const list of [numbers, waves, stars, whirls, shouts, smiles, strips]) for (const thing of list) thing.age += TICK;
       for (const c of confetti) {
         c.age += TICK;
         c.vx *= 0.97;
@@ -199,8 +214,10 @@ export function createEffects(fight, kick) {
       whirls = alive(whirls);
       shouts = alive(shouts);
       smiles = alive(smiles);
+      strips = alive(strips);
     },
     draw(ctx) {
+      drawStrips(ctx);
       drawWaves(ctx);
       if (flash > 0) rect(ctx, 0, 0, width, height, `rgba(255,255,255,${flash * 0.45})`);
       for (const p of particles) KINDS[p.kind](ctx, p, Math.round(p.x), Math.round(p.y), p.age / p.life);

@@ -4,6 +4,7 @@ import { CONFIG, toTicks } from '../config.js';
 import { isParrying } from '../sim/combat.js';
 import { chargeFraction } from '../sim/player.js';
 import { drawText } from './font.js';
+import { drawGelGun } from './kj-props.js';
 import { OUTLINE, disc, pixelLine, rect } from './pixels.js';
 
 const P = CONFIG.player;
@@ -134,7 +135,8 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
   const charged = p.state === 'charge' && chargeFraction(p) >= 1;
   const blade = charged ? '#ffd36b' : p.state === 'charge' ? '#d7b98a' : isParrying(p) ? '#ffffff' : p.state === 'counter' || p.state === 'rush' || p.counterTicks > 0 ? '#8ff0ff' : undefined;
   const swordUp = Math.sin(angle) < -0.35;
-  const sword = () => drawSword(ctx, x + Math.round(Math.cos(angle) * 4), y - 6 - bob + Math.round(Math.sin(angle) * 2), angle, blade);
+  const armed = p.gel > 0 && p.state === 'move'; // the sword waits while there is gel to shoot
+  const sword = () => armed ? drawGelGun(ctx, x + Math.round(lookX * 5), y - 6 - bob + Math.round(lookY * 3), p.facing) : drawSword(ctx, x + Math.round(Math.cos(angle) * 4), y - 6 - bob + Math.round(Math.sin(angle) * 2), angle, blade);
 
   if (swordUp) sword();
 

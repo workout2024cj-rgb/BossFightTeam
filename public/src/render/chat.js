@@ -1,6 +1,6 @@
-// Christian is live. His chat scrolls along the bottom, clear of the floor, and has opinions.
+// He is live, whoever he is. His chat scrolls along the bottom, clear of the floor, and has opinions.
 
-import { CONFIG, TICK } from '../config.js';
+import { TICK } from '../config.js';
 import { CHAT_NAMES } from '../chud-lines.js';
 import { pick } from '../script-parts.js';
 import { SCRIPTS } from '../scripts.js';
@@ -8,6 +8,7 @@ import { drawText, textWidth } from './font.js';
 import { rect } from './pixels.js';
 
 const COLORS = ['#ff8ab0', '#8fe08a', '#ffd36b', '#8fd8ff', '#c8a2ff', '#ff9a5c'];
+const VIEWERS = { chud: 14, alpha: 230, wolf: 1904, bestie: 52100, lord: 66, juggler: 812, seal: 7300 }; // word gets around
 const LEFT = 172;
 const ROWS = 3;
 
@@ -16,7 +17,7 @@ export function createChat(fight) {
   const messages = [];
   let queue = [];
   let next = 0.5;
-  let viewers = [14, 230, 1904, 52100][CONFIG.story.indexOf(fight)]; // word gets around
+  let viewers = VIEWERS[fight];
 
   function post(kind) {
     const name = pick(CHAT_NAMES);

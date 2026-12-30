@@ -68,15 +68,19 @@ export function drawMom(ctx, time) {
   }
 }
 
+// How many want to go on already
+export function skipHint({ boss, players }) {
+  const watching = players.filter((p) => p.state !== 'dead').length;
+  return `E to skip${boss.skips?.length ? ` (${boss.skips.length} of ${watching})` : ''}`;
+}
+
 // Instead of the health bars, so that it is clear that nobody is fighting
-export function drawInterruption(screen, { boss, players }, line) {
+export function drawInterruption(screen, world, line) {
   const { width, height } = CONFIG.screen;
   bars(screen);
   if (line) {
     const w = Math.max(90, Math.min(420, textWidth(line.text) + 20));
     drawSubtitle(screen, line, { x: Math.round((width - w) / 2), y: height - 27, w });
   }
-  const watching = players.filter((p) => p.state !== 'dead').length;
-  const votes = boss.skips.length ? ` (${boss.skips.length} of ${watching})` : '';
-  drawText(screen, `E to skip${votes}`, width - 6, 9, '#8f88a6', { align: 'right' });
+  drawText(screen, skipHint(world), width - 6, 9, '#8f88a6', { align: 'right' });
 }

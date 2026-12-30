@@ -16,7 +16,7 @@ const CHANCE = { parry: 0.45, hurt: 0.6, catDeath: 0.6, healed: 0.7 };
 const URGENT = new Set(['enraged', 'victory', 'death', 'staggered', 'critical']);
 
 export function createBubbles(fight) {
-  const tall = fight === 'alpha' || fight === 'wolf';
+  const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66 }[fight] ?? 56; // his height, and a little air
   const script = SCRIPTS[fight].LINES;
   let bubble = null; // { rows, length, time, life, urgent }
 
@@ -47,7 +47,7 @@ export function createBubbles(fight) {
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
       let x = Math.round(spot.x - w / 2);
-      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : tall ? 68 : 56) - h);
+      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : boss.stilts ? 84 : above) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
         y = Math.max(HUD_BOTTOM, Math.round(spot.y - 50));
