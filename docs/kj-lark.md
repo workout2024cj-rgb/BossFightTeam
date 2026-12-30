@@ -1,17 +1,6 @@
-# KJ Lark: the plan
+# KJ Lark: his fights and their state
 
-A second boss with a story of his own: `lord` -> `juggler` -> `seal`. Christian's four stages must not change.
-KJ may be young: clean jokes only, never mean, no innuendo. The knight never speaks and has no subtitles.
-Reference photos are never committed or served.
-
-## Who owns what
-| Owner | Files |
-|---|---|
-| Gameplay | `public/src/sim/**`, `test/**` except the music and scene tests, the `kj` part of `config.js` |
-| Art | `public/src/render/**`, except the menus below |
-| Leader | the menus (`render/screens.js`, `title-screen.js`, `online-screens.js`, `result-screens.js`, `subtitles.js`), and everything else: `main.js`, `scenes.js`, `kj-scenes.js`, `*-lines.js`, `scripts.js`, `audio/**`, `server/**`, the rest of `config.js`, assets, docs |
-
-Need a change in someone else's file? Say so in your report, or message the leader. Don't edit it.
+What the simulation (`sim/kj/`) tells the drawing, sound and menus, on top of [game-state.md](game-state.md).
 
 ## The fights
 **Lord Lark** (medieval, smug, tiny). He stands on his balcony and can't be reached with a sword. Castle cannons fire at
@@ -66,9 +55,17 @@ Each has `{ label, color, windup, ... }` in `CONFIG.kj.attacks`.
 `attack, bossHit, parry, hurt, death, staggered, enraged, victory, ring, bossSwing` keep their meaning.
 `cannonFire, cannonLand, shotReflect, shotHit` (his own shot hit him), `wallHit { broken }, lordFalls, lordLands, lordClimbs, minionSpawn, minionAim, minionStab, minionDeath,
 stiltsOn, stiltStomp, timber, ballThrow, ballBounce, rideLaunch, pinLand, santa, santaOver { skipped }, pianoNote { index }, keyStrike { index },
+ballBat, encore` (all five balls returned), `strike { count }` (a returned cannonball bowls minions over), `minionTrip, sharkGulp` (it eats a grenade), `sharkWhack, sharkHit,
 rifleFire, grenadeThrow, grenadeBounce, grenadeBurst, sharkGo, sharkLaunch, sharkFlop, sharkGone, blasterAppears, blasterTaken, gelFire, gelHit, gelEmpty, swordBounces`.
-All with x and y. Gameplay may add events: list them in the report.
+All with x and y. 
 
 ## Scenes (`kj-scenes.js`)
 `lordIntro, toJuggler, kjSanta, toSeal, kjEnding`. Each is painted by a function `(ctx, t, scene, line)` in `PAINT`, `render/cutscenes.js`.
 `kjSanta` plays during the fight: while `boss.state === 'santa'`, `boss.time` is its clock, and `CONFIG.kj.santa.time` its length. Nobody can be hurt. E skips.
+
+## Worth knowing
+- `cannonLand { kind }` is any shot that ends. `cannonFire { punt: true }` is his kick, without an `index`. `attack.punt`: the kick's marker is a lane, not an arc.
+- Marker shapes come from `sim/kj/shapes.js`, so what is drawn is what hits.
+- `kj.grenades` also holds the burning pins (`kind: 'pin'`). Keys with a negative `time` don't show yet.
+- At the piano only his own returned balls hurt him, and his stagger doesn't fill.
+- Players: `gel` (shots left), `burst`, `gelTicks`.

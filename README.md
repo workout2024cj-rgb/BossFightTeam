@@ -1,6 +1,6 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
+A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Or fight KJ Lark, who has three careers: Lord Lark on his castle, the Amazing Lark in his circus, and a Navy SEAL with a shark. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
 
 ```bash
 npm install
@@ -29,7 +29,8 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `public/src/conversation.js` | Decides which line is spoken when, one at a time |
 | `public/src/scenes.js` | Cutscene timing. The pictures are in `render/cutscenes.js` and `render/scene-*.js` |
 | `docs/game-state.md` | What the simulation tells the drawing, sound and menus |
-| `test/bot.js` | A bot that plays whole fights, used to check the difficulty |
+| `docs/kj-lark.md` | The same, for what is only in KJ Lark's fights (`sim/kj/`) |
+| `test/bot.js`, `test/kj-bot.js` | Bots that play whole fights, used to check the difficulty |
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
 Nothing in `sim/` reads the keyboard, the clock or the screen.
@@ -37,7 +38,7 @@ Nothing in `sim/` reads the keyboard, the clock or the screen.
 ## Playing online
 
 One player makes a game and shares its 4 letter code or invite link. The host starts it. Scenes are skipped when
-everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from stage 1.
+everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from that boss's first stage.
 Numbers are in `CONFIG.coop`.
 
 The server runs the simulation and decides everything. Each browser runs the same simulation slightly ahead of the
@@ -47,7 +48,7 @@ deploy ends them.
 
 ## Voice clips
 
-They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. `CONFIG.music` has one song per stage, with loop points in seconds.
+They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. KJ Lark's lines are only written until he records them (`kj()` in `script-parts.js`). `CONFIG.music` has one song per stage, with loop points in seconds.
 
 ## Debug mode
 
@@ -56,7 +57,7 @@ Press backtick during the fight. It shows hitboxes and enables these keys:
 | Key | Effect |
 |---|---|
 | I | Invincibility on or off |
-| 1 to 8 | Choose the boss's next attack, in the order of `CONFIG.boss.attacks` |
+| 1 to 8 | Choose the boss's next attack, in the order of `CONFIG.boss.attacks` or `CONFIG.kj.attacks` |
 | 9 | Drop him to 40% health |
 
 ## Deploy to Render
