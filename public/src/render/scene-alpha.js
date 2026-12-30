@@ -3,7 +3,7 @@
 import { arm, drawFigure } from './scene-body.js';
 import { drawFace, SKIN } from './scene-face.js';
 import { FAINT, TOP, backdrop, bigText, bolt, burst, caption, drawText, flash, glow, gradient, impact, motes, rays, rect, shade, shake, shockwave, slam, steam, tremor, vignette } from './scene-fx.js';
-import { W, blob, during, ease, easeIn, keep, mixNumber, oval, overshoot, poly, sculpt, smooth, stamp, tube } from './scene-kit.js';
+import { W, blob, during, ease, easeIn, keep, oval, overshoot, poly, sculpt, smooth, stamp, tube } from './scene-kit.js';
 import { drawBigKnight } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
 import { makeCanvas } from './pixels.js';

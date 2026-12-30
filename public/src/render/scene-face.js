@@ -99,7 +99,7 @@ const wolfHead = (droop) => (tools) => {
 const RUFF = blob([[-14, 6], [0, 2], [14, 6], [20, 22], [18, 38], [8, 46], [-8, 46], [-18, 38], [-20, 22]]);
 
 // `jaw` 0 to 1 is how far a chud has become an Alpha
-export function headPicture({ form, s = 1, jaw = form === 'alpha' ? 1 : 0, droop = false, tint, rim, sun }) {
+function headPicture({ form, s = 1, jaw = form === 'alpha' ? 1 : 0, droop = false, tint, rim, sun }) {
   const key = `head/${form}/${droop}/${s}/${jaw}/${tint ?? ''}/${rim ? Object.values(rim).join() : ''}/${sun ?? ''}`;
   return keep(key, () => sculpt(Math.round(160 * s), Math.round(180 * s), { origin: [80 * s, 88 * s], scale: s, tint, rim, sun }, form === 'wolf' ? wolfHead(droop) : humanHead(form, jaw)));
 }
@@ -202,7 +202,7 @@ function muzzle(ctx, x, y, s, { open, mood, tone }) {
   if (mood === 'smile') { draw(blob([[-6, 36 + gape], [6, 36 + gape], [7, 52 + gape], [0, 58 + gape], [-7, 52 + gape]]), '#f08a94'); draw(tube([[0, 38 + gape, 0.6], [0, 52 + gape, 0.6]]), '#c75f6c'); }
 }
 
-export function sunglasses(ctx, x, y, s, { down = 0, tone = (c) => c, glint = -1 } = {}) {
+function sunglasses(ctx, x, y, s, { down = 0, tone = (c) => c, glint = -1 } = {}) {
   const gy = -40 + down * 41;
   const draw = (shape, color) => fillShape(ctx, shape, tone(color), x, y + gy * s, s);
   draw(tube([[-36, -4, 1.6], [-30, -5, 1.6], [0, -5, 1.6], [30, -5, 1.6], [36, -4, 1.6]]), OUTLINE);

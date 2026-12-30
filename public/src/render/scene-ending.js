@@ -3,8 +3,8 @@
 import { CONFIG } from '../config.js';
 import { drawFigure } from './scene-body.js';
 import { heart, terrace } from './scene-bestie.js';
-import { BOTTOM, TOP, backdrop, bigText, bolt, burst, caption, confetti, drawText, flash, glow, gradient, impact, motes, rays, rect, shade, shake, shockwave, slam, tremor, vignette } from './scene-fx.js';
-import { H, W, blob, chance, during, ease, easeIn, fillShape, keep, mixNumber, oval, overshoot, poly, sculpt, smooth, stamp, tube } from './scene-kit.js';
+import { BOTTOM, TOP, backdrop, bigText, bolt, burst, caption, confetti, drawText, flash, glow, gradient, impact, motes, rays, rect, shade, shake, slam, tremor, vignette } from './scene-fx.js';
+import { H, W, blob, chance, during, ease, fillShape, keep, mixNumber, oval, overshoot, sculpt, smooth, stamp, tube } from './scene-kit.js';
 import { drawBigKnight, sword } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
 import { chair, glass, receipt, squirrel, tennisBall } from './scene-props.js';

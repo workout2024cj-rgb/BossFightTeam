@@ -73,7 +73,7 @@ const POSES = {
   idle: { arms: [[[-70, 128], [-54, 178]], [[70, 128], [54, 178]]] },
 };
 
-export function knightPicture({ s = 1, pose = 'idle', back = false, tint, rim, sun, full = false }) {
+function knightPicture({ s = 1, pose = 'idle', back = false, tint, rim, sun, full = false }) {
   const { arms, blade, kinds = ['fist', 'fist'] } = POSES[pose];
   return keep(`knight/${s}/${pose}/${back}/${JSON.stringify([tint, rim, sun, full])}`, () => sculpt(Math.round(400 * s), Math.round((full ? 520 : 340) * s), { origin: [160 * s, 90 * s], scale: s, tint, rim, sun }, (tools) => {
     if (full) legs(tools);
