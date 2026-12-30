@@ -3,7 +3,7 @@
 import { CONFIG } from '../../config.js';
 import { spawnRing } from '../attacks.js';
 import { hitPlayers, inTurn } from '../combat.js';
-import { angleTo, clamp, wallDistance } from '../geometry.js';
+import { angleTo, clamp, distance, wallDistance } from '../geometry.js';
 import { random } from '../random.js';
 import { throwAt } from './grenades.js';
 import { byDistance, rest } from './lark.js';
@@ -66,14 +66,11 @@ export const seal = {
         const a = boss.attack;
         if (a.time < (a.phase === 'windup' ? a.windup : A.grenades.every)) return;
         Object.assign(a, { phase: 'active', time: 0 });
-        const { radius: r, air, fuse } = A.grenades;
+        // The first is for where his victim stands, the others for where they might go
         const prey = inTurn(world, target, a.thrown);
-        // The first is for where he stands, the others for where he might go
         const angle = random(world) * Math.PI * 2;
-        const off = a.thrown ? r * 0.9 : 0;
-        const to = { x: clamp(prey.x + Math.cos(angle) * off, arena.left + r, arena.right - r), y: clamp(prey.y + Math.sin(angle) * off, arena.top + r, arena.bottom - r) };
-        throwAt(world, 'grenade', boss, to, { air, fuse, radius: r });
-        world.events.push({ type: 'grenadeThrow', x: boss.x, y: boss.y });
+        const off = a.thrown ? A.grenades.radius * 0.9 : 0;
+        throwGrenade(world, boss, { x: prey.x + Math.cos(angle) * off, y: prey.y + Math.sin(angle) * off }, A.grenades);
         if (++a.thrown >= a.count) return { recover: A.grenades.punish };
       },
     },
@@ -129,6 +126,11 @@ export const seal = {
         if (a.phase === 'windup') {
           shark.time = a.time;
           if (a.time < a.windup - A.shark.lock) aimShark(shark, inTurn(world, target, a.index));
+          else if (boss.enraged && !a.index && !a.snack) {
+            a.snack = true;
+            const far = Math.min(shark.length, distance(boss, target));
+            throwGrenade(world, boss, { x: shark.x + Math.cos(shark.angle) * far, y: shark.y + Math.sin(shark.angle) * far }, A.shark.snack);
+          }
           if (a.time < a.windup) return;
           Object.assign(a, { phase: 'active', time: 0 });
           launchShark(shark);
@@ -148,3 +150,10 @@ export const seal = {
     },
   },
 };
+
+function throwGrenade(world, boss, { x, y }, { air, fuse }) {
+  const { radius: r } = A.grenades;
+  const to = { x: clamp(x, arena.left + r, arena.right - r), y: clamp(y, arena.top + r, arena.bottom - r) };
+  throwAt(world, 'grenade', boss, to, { air, fuse, radius: r });
+  world.events.push({ type: 'grenadeThrow', x: boss.x, y: boss.y });
+}

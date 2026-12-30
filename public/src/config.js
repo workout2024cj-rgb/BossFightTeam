@@ -430,7 +430,7 @@ export const CONFIG = {
       weights: { close: { throw: 3, five: 3, ride: 2, pins: 2 }, far: { throw: 3, five: 3, ride: 2.5, pins: 2 } },
     },
     seal: {
-      name: 'Petty Officer Lark', kj: true, maxHp: 1500, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      name: 'Petty Officer Lark', kj: true, maxHp: 1500, healthPerExtra: 0.62, damagePerExtra: 0.15,
       weights: { close: { tackle: 3, pushups: 3, rifle: 1.5, grenades: 2, shark: 3 }, far: { rifle: 3, grenades: 2, shark: 3.5, tackle: 1.5, pushups: 1.5 } },
     },
   },
@@ -463,6 +463,7 @@ export const CONFIG = {
       aim: 0.6, lock: 0.16, stab: 0.1, length: 30, halfWidth: 6, rest: 1,
       every: 0.45, // seconds between two of them attacking
       quiet: 0.7, // none attacks someone a ball reaches within this time
+      bowl: 7, // a ball on its way back takes them along from this much further away
       trip: 1.7, // flat on his face after stepping on a cannonball
       stagger: 10, // for parrying one
     },
@@ -504,7 +505,7 @@ export const CONFIG = {
     attacks: {
       cannons: {
         label: 'Cannons', color: 'orange',
-        windup: 0.5, count: 3, perFall: 1, most: 5, every: 0.62, aim: 0.95, lock: 0.3, halfWidth: 7, punish: 1.1,
+        windup: 0.5, count: 3, perFall: 1, most: 5, every: 0.62, aim: 0.95, lock: 0.3, punish: 1.1,
       },
       minions: { label: 'Minions', color: 'orange', windup: 0.7, count: 2, perFall: 1, every: 0.25, punish: 1.2 },
       kick: {
@@ -549,7 +550,8 @@ export const CONFIG = {
       shark: {
         label: 'KJ Shark', color: 'red',
         windup: 1.15, lock: 0.36, speed: 440, halfWidth: 16, length: 34, damage: 30, launches: 1, enragedLaunches: 2, nextWindup: 0.8,
-        flop: 2.2, crawl: 90, hurtRadius: 16, // it lies there for a while, then wriggles off this fast
+        snack: { air: 0.3, fuse: 1.3 }, // angry, he throws a grenade down the lane as well. The shark is always quicker
+        flop: 2.2, crawl: 90, hurtRadius: 16, gulp: 24, // it lies there for a while, then wriggles off this fast
         whackSpeed: 380, whackStagger: 35, // hit it with the sword and it slides back at him
         punish: 0.9,
       },

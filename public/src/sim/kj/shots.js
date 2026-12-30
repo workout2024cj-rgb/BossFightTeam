@@ -12,15 +12,13 @@ const K = CONFIG.kj;
 const S = K.shots;
 const { arena } = CONFIG;
 
-export function fireShot(world, kind, from, angle, extra) {
-  const { speed, life, bounces } = S[kind];
-  const pace = extra?.speed ?? speed;
+export function fireShot(world, kind, from, angle, { speed = S[kind].speed, ...extra } = {}) {
+  const { life, bounces, radius } = S[kind];
   const shot = {
-    id: world.nextId++, kind, x: from.x, y: from.y, vx: Math.cos(angle) * pace, vy: Math.sin(angle) * pace,
-    radius: S[kind].radius, height: 24, state: 'out', time: 0, life, color: 0, bounces, rally: 0, bowled: 0, volley: 0, by: null, done: [],
+    id: world.nextId++, kind, x: from.x, y: from.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+    radius, height: 24, state: 'out', time: 0, life, color: 0, bounces, rally: 0, bowled: 0, volley: 0, by: null, done: [],
     ...extra,
   };
-  delete shot.speed;
   shot.drop = shot.height; // where it started, on its way down
   world.kj.shots.push(shot);
   return shot;

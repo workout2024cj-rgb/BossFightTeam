@@ -107,7 +107,7 @@ export function killMinion(world, m, p) {
 // A cannonball on its way out trips them up. One on its way back goes through them like ninepins.
 export function bowlOver(world, shot) {
   for (const m of world.kj.minions) {
-    if (m.dead || m.tripped || m.state === 'flee' || distance(m, shot) > shot.radius + M.hurtRadius) continue;
+    if (m.dead || m.tripped || m.state === 'flee' || distance(m, shot) > shot.radius + M.hurtRadius + (shot.state === 'reflected' ? M.bowl : 0)) continue;
     if (shot.state === 'out') {
       Object.assign(m, { state: 'rest', time: 0, wait: M.trip, tripped: true });
       world.events.push({ type: 'minionTrip', x: m.x, y: m.y });

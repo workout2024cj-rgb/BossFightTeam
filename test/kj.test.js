@@ -413,6 +413,14 @@ test('seal: the shark swallows grenades, and slides home when it is whacked', ()
   assert.equal(s.count('sharkWhack'), 1);
 });
 
+test('seal: angry, the shark always eats the grenade that is thrown down its lane', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = stageKj('shark', { rage: true, seed, x: 40 + seed * 33, y: 220 - seed * 10 });
+    playOut(s, 'shark', seededBot(seed, { pacifist: true }));
+    assert.deepEqual([s.count('grenadeThrow'), s.count('sharkGulp'), s.count('grenadeBurst')], [1, 1, 0]);
+  }
+});
+
 // All three
 
 test('kj: knees, death and an airhorn stop whatever he was doing, in every attack', () => {

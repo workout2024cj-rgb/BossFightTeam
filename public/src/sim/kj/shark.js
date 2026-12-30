@@ -46,7 +46,7 @@ function charge(world, shark) {
   hitPlayers(world, shark, { kind: 'circle', x: shark.x, y: shark.y, radius: shark.halfWidth }, { damage: S.damage, parryable: false, from: shark.from });
   // It eats whatever lies in its way, and grenades look delicious.
   for (const g of world.kj.grenades) {
-    if (g.time < g.air || distance(g, shark) > shark.halfWidth + 8) continue;
+    if (g.time < g.air || distance(g, shark) > shark.halfWidth + S.gulp) continue;
     g.gone = true;
     world.events.push({ type: 'sharkGulp', x: g.x, y: g.y });
   }
