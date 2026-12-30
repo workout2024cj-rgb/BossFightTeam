@@ -106,7 +106,7 @@ function headPicture({ form, s = 1, jaw = form === 'alpha' ? 1 : 0, droop = fals
 
 const EYE = blob([[-9, 1], [-6, -4], [0, -5.5], [6, -4], [9, 0], [6, 4], [0, 5], [-6, 4]]);
 // Draws one eye; `open` is 0 (shut) to 1.4 (staring)
-function eye(ctx, x, y, s, side, { open, look, iris, white, dark, skin, beast, big = 1 }) {
+export function eye(ctx, x, y, s, side, { open, look, iris, white, dark, skin, beast, big = 1 }) {
   const wide = 9 * s;
   if (open < 0.12) return fillShape(ctx, tube([[-9, 0, 0.9], [0, 2.4, 1.2], [9, 0, 0.9]]), dark, x, y, s);
   const tall = EYE.points.map(([px, py]) => [px, py * open]);

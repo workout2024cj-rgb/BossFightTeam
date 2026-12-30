@@ -2,10 +2,9 @@
 
 import { CONFIG } from '../config.js';
 import { RIDE_RADIUS, drawRideBall } from './kj-balls.js';
-import { GOLD } from './kj-head.js';
 import { drawBrokenStilts, drawCannonball, drawFirePin, drawGel, drawGelGun, drawGrenade, drawKeyboard, drawSpyglass, drawWhiteFlag, juggle, drawJugglingBall } from './kj-props.js';
 import { drawKj, drawProne } from './kj-view.js';
-import { OUTLINE, disc, drawTwinkle, limb, rect } from './pixels.js';
+import { OUTLINE, disc, drawTwinkle, rect } from './pixels.js';
 import { clamp01, ease, easeIn, mixNumber, overshoot, smooth } from './scene-kit.js';
 
 const TURN = Math.PI * 2;

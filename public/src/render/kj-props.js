@@ -136,26 +136,6 @@ export function drawGrenade(ctx, x, y) {
   rect(ctx, x - 1, y - 7, 4, 4, OUTLINE); rect(ctx, x, y - 6, 2, 2, '#c4c9d6'); rect(ctx, x + 3, y - 6, 2, 1, GOLD);
 }
 
-// Santa, with the keyboard he should not have brought. Origin: floor.
-export function drawSanta(ctx, x, y, { clock = 0, gift = true } = {}) {
-  const bob = Math.sin(clock * 6) > 0 ? 1 : 0;
-  for (const s of [-1, 1]) { rect(ctx, x + s * 7 - 5, y - 9, 11, 11, OUTLINE); rect(ctx, x + s * 7 - 4, y - 8, 9, 9, '#23222e'); }
-  const t = y + bob;
-  disc(ctx, x, t - 24, 18, OUTLINE); disc(ctx, x, t - 24, 17, '#d42a3a'); rect(ctx, x - 16, t - 15, 33, 5, OUTLINE); rect(ctx, x - 15, t - 14, 31, 3, '#23222e');
-  rect(ctx, x - 4, t - 16, 9, 7, OUTLINE); rect(ctx, x - 3, t - 15, 7, 5, GOLD); rect(ctx, x - 1, t - 13, 3, 1, '#23222e');
-  rect(ctx, x - 2, t - 40, 5, 25, '#ffffff'); rect(ctx, x + 2, t - 40, 1, 24, '#d8dbe8');
-  disc(ctx, x, t - 47, 10, OUTLINE); disc(ctx, x, t - 47, 9, SKIN);
-  disc(ctx, x, t - 40, 10, OUTLINE); disc(ctx, x, t - 40, 9, '#ffffff'); disc(ctx, x, t - 33, 5, '#ffffff'); rect(ctx, x - 6, t - 34, 3, 1, '#d8dbe8'); rect(ctx, x + 3, t - 36, 4, 1, '#d8dbe8');
-  rect(ctx, x - 6, t - 46, 13, 3, '#ffffff'); rect(ctx, x - 3, t - 42, 7, 3, '#8f2f3a'); disc(ctx, x, t - 47, 2, '#f0918a');
-  for (const e of [-5, 3]) { rect(ctx, x + e, t - 51, 3, 1, OUTLINE); rect(ctx, x + e + 1, t - 52, 1, 1, OUTLINE); rect(ctx, x + e - 1, t - 54, 4, 1, '#ffffff'); }
-  // Hat
-  for (let i = 0; i < 12; i++) { const h = 10 - Math.floor(i * 0.7); const dx = Math.floor(i * i / 16); rect(ctx, x - h + dx - 1, t - 57 - i, h * 2 + 3, 2, OUTLINE); rect(ctx, x - h + dx, t - 57 - i, h * 2 + 1, 2, '#d42a3a'); }
-  disc(ctx, x + 12, t - 66, 4, OUTLINE); disc(ctx, x + 12, t - 66, 3, '#ffffff');
-  rect(ctx, x - 12, t - 59, 25, 6, OUTLINE); rect(ctx, x - 11, t - 58, 23, 4, '#ffffff');
-  for (const s of [-1, 1]) { limb(ctx, x + s * 15, t - 31, x + s * 21, t - 18, 9, OUTLINE); limb(ctx, x + s * 15, t - 31, x + s * 21, t - 18, 7, '#d42a3a'); disc(ctx, x + s * 21, t - 16, 4, OUTLINE); disc(ctx, x + s * 21, t - 16, 3, '#2f7a44'); }
-  if (gift) drawKeyboard(ctx, x, t - 14, { bow: true });
-}
-
 export function drawSpyglass(ctx, x, y, dir) {
   const r = (dx, dy, w, h, c) => rect(ctx, dir >= 0 ? x + dx : x - dx - w + 1, y + dy, w, h, c);
   r(-1, -2, 7, 5, OUTLINE); r(5, -3, 7, 7, OUTLINE); r(0, -1, 6, 3, '#8a5a1f'); r(0, -1, 6, 1, GOLD); r(6, -2, 5, 5, GOLD); r(6, -2, 5, 1, '#fff0b8'); r(10, -1, 1, 3, '#bfe8ff');

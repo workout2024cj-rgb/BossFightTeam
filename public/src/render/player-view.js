@@ -108,7 +108,8 @@ function drawBow(ctx, x, y, p) {
   }
 }
 
-export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
+// `armed`: with the gel blaster out, rather than the sword
+export function drawWarrior(ctx, x, y, p, walkCycle, clock, armed = false) {
   const [dark, middle, light, deep] = clothOf(p);
   if (p.state === 'dead') {
     rect(ctx, x - 11, y - 4, 22, 8, OUTLINE);
@@ -135,8 +136,8 @@ export function drawWarrior(ctx, x, y, p, walkCycle, clock) {
   const charged = p.state === 'charge' && chargeFraction(p) >= 1;
   const blade = charged ? '#ffd36b' : p.state === 'charge' ? '#d7b98a' : isParrying(p) ? '#ffffff' : p.state === 'counter' || p.state === 'rush' || p.counterTicks > 0 ? '#8ff0ff' : undefined;
   const swordUp = Math.sin(angle) < -0.35;
-  const armed = p.gel > 0 && p.state === 'move'; // the sword waits while there is gel to shoot
-  const sword = () => armed ? drawGelGun(ctx, x + Math.round(lookX * 5), y - 6 - bob + Math.round(lookY * 3), p.facing) : drawSword(ctx, x + Math.round(Math.cos(angle) * 4), y - 6 - bob + Math.round(Math.sin(angle) * 2), angle, blade);
+  const gun = armed && p.gel > 0 && p.state === 'move';
+  const sword = () => gun ? drawGelGun(ctx, x + Math.round(lookX * 5), y - 6 - bob + Math.round(lookY * 3), p.facing) : drawSword(ctx, x + Math.round(Math.cos(angle) * 4), y - 6 - bob + Math.round(Math.sin(angle) * 2), angle, blade);
 
   if (swordUp) sword();
 

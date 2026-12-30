@@ -47,7 +47,7 @@ export function createBubbles(fight) {
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
       let x = Math.round(spot.x - w / 2);
-      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : boss.stilts ? 84 : above) - h);
+      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : boss.stilts ? 84 : boss.attack?.name === 'ride' ? 100 : above) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
         y = Math.max(HUD_BOTTOM, Math.round(spot.y - 50));

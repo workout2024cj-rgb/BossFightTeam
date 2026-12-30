@@ -1,7 +1,7 @@
 // KJ Lark's head, on the battlefield and in his portrait, in all three forms.
 // Origin: the middle of his head, 17 pixels above his chin.
 
-import { OUTLINE, disc, rect } from './pixels.js';
+import { OUTLINE, rect } from './pixels.js';
 
 export const SKIN = '#f6cdb8';
 export const SHADE = '#d99f8c';
@@ -17,7 +17,7 @@ export const GOLD = '#ffcf5a';
 // One row of the hat: it flares out like a lampshade
 const hatHalf = (i, rows, narrow, wide) => Math.round(narrow + (wide - narrow) * (1 - i / (rows - 1)) ** 0.8);
 
-export function drawHat(ctx, x, y, { rows = 14, narrow = 8, wide = 15 } = {}) {
+function drawHat(ctx, x, y, { rows = 14, narrow = 8, wide = 15 } = {}) {
   for (let i = -1; i <= rows; i++) {
     const half = hatHalf(Math.max(0, Math.min(rows - 1, i)), rows, narrow, wide) + (i < 0 ? -1 : 1);
     rect(ctx, x - half, y + i, half * 2 + 1, 1, OUTLINE);

@@ -11,8 +11,12 @@ import { toAlpha } from './scene-alpha.js';
 import { toBestie } from './scene-bestie.js';
 import { chudIntro } from './scene-chud.js';
 import { ending } from './scene-ending.js';
-import { kjEnding, kjSanta, lordIntro, toJuggler, toSeal } from './kj-scenes-draft.js';
 import { bars } from './scene-fx.js';
+import { kjSanta } from './scene-gift.js';
+import { toJuggler } from './scene-juggler.js';
+import { lordIntro } from './scene-lord.js';
+import { toSeal } from './scene-seal.js';
+import { kjEnding } from './scene-truce.js';
 import { toWolf } from './scene-wolf.js';
 import { drawSubtitle } from './subtitles.js';
 

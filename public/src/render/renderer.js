@@ -143,7 +143,7 @@ export function createRenderer(canvas, localId) {
   function trailEffects(boss) {
     const { attack } = boss;
     if (boss.divaTime > 0 && Math.random() < 0.3) effects.glitter(boss.x, boss.y, 1);
-    if (boss.state === 'kneel') {
+    if (boss.state === 'kneel' && !(fight === 'lord' && boss.time < 0.5)) {
       for (const side of [-1, 1]) {
         effects.burst(boss.x + side * 6, boss.y - 28, 1, ['#8fd8ff', '#e4f6ff', '#5cc8ff'], { angle: side > 0 ? -0.9 : Math.PI + 0.9, spread: 0.5, speed: 90, gravity: 260, life: 0.7 });
       }
@@ -217,8 +217,9 @@ export function createRenderer(canvas, localId) {
     if (world.ball) drawTennisBall(ctx, world.ball);
     if (world.item) drawFloorItem(ctx, world.item, clock);
 
-    // Whatever stands lower on the screen is in front
-    for (const [id, body] of bodies(world).sort(([, a], [, b]) => a.y - b.y)) {
+    // Whatever stands lower on the screen is in front, but when KJ gives up his shark does not lie on top of him
+    const depth = (body) => (body === world.kj?.shark && world.boss.state === 'dead' ? 0 : body.y);
+    for (const [id, body] of bodies(world).sort(([, a], [, b]) => depth(a) - depth(b))) {
       const view = viewOf(id, body);
       const share = shareOf(world, body, alpha);
       const x = Math.round(view.x + (body.x - view.x) * share);
@@ -236,7 +237,7 @@ export function createRenderer(canvas, localId) {
         drawShark(ctx, { ...body, x, y }, clock);
       } else if (world.kj?.minions.includes(body)) drawGuard(ctx, body, x, y, view.walkCycle);
       else {
-        drawPlayer(ctx, body, x, y, view);
+        drawPlayer(ctx, body, x, y, view, world.boss?.armored);
         if (body.state !== 'dead' && body.state !== 'roll' && world.puddles && inPuddle(world, body)) drawFeetInGoo(ctx, x, y, clock, view.walkCycle);
       }
     }
@@ -254,7 +255,7 @@ export function createRenderer(canvas, localId) {
       const y = Math.round(view.y + (p.y - view.y) * alpha);
       ctx.globalAlpha = 0.55;
       if (p.state === 'roll') drawRollBall(ctx, x, y, 0, isInvincible(p), p.slot);
-      else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock), { glow: '#ffffff' });
+      else stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, view.walkCycle, clock, boss.armored), { glow: '#ffffff' });
       ctx.globalAlpha = 1;
     }
 
@@ -341,7 +342,7 @@ export function createRenderer(canvas, localId) {
     rect(ctx, x - 9, y + 8, Math.ceil((19 * gel) / shots), 2, gel <= 6 && Math.floor(clock * 8) % 2 ? '#ffffff' : '#35d07a');
   }
 
-  function drawPlayer(ctx, p, x, y, { walkCycle }) {
+  function drawPlayer(ctx, p, x, y, { walkCycle }, armed) {
     if (p.state === 'dead') return drawWarrior(ctx, x, y, p, 0, clock);
     // Blinks while protected after a hit
     if (p.safeTicks > 0 && !p.rush && p.state === 'move' && Math.floor(p.safeTicks / 3) % 2) ctx.globalAlpha = 0.35;
@@ -351,7 +352,7 @@ export function createRenderer(canvas, localId) {
       const turn = (p.stateTicks / toTicks(CONFIG.player.roll.duration)) * Math.PI * 4;
       drawRollBall(ctx, x, y, p.rollDir.x < 0 ? -turn : turn, isInvincible(p), p.slot);
     } else {
-      stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock), {
+      stage(ctx, x, y, (art) => drawWarrior(art, 0, 0, p, walkCycle, clock, armed), {
         flash: p.state === 'hurt' && p.stateTicks < 5 ? '#ffffff' : null,
         glow: p.counterTicks > 0 || p.state === 'counter' || p.state === 'rush' ? '#8ff0ff' : p.boost > 0 && Math.floor(clock * 12) % 2 ? '#f2ff5a' : null,
       });

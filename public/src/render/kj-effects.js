@@ -30,6 +30,9 @@ export function createKjHandlers(fx, smoke) {
     burst(x, y, n >> 1, colors, { speed: 80, life: 0.3 });
   };
 
+  // Over his head, or beside him when the health bars are in the way
+  const cry = (e, lift, ...rest) => (e.y - lift > 62 ? shout(e.x, e.y - lift, ...rest) : shout(e.x + (e.x < 240 ? 96 : -96), e.y - 30, ...rest));
+
   return {
     // Lord Lark
     cannonFire(e) {
@@ -60,18 +63,18 @@ export function createKjHandlers(fx, smoke) {
       streaks(e.x, e.y - 24, 16, ['#8ff0ff', '#ffffff', '#ffd36b'], { speed: 300 });
       if (e.kind === 'gel') splat(e.x, e.y - 24, BLUE, 22);
       else burst(e.x, e.y - 24, 18, BALLS, { speed: 170, gravity: 160, life: 0.8, size: 2 });
-      if (e.rally) shout(e.x, e.y - 70, 'Rally', '#e5263c', '#ffe08a', 0.7);
+      if (e.rally) cry(e, 70, 'Rally', '#e5263c', '#ffe08a', 0.7);
       kick(S.heavy);
     },
     ballBat(e) { star(e.x, e.y - 14, 22, '#ff5a5f'); streaks(e.x, e.y - 14, 12, ['#ff5a5f', '#ffd36b'], { speed: 260 }); number(e.x, e.y - 74, 'Nope!', '#ff8a8a', 2); kick(S.parry); },
-    encore(e) { celebrate(50); glitter(e.x, e.y, 24); shout(e.x, e.y - 74, 'Encore', '#8d2fd0', '#ffe08a', 1.1); kick(S.critical); },
+    encore(e) { celebrate(50); glitter(e.x, e.y, 24); cry(e, 74, 'Encore', '#8d2fd0', '#ffe08a', 1.1); kick(S.critical); },
     wallHit(e) {
       const big = e.broken ? 30 : e.damage > 25 ? 14 : 6;
       chunks(e.x, e.y + 4, big, STONE, { speed: e.broken ? 230 : 140 });
       dust(e.x, e.y + 8, e.broken ? 18 : 6, ['#b39f94', '#8d7a78', '#d9cbbf'], { speed: e.broken ? 130 : 70, size: e.broken ? 7 : 4 });
       star(e.x, e.y + 2, e.broken ? 40 : big + 6, '#ffffff');
       if (e.damage) number(e.x, e.y - 8, e.damage, '#d8dbe8', e.damage > 25 ? 2 : 1);
-      if (e.broken) { wave(e.x, e.y, 70, '#ffffff', 0.35); wave(e.x, e.y, 46, '#ffd36b', 0.3); flash(0.4); shout(e.x, 108, 'Crumble', '#8a4a2c', '#ffe0b0', 0.9); }
+      if (e.broken) { wave(e.x, e.y, 70, '#ffffff', 0.35); wave(e.x, e.y, 46, '#ffd36b', 0.3); flash(0.4); shout(e.x, 108, 'Crumble', '#8a4a2c', '#ffe0b0', 0.55); }
       kick(e.broken ? S.critical : e.damage > 25 ? S.heavy : S.light);
     },
     lordFalls(e) { dust(e.x, e.y, 10, ['#b39f94', '#d9cbbf'], { speed: 80, size: 5 }); number(e.x, e.y - 40, 'Aaaah!', '#ffffff', 2); },
@@ -99,7 +102,7 @@ export function createKjHandlers(fx, smoke) {
       const x = e.x + (Math.cos(e.angle ?? 0) < 0 ? -14 : 14);
       chunks(e.x, e.y - 10, 20, ['#b87a40', '#e3a765', '#7d4f28', '#b81f33'], { speed: 220 });
       dust(x, e.y, 16, smoke, { speed: 130, size: 6 });
-      shout(e.x, e.y - 78, 'Timber', '#8a4a2c', '#ffe0b0', 1);
+      cry(e, 78, 'Timber', '#8a4a2c', '#ffe0b0', 1);
       kick(S.critical);
     },
 
@@ -138,12 +141,12 @@ export function createKjHandlers(fx, smoke) {
       kick(S.wall);
     },
     ring(e) { chunks(e.x, e.y, 12, SAND, { speed: 130 }); dust(e.x, e.y, 14, smoke, { speed: 150, size: 5 }); wave(e.x, e.y, 26, '#ffffff', 0.18); kick(S.heavy); },
-    sharkGo(e) { burst(e.x, e.y, 24, [...SAND, ...WATER], { angle: UP, spread: 1.6, speed: 190, gravity: 380, life: 0.7, size: 2 }); shout(e.x, e.y - 74, 'Shark', '#1f5a80', '#bff2f0', 0.9); kick(S.heavy); },
+    sharkGo(e) { burst(e.x, e.y, 24, [...SAND, ...WATER], { angle: UP, spread: 1.6, speed: 190, gravity: 380, life: 0.7, size: 2 }); cry(e, 300, 'Shark', '#1f5a80', '#bff2f0', 0.9); kick(S.heavy); },
     sharkLaunch(e) { wave(e.x, e.y, 44, '#bff2f0', 0.3); burst(e.x, e.y - 4, 30, WATER, { angle: e.angle + Math.PI, spread: 1.4, speed: 260, gravity: 200, life: 0.6, size: 2 }); dust(e.x, e.y, 14, SAND, { speed: 140, size: 6 }); kick(S.wall); },
     sharkFlop(e) { dust(e.x, e.y, 14, SAND, { speed: 110, size: 6 }); burst(e.x, e.y - 6, 18, WATER, { angle: UP, spread: 2.4, speed: 150, gravity: 340, life: 0.6, size: 2 }); number(e.x, e.y - 36, 'Flop.', '#bff2f0', 2); kick(S.heavy); },
     sharkGone(e) { dust(e.x, e.y, 6, SAND, { speed: 60 }); },
     sharkWhack(e) { star(e.x, e.y - 10, 30, '#ffffff'); streaks(e.x, e.y - 10, 16, WATER, { angle: e.angle, spread: 1.2, speed: 320 }); splat(e.x, e.y - 10, WATER, 20); number(e.x, e.y - 40, 'Slap!', '#ffffff', 2); kick(S.critical); },
-    sharkHit(e) { star(e.x, e.y - 20, 34, '#ffd36b'); splat(e.x, e.y - 20, WATER, 34); wave(e.x, e.y, 50, '#bff2f0', 0.3); shout(e.x, e.y - 74, 'Betrayed', '#1f5a80', '#bff2f0', 0.9); kick(S.critical); },
+    sharkHit(e) { star(e.x, e.y - 20, 34, '#ffd36b'); splat(e.x, e.y - 20, WATER, 34); wave(e.x, e.y, 50, '#bff2f0', 0.3); cry(e, 74, 'Betrayed', '#1f5a80', '#bff2f0', 0.9); kick(S.critical); },
     sharkGulp(e) { burst(e.x, e.y - 6, 12, GEL, { speed: 90, life: 0.4 }); number(e.x, e.y - 24, 'Gulp!', '#7dffb0', 2); },
     blasterAppears(e) { wave(e.x, e.y, 30, '#7dffb0', 0.5); glitter(e.x, e.y + 14, 8); number(e.x, e.y - 26, 'Blaster!', '#7dffb0'); },
     blasterTaken(e) { wave(e.x, e.y - 6, 24, '#7dffb0'); burst(e.x, e.y - 8, 16, GEL, { angle: UP, spread: 2, speed: 90, life: 0.6, size: 2 }); number(e.x, e.y - 30, 'Loaded!', '#7dffb0', 2); kick(S.light); },
