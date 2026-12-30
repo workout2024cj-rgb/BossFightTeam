@@ -1,0 +1,36 @@
+// What the pictures take from the sound: the beat, and his lips.
+
+import { CONFIG } from '../config.js';
+
+// 1 on every beat of the stage's song, then falling. `card` is when the song hits.
+export const kickAt = (stage, t, card) => {
+  const { beat } = CONFIG.music[stage];
+  return Math.max(0, 1 - ((((t - card) % beat) + beat) % beat) / 0.16);
+};
+
+// How wide his mouth is open while he talks, 15 times a second, 0 to 3. Measured from the
+// loudness of the recordings, so his lips fit his voice.
+
+const PER_SECOND = 15;
+const LIPS = {
+  'chud/lit': '000023333211000331332022032122122211221000311203221211210022210000',
+  'chud/streak': '0013321000002121023301100',
+  'chud/pushup': '013300002331112322111121111101100',
+  'chud/cry_3': '0333322333223332211222222222233222222111122221111122100000',
+  'alpha/lone_wolf': '0000000233332210000000033332132133222113233211111111100000000011233112333103321122221111110000000',
+  'wolf/itchy': '0232222133322332000331113310000000000231000000001231131220232110100111000',
+  'wolf/growl': '0001233100000023200',
+  'wolf/howl': '0012333333333322221101000',
+  'wolf/tear': '0120123322233100000',
+  'wolf/was_i': '00001220000000001212333210330033331000',
+  'bestie/worried': '0212212033122200111133323322112211122122210132111100',
+  'bestie/slay': '012221100111333331100000',
+  'bestie/brunch': '0221111320133211211000001321110132232100231200131210001133200',
+};
+
+// `line` is what is being said, `cues` the scene it is said in
+export function mouthAt(cues, line, t) {
+  if (line?.who !== 'boss') return 0;
+  const cue = cues.find((c) => c.say?.clip === line.clip);
+  return Number(LIPS[line.clip]?.[Math.floor((t - (cue?.at ?? 0)) * PER_SECOND)] ?? 0);
+}
