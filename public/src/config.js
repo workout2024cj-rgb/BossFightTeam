@@ -421,8 +421,26 @@ export const CONFIG = {
         far: { mic: 1, tea: 2.5, fans: 5, photo: 2.2, note: 1, entrance: 1.4 },
       },
     },
+    lord: { name: 'Lord Lark', kj: true, maxHp: 1500, weights: { close: { kick: 4, stomp: 2, sweep: 2 }, far: { kick: 2, stomp: 2, sweep: 1 } } },
+    juggler: { name: 'The Amazing Lark', kj: true, maxHp: 1700, weights: { close: { throw: 3, five: 2, ride: 1, pins: 2 }, far: { throw: 3, five: 2, ride: 2, pins: 2 } } },
+    seal: { name: 'Petty Officer Lark', kj: true, maxHp: 1500, weights: { close: { tackle: 3, pushups: 2, rifle: 2, grenades: 1, shark: 2 }, far: { rifle: 3, grenades: 2, shark: 3, tackle: 1, pushups: 1 } } },
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
+  kjStory: ['lord', 'juggler', 'seal'], // KJ Lark's
+
+  // KJ Lark. See docs/kj-plan.md
+  kj: {
+    santa: { below: 0.25, time: 21 }, // share of his health, and seconds the scene lasts
+    stiltsBelow: 0.4,
+    attacks: {
+      cannons: { label: 'Cannons', color: 'orange' }, minions: { label: 'Minions', color: 'orange' },
+      kick: { label: 'Lord Lark Kick', color: 'orange' }, stomp: { label: 'Stomp', color: 'red' }, sweep: { label: 'Stilt Sweep', color: 'red' },
+      throw: { label: 'Throw', color: 'orange' }, five: { label: 'Five Balls', color: 'orange' }, ride: { label: 'Ball Ride', color: 'red' },
+      pins: { label: 'Fire Pins', color: 'red' }, piano: { label: 'Piano', color: 'orange' }, scale: { label: 'Scales', color: 'red' },
+      rifle: { label: 'Gel Rifle', color: 'orange' }, grenades: { label: 'Grenades', color: 'red' }, tackle: { label: 'Tackle', color: 'orange' },
+      pushups: { label: 'Push-ups', color: 'red' }, shark: { label: 'KJ Shark', color: 'red' },
+    },
+  },
 
   // Once in the Chud fight he yells for his mom, and regrets it: she yells back down the stairs.
   // A cutscene in the middle of the fight: nobody can move or be hurt until it is over.
@@ -481,6 +499,10 @@ export const CONFIG = {
 
   settings: { volume: 7, music: 7, shake: 10 }, // defaults, 0 to 10
 };
+
+// The story a stage belongs to
+export const storyOf = (fight) => (CONFIG.kjStory.includes(fight) ? CONFIG.kjStory : CONFIG.story);
+export const STAGES = [...CONFIG.story, ...CONFIG.kjStory];
 
 export const TICK = 1 / CONFIG.sim.tickRate;
 export const toTicks = (seconds) => Math.round(seconds * CONFIG.sim.tickRate);
