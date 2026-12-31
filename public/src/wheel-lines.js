@@ -1,5 +1,5 @@
 // Mi-Cuh on his Onewheel. See chud-lines.js for how it works.
-import { hit, micah } from './script-parts.js';
+import { micah } from './script-parts.js';
 
 const is = (type, name) => (e) => e.type === type && (!name || e.name === name);
 
@@ -9,7 +9,6 @@ export const CONVERSATIONS = [
   { id: 'low', urgent: true, within: 1.5, when: is('lowBattery'), lines: [micah('battery', 'Low battery? No, no, no, no, no!')] },
   { id: 'backflip', urgent: true, interrupts: true, within: 1, when: is('backflip'), lines: [micah('backflip', "Everybody back up. I'm doing a backflip.")] },
   { id: 'helmet', urgent: true, within: 1.5, when: is('critical'), lines: [micah('helmet', "I should've worn a helmet.")] },
-  { id: 'wheel', within: 8, when: hit, lines: [micah('onewheel', "It's not a skateboard. It's a Onewheel.")] },
   { id: 'saw', within: 4, when: is('hurt'), lines: [micah('nobody', 'Did you see that? Nobody ever sees it.')] },
 ];
 
@@ -17,7 +16,7 @@ export const LINES = {
   attack: { kickflip: ['Kickflip!'], grind: ['Grind!'], ollie: ['Up, up...', 'Look up!'] },
   charged: ['Try and keep up!'], ollieLand: ['Stuck it.', 'Clean.'],
   parry: ['Hey! Watch the wheel!', 'My trick!'], counter: ['No skitching!'], hurt: ['On your left!'], critical: ['MY BOARD!'], staggered: ['The ground is moving...'],
-  airhorn: ['Is that a cop?!'], itemUsed: ['No snacks on the ramp!'], highFive: ['Low five! I am going too fast!'], healed: ['Energy drink? Same.'], divaMode: ['SEND IT!'], bowPaid: ['Respect the wheel.'], ovation: ['Sponsor me!'], victory: ["Oh no. My girlfriend's here."],
+  airhorn: ['Is that a cop?!'], itemUsed: ['No snacks on the ramp!'], highFive: ['Low five! I am going too fast!'], healed: ['Energy drink? Same.'], divaMode: ['SEND IT!'], bowPaid: ['Respect the wheel.'], ovation: ['Sponsor me!'], victory: ['Tell everyone I landed it.'],
 };
 export const CHAT = {
   idle: ['its a onewheel', 'do a kickflip', 'wheres his helmet', 'mom said no', 'sunset is nice tho', 'he tells everyone about it', 'float life'],

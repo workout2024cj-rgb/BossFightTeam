@@ -13,8 +13,7 @@ export const CONVERSATIONS = [
   { id: 'treat', within: 3, when: is('goodBoy'), lines: [micah('treat', 'Do I get a treat?'), girlfriend('Aww, you did it! You still stink, though.')] },
   { id: 'purse', urgent: true, within: 0.8, when: is('attack', 'both'), lines: [girlfriend('Hold my purse.')] },
   { id: 'jealous', urgent: true, within: 1.5, when: (e) => e.type === 'jealous' && e.who === 'him', lines: [micah('hither', "Hey! Don't hit her!")] },
-  { id: 'smell', within: 9, when: hit, lines: [micah('babe', 'Hey, babe. You look... mad.'), girlfriend('Ew. Why do you smell like a donkey?'), micah('showered', 'I showered yesterday!'), girlfriend('When was that, Micah?'), micah('tuesday', 'Okay. It was Tuesday.')] },
-  { id: 'leash', within: 9, when: is('attack', 'leash'), lines: [micah('strap', "It's not a leash. It's a safety strap.")] },
+  { id: 'smell', within: 9, when: hit, lines: [girlfriend('Did you even shower?'), micah('showered', 'I showered yesterday!'), girlfriend('When was that, Micah?'), micah('tuesday', 'Okay. It was Tuesday.')] },
   { id: 'normal', within: 9, when: is('enraged'), lines: [girlfriend('I told my mom you were normal.')] },
 ];
 

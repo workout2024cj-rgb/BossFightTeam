@@ -7,7 +7,7 @@ import { createLocalInput } from './input/local-input.js';
 import { createSession } from './net/session.js';
 import { createRenderer, fitCanvas } from './render/renderer.js';
 import { buttonsFor } from './render/screens.js';
-import { ENDINGS, INTO, SCENES, endingOf } from './scenes.js';
+import { ENDINGS, INTO, IN_FIGHT, SCENES, endingOf } from './scenes.js';
 import { secondsOf } from './script-parts.js';
 import { SCRIPTS } from './scripts.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -101,19 +101,20 @@ function stepScene(time = modeTime) {
   }
 }
 
-// Santa comes in the middle of a fight. The fight keeps the time, so everyone online sees the same.
-const inFight = ({ name }) => name === 'kjSanta';
+// Santa, or an encore. See IN_FIGHT in scenes.js.
+const inFight = ({ state }) => Boolean(state);
 
-function stepSanta() {
-  if (world.events.some((e) => e.type === 'santa')) {
+function stepSceneInFight() {
+  const start = world.events.map((e) => IN_FIGHT[e.type]).find(Boolean);
+  if (start) {
     audio.stopTrack();
     audio.stopVoice();
-    scene = { ...SCENES.kjSanta, name: 'kjSanta', next: 0, line: null };
+    scene = { ...SCENES[start.name], ...start, next: 0, line: null };
   }
   if (!scene) return;
   stepScene(world.boss.time);
-  const over = world.events.find((e) => e.type === 'santaOver');
-  if (!over && world.boss.state === 'santa') return;
+  const over = world.events.find((e) => e.type === scene.over);
+  if (!over && world.boss.state === scene.state) return;
   scene = null;
   if (over?.skipped) audio.stopVoice();
   audio.playTrack(fight, CONFIG.music[fight].loop[0][0]); // straight back to the drop
@@ -353,7 +354,7 @@ function tick() {
   if (inOnlineGame()) world = session.step(message);
   else step(world, { [LOCAL_ID]: message });
   const line = conversation?.step(world);
-  if (mode === 'fight') stepSanta();
+  if (mode === 'fight') stepSceneInFight();
   renderer.afterStep(world, conversation?.busy);
   audio.play(world.events, conversation?.busy);
   feel.handle(world.events, { me: session?.me ?? LOCAL_ID, online: inOnlineGame() });

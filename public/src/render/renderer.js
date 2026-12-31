@@ -30,6 +30,7 @@ import { buildDateNight, buildFarm, buildSkatePark, buildTheatre } from './micah
 import { drawInterruption, drawMom, skipHint } from './mom.js';
 import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
+import { sceneInFight } from '../scenes.js';
 import { createCutscenes } from './cutscenes.js';
 import { drainRoom, drawBeatLight, drawEdges, drawImpact, drawSpeedLines } from './drama.js';
 import { drawFlyingRoses, drawLandedRoses } from './roses.js';
@@ -448,8 +449,9 @@ export function createRenderer(canvas, localId) {
         drawVotes(screen, ui.online);
         return present();
       }
-      if (world.boss?.state === 'santa' && ['fight', 'paused'].includes(ui.mode)) {
-        cutscenes.draw(screen, 'kjSanta', world.boss.time, ui.line, skipHint(world));
+      const playing = sceneInFight(world.boss);
+      if (playing && ['fight', 'paused'].includes(ui.mode)) {
+        cutscenes.draw(screen, playing.name, world.boss.time, ui.line, skipHint(world));
       } else if (['title', 'online', 'lobby'].includes(ui.mode)) {
         screen.drawImage(rooms[fight], 0, 0);
         drawAmbience(screen, fight, performance.now() / 1000);

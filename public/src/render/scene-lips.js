@@ -29,11 +29,24 @@ const LIPS = {
   'maid/star': '0231333211332111221000',
   'maid/bill': '32110332321311000023322102311211100',
   'bestie/slay': '012221100111333331100000',
+  'micah/donkey': '012223333333333223332333222220233222210',
+  'micah/micuh': '0332023333332212133333210000011332110',
+  'micah/legs': '03222000001333221233221233333100121',
+  'micah/onewheel': '012332221321210000021221233211110',
+  'micah/her_here': '0233332100001322321232223210',
+  'micah/babe': '000023233332100001333202000023322220',
+  'micah/strap': '0221333322332332100212222333122323232210',
+  'micah/hair': '0133333321133321000003333201233310',
+  'micah/needit': '033333331000133332233332000000000000',
+  'micah/years': '0332133233332100033333333333223310113332320002232332210',
+  'micah/encore': '000023211110111000000033332322210',
+  'micah/goodboy': '023320000022333231233210',
+  'micah/heehaw': '023210023211000013333110',
 };
 
 // `line` is what is being said, `cues` the scene it is said in
 export function mouthAt(cues, line, t) {
-  if (line?.who !== 'boss') return 0;
+  if (!['boss', 'micah'].includes(line?.who)) return 0;
   const cue = cues.find((c) => c.say?.clip === line.clip);
   return Number(LIPS[line.clip]?.[Math.floor((t - (cue?.at ?? 0)) * PER_SECOND)] ?? 0);
 }

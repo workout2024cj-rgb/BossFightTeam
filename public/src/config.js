@@ -484,7 +484,7 @@ export const CONFIG = {
     argue: { below: 0.25, time: 9, hits: 7 },
 
     // The recital
-    encore: { health: 90, bow: 5.5, again: 60, dance: ['tap', 'glide', 'phrase', 'beam'] },
+    encore: { time: 7.4, health: 90, bow: 5.5, again: 60, dance: ['tap', 'glide', 'phrase', 'beam'] },
     box: { x: 62, y: 54 }, // her seat, in the picture of the theater
     roses: { every: [6, 9.5], bombChance: 0.55, air: 0.8, fuse: 0.9, radius: 26, damage: 18, life: 7 },
 
@@ -709,10 +709,10 @@ export const CONFIG = {
     },
     // Mi-Cuh's, by attack or by anything else that happens in the fight
     shouts: {
-      donkey: { backkick: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], stampede: ['micah/snort'], bales: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], hee: ['micah/hee_1', 'micah/hee_2'], haw: ['micah/haw'], blocked: ['micah/snort'], kickedAway: ['micah/hurt_4'], hurt: ['micah/giggle', 'micah/laugh'], staggered: ['micah/pant'], divaMode: ['micah/heehaw'], victory: ['micah/legs'] },
-      wheel: { kickflip: ['micah/kickflip'], grind: ['micah/grind'], ollie: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], charged: ['micah/keepup'], hurt: ['micah/left'], staggered: ['micah/pant'], enraged: ['micah/laugh'], victory: ['micah/her_here'] },
+      donkey: { backkick: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], stampede: ['micah/snort'], bales: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], hee: ['micah/hee_1', 'micah/hee_2'], haw: ['micah/haw'], blocked: ['micah/snort'], kickedAway: ['micah/hurt_4'], hurt: ['micah/giggle', 'micah/laugh'], staggered: ['micah/pant'], divaMode: ['micah/heehaw'], victory: ['micah/hurt_5'] },
+      wheel: { kickflip: ['micah/kickflip'], grind: ['micah/grind'], ollie: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], charged: ['micah/keepup'], hurt: ['micah/left'], staggered: ['micah/pant'], enraged: ['micah/laugh'], victory: ['micah/hurt_4'] },
       couple: { fetch: ['micah/hard'], both: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], coupleCrash: ['micah/hurt_4', 'micah/hurt_5'], goodBoy: ['micah/seeme'], scold: ['micah/sorry'], staggered: ['micah/pant'], victory: ['micah/scream'] },
-      recital: { phrase: ['micah/count'], glide: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], tap: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], pirouette: ['micah/turn'], beam: ['micah/shine'], hurt: ['micah/offbeat'], dizzy: ['micah/pant'], staggered: ['micah/pant'], victory: ['micah/goodboy'] },
+      recital: { phrase: ['micah/count'], glide: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], tap: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], pirouette: ['micah/turn'], beam: ['micah/shine'], hurt: ['micah/offbeat'], dizzy: ['micah/pant'], staggered: ['micah/pant'], victory: ['micah/hurt_4'] },
     },
     // Seconds each line lasts
     clips: {

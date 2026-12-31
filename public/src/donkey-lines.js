@@ -1,5 +1,5 @@
 // The donkey's script. See chud-lines.js for how it works. What he shouts is in config.js, under `shouts`.
-import { hit, micah } from './script-parts.js';
+import { micah } from './script-parts.js';
 
 const is = (type, name) => (e) => e.type === type && (!name || e.name === name);
 
@@ -9,7 +9,6 @@ export const CONVERSATIONS = [
   { id: 'sit', urgent: true, within: 1, when: is('attack', 'sit'), lines: [micah('nope', 'Nope. Not moving.')] },
   { id: 'carrot', urgent: true, interrupts: true, within: 1, when: is('carrotThrown'), lines: [micah('carrot', 'Is that a carrot?')] },
   { id: 'behind', urgent: true, within: 1, when: is('attack', 'backkick'), lines: [micah('behind', "Don't stand behind me. Seriously.")] },
-  { id: 'before', within: 8, when: hit, lines: [micah('donkey', "What? You've never seen a donkey before?"), micah('micuh', "It's pronounced Mi-CUH.")] },
   { id: 'bite', within: 3, when: is('enraged'), lines: [micah('bite', "I'll bite you. I've done it before.")] },
 ];
 
@@ -20,7 +19,7 @@ export const LINES = {
   carrotEaten: ['Worth it.', 'Mmm. Organic.'], kickedAway: ['WHEEE!'], miShotHit: ['My own breakfast?!'],
   parry: ['Watch the hooves!', 'Rude!'], counter: ['Where did you come from?!'], hurt: ['Donkey one, you zero.', 'That is what the back is for.'],
   critical: ['MY GOOD EAR!'], staggered: ['Everything smells like hay...'], airhorn: ['That is not even a real hee-haw.'], itemUsed: ['Is that a sugar cube?'],
-  highFive: ['I only do high hooves.'], healed: ['Hey, share that!'], divaMode: ['I am ALL ears!'], bowPaid: ['Finally. Respect.'], ovation: ['Do they have carrots?'], victory: ['Okay. Time to stand on two legs.'],
+  highFive: ['I only do high hooves.'], healed: ['Hey, share that!'], divaMode: ['I am ALL ears!'], bowPaid: ['Finally. Respect.'], ovation: ['Do they have carrots?'], victory: ['My legs. All of them.'],
 };
 
 export const CHAT = {

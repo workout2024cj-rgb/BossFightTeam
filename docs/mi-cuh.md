@@ -2,7 +2,7 @@
 
 What the simulation (`sim/micah/`) tells the drawing, sound and menus, on top of [game-state.md](game-state.md).
 His stages are `CONFIG.miStory`; the numbers are in `CONFIG.mi`. The rules he shares with KJ Lark are in `sim/guest.js`.
-There are no cutscenes yet. Micah speaks (`public/assets/voice/micah/`, what he shouts is `shouts` in `config.js`); his girlfriend's lines are only written until she records them.
+His cutscenes are in `mi-scenes.js`, and `miEncore` plays inside the fight (`IN_FIGHT` in `scenes.js`). Micah speaks (`public/assets/voice/micah/`, what he shouts is `shouts` in `config.js`); his girlfriend's lines are only written until she records them.
 
 ## The fights
 **The Donkey** (farm). Learn to use his attacks against him. Back kick (orange): a parry sends him sliding. Stampede (red):

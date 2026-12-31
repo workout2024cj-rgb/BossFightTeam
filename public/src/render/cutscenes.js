@@ -10,18 +10,24 @@ import { makeCanvas, rect } from './pixels.js';
 import { toAlpha } from './scene-alpha.js';
 import { toBestie } from './scene-bestie.js';
 import { chudIntro } from './scene-chud.js';
+import { toCouple } from './scene-couple.js';
+import { donkeyIntro } from './scene-donkey.js';
+import { miEncore } from './scene-encore.js';
 import { ending } from './scene-ending.js';
 import { bars } from './scene-fx.js';
 import { kjSanta } from './scene-gift.js';
+import { miEnding } from './scene-goodboy.js';
 import { toJuggler } from './scene-juggler.js';
 import { lordIntro } from './scene-lord.js';
+import { toRecital } from './scene-recital.js';
 import { toSeal } from './scene-seal.js';
 import { kjEnding } from './scene-truce.js';
+import { toWheel } from './scene-wheel.js';
 import { toWolf } from './scene-wolf.js';
 import { drawSubtitle } from './subtitles.js';
 
 const { width, height } = CONFIG.screen;
-const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending, lordIntro, toJuggler, kjSanta, toSeal, kjEnding };
+const PAINT = { chudIntro, toAlpha, toWolf, toBestie, ending, lordIntro, toJuggler, kjSanta, toSeal, kjEnding, donkeyIntro, toWheel, toCouple, toRecital, miEncore, miEnding };
 
 // The big art is built when it is first drawn, which would stutter at every cut. So while
 // the browser is idle, look at a few moments of each scene ahead of time.
