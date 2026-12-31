@@ -20,9 +20,13 @@ import { createChat } from './chat.js';
 import { KJ_MOOD, airOf, drawKjBoss } from './kj-moves.js';
 import { drawKjFloor, drawKjProjectiles } from './kj-projectiles.js';
 import { drawMinion } from './kj-props.js';
-import { createScenery, isKj } from './kj-scenery.js';
+import { createScenery, isGuest, isKj } from './kj-scenery.js';
 import { drawShark } from './kj-shark.js';
 import { AROUND, KJ_AROUND, buildBeach, buildBigTop, buildCastle } from './kj-stages.js';
+import { MI_MOOD, drawGirlfriend, drawMiBoss, miAir } from './micah-moves.js';
+import { drawMiBack, drawMiFloor, drawMiProjectiles, drawTether } from './micah-projectiles.js';
+import { drawPost } from './micah-props.js';
+import { buildDateNight, buildFarm, buildSkatePark, buildTheatre } from './micah-stages.js';
 import { drawInterruption, drawMom, skipHint } from './mom.js';
 import { FALLING, drawBall } from './christian-props.js';
 import { drawChristian } from './christian-view.js';
@@ -36,8 +40,8 @@ import { buildCafe, buildGym, buildWoods } from './stages.js';
 const { width, height } = CONFIG.screen;
 const MOST_WIDTH = 1920; // of the canvas
 const SLOW = CONFIG.player.rush.slow;
-const KJ_SHADOW = { lord: 10, juggler: 13, seal: 14 };
-const MOOD_AT = { ...KJ_MOOD, canThrow: 'since', fanThrow: 'since', crackSlam: 'since', airhorn: 'horn', victory: 'fall' };
+const GUEST_SHADOW = { lord: 10, juggler: 13, seal: 14, donkey: 24, wheel: 18, couple: 11, recital: 13 };
+const MOOD_AT = { ...KJ_MOOD, ...MI_MOOD, score: 'score', canThrow: 'since', fanThrow: 'since', crackSlam: 'since', airhorn: 'horn', victory: 'fall' };
 
 // Whole-number scaling keeps every pixel the same size. In small windows that
 // would waste too much of the screen, so there it stretches to fit instead.
@@ -65,7 +69,8 @@ export function createRenderer(canvas, localId) {
   let drained = 0; // how much colour bullet time has taken
   const scene = makeCanvas(width, height + AROUND.y); // the room, which can shake under the HUD, and some air above it
   scene.ctx.translate(0, AROUND.y);
-  const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildCafe(), lord: buildCastle(), juggler: buildBigTop(), seal: buildBeach() };
+  const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildCafe(), lord: buildCastle(), juggler: buildBigTop(), seal: buildBeach(),
+    donkey: buildFarm(), wheel: buildSkatePark(), couple: buildDateNight(), recital: buildTheatre() };
   const cutscenes = createCutscenes();
   let fight = CONFIG.story[0];
   const markers = createMarkers();
@@ -79,8 +84,10 @@ export function createRenderer(canvas, localId) {
   let chat;
   let clock = 0; // animation time; stands still during hit-stop
   let bossFlash = 0;
+  let herFlash = 0;
   let bonk = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
+  let points = 0; // the last score from the box
   let mood; // seconds since he last threw something, was honked at, and lost
 
   function reset(name = fight, id = localId) {
@@ -111,6 +118,8 @@ export function createRenderer(canvas, localId) {
     ...(world.boss ? [['boss', world.boss]] : []),
     ...world.cats.map((c) => [`cat${c.id}`, c]),
     ...(world.kj?.minions ?? []).map((m) => [`minion${m.id}`, m]),
+    ...(world.mi?.gf ? [['gf', world.mi.gf]] : []),
+    ...(world.mi?.posts ?? []).map((post, i) => [`post${i}`, post]),
     ...(world.kj?.shark ? [['shark', world.kj.shark]] : []),
   ];
 
@@ -132,6 +141,7 @@ export function createRenderer(canvas, localId) {
     const moved = Math.hypot(boss.x - view.x, boss.y - view.y);
     view.walkCycle = moved > 0.1 ? view.walkCycle + moved * 0.2 : 0;
     trailEffects(boss);
+    if (world.mi?.gf) { const own = viewOf('gf', world.mi.gf); const far = Math.hypot(world.mi.gf.x - own.x, world.mi.gf.y - own.y); own.walkCycle = far > 0.1 ? own.walkCycle + far * 0.2 : 0; }
     for (const m of world.kj?.minions ?? []) {
       const own = viewOf(`minion${m.id}`, m);
       own.walkCycle = ['run', 'flee'].includes(m.state) ? own.walkCycle + 0.34 : 0;
@@ -142,6 +152,9 @@ export function createRenderer(canvas, localId) {
   // Whatever he gives off just by being himself
   function trailEffects(boss) {
     const { attack } = boss;
+    if (['grind', 'glide', 'kickflip'].includes(attack?.name) && attack.phase === 'active') effects.burst(boss.x, boss.y + 1, 3, fight === 'recital' ? ['#ff9fd6', '#ffffff', '#ffe08a'] : ['#ffffff', '#ffd36b', '#ff9a28'], { angle: attack.angle + Math.PI, spread: 1.1, speed: 190, gravity: 160, life: 0.45, size: 2 });
+    if (attack?.name === 'stampede' && attack.phase === 'active') effects.dust(boss.x, boss.y, 1, ['#a88a64', '#8a6a4c'], { speed: 60, size: 6 });
+    if (fight === 'recital' && (boss.encore || attack?.name === 'pirouette') && Math.random() < 0.4) effects.glitter(boss.x, boss.y, 1);
     if (boss.divaTime > 0 && Math.random() < 0.3) effects.glitter(boss.x, boss.y, 1);
     if (boss.state === 'kneel' && !(fight === 'lord' && boss.time < 0.5)) {
       for (const side of [-1, 1]) {
@@ -169,11 +182,12 @@ export function createRenderer(canvas, localId) {
   function drawBossSprite(ctx, world, x, y, walkCycle) {
     const { boss } = world;
     const { attack } = boss;
-    const color = attack && ((isKj(fight) ? CONFIG.kj : CONFIG.boss).attacks[attack.name]?.color ?? 'red');
+    const color = attack && ((isKj(fight) ? CONFIG.kj : world.mi ? CONFIG.mi : CONFIG.boss).attacks[attack.name]?.color ?? 'red');
     let glow = null;
     if (attack && attack.phase !== 'active' && !boss.under) glow = { orange: '#ff9a28', green: '#5fe07a' }[color] ?? '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 || mood.fall < 0.12 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
+    if (world.mi) return wideStage(ctx, x, y - Math.round(miAir(boss)), (art) => drawMiBoss(art, fight, { boss, mi: world.mi, walk: walkCycle, clock, bonk, mood }), { glow, flash });
     if (isKj(fight)) return wideStage(ctx, x, y - Math.round(airOf(boss)) - (boss.perched && !boss.piano ? 6 : 0), (art) => drawKjBoss(art, fight, { boss, kj: world.kj, walk: walkCycle, clock, bonk, mood, beat: camera.nod }), { glow, flash });
     const draw = (art) => drawChristian(art, fight, boss, walkCycle, clock, bonk, mood);
     const lagging = attack?.name === 'lag' && attack.phase === 'windup';
@@ -195,6 +209,7 @@ export function createRenderer(canvas, localId) {
     ctx.drawImage(rooms[fight], 0, 0);
     drawAmbience(ctx, fight, clock);
     scenery.drawBack(ctx, world, clock);
+    if (world.mi) drawMiBack(ctx, world, clock, mood, points);
     drawBeatLight(ctx, fight, camera.nod);
     drainRoom(ctx, drained);
     if (world.boss?.state === 'mom' && world.boss.time < CONFIG.mom.leaves + 0.3) drawMom(ctx, world.boss.time);
@@ -202,6 +217,7 @@ export function createRenderer(canvas, localId) {
     markers.drawFloor(ctx, world, clock);
     drawProjectileShadows(ctx, world);
     if (world.kj) drawKjFloor(ctx, world, clock);
+    if (world.mi) drawMiFloor(ctx, world);
     for (const p of world.players) {
       const view = viewOf(p.id, p);
       for (const ghost of view.trail) {
@@ -225,9 +241,17 @@ export function createRenderer(canvas, localId) {
       const x = Math.round(view.x + (body.x - view.x) * share);
       const y = Math.round(view.y + (body.y - view.y) * share);
       if (body === world.boss) {
-        if (!body.under && !body.perched) drawShadow(ctx, x, y, KJ_SHADOW[fight] ?? (fight === 'alpha' || fight === 'wolf' ? 18 : 13));
+        if (!body.under && !body.perched) drawShadow(ctx, x, y, GUEST_SHADOW[fight] ?? (fight === 'alpha' || fight === 'wolf' ? 18 : 13));
         drawBossSprite(ctx, world, x, y, view.walkCycle);
         scenery.drawFront(ctx, world);
+      } else if (id === 'gf') {
+        drawShadow(ctx, x, y, 9);
+        const { attack } = world.boss;
+        const hers = attack?.name === 'shoes' && attack.thrown < attack.count ? '#ff9a28' : attack?.name === 'both' && !attack.did.includes('her') ? '#ff3048' : null;
+        stage(ctx, x, y, (art) => drawGirlfriend(art, body, { boss: world.boss, clock, mood, walk: view.walkCycle, jealous: world.mi.jealous > 0 }), { glow: hers, flash: herFlash > 0 ? '#ffffff' : null });
+      } else if (id.startsWith('post')) {
+        drawShadow(ctx, x, y + 1, 8);
+        drawPost(ctx, x, y, body.bent, clock);
       } else if (world.cats.includes(body)) {
         drawShadow(ctx, x, y, 5);
         const flash = body.state === 'aim' && Math.floor(clock * 14) % 2 === 0;
@@ -241,9 +265,11 @@ export function createRenderer(canvas, localId) {
         if (body.state !== 'dead' && body.state !== 'roll' && world.puddles && inPuddle(world, body)) drawFeetInGoo(ctx, x, y, clock, view.walkCycle);
       }
     }
+    if (world.mi) drawTether(ctx, world, clock);
     drawShafts(ctx, world, clock);
     drawProjectiles(ctx, world, clock);
     if (world.kj) drawKjProjectiles(ctx, world, clock);
+    if (world.mi) drawMiProjectiles(ctx, world, clock);
 
     // He is tall enough to cover a player behind him, so they show through.
     const boss = world.boss;
@@ -274,14 +300,14 @@ export function createRenderer(canvas, localId) {
     }
     drawFlyingRoses(ctx, world);
     drawAtmosphere(ctx, fight, clock);
-    if (!isKj(fight)) chat.draw(ctx);
+    if (!isGuest(fight)) chat.draw(ctx);
     effects.draw(ctx);
   }
 
   function drawImpactFrame(ctx, world, impact) {
     drawImpact(ctx, impact, () => {
       const { boss } = world;
-      stage(ctx, Math.round(boss.x), Math.round(boss.y), (art) => (isKj(fight) ? drawKjBoss(art, fight, { boss, kj: world.kj, walk: 0, clock, bonk: 0, mood }) : drawChristian(art, fight, boss, 0, clock, 0, mood)), { flash: '#ffffff' });
+      stage(ctx, Math.round(boss.x), Math.round(boss.y), (art) => (world.mi ? drawMiBoss(art, fight, { boss, mi: world.mi, walk: 0, clock, bonk: 0, mood }) : isKj(fight) ? drawKjBoss(art, fight, { boss, kj: world.kj, walk: 0, clock, bonk: 0, mood }) : drawChristian(art, fight, boss, 0, clock, 0, mood)), { flash: '#ffffff' });
       for (const p of world.players) if (p.state !== 'dead') stage(ctx, Math.round(p.x), Math.round(p.y), (art) => drawWarrior(art, 0, 0, p, 0, clock), { flash: '#ff2d62', glow: '#0b0712' });
     });
   }
@@ -382,7 +408,9 @@ export function createRenderer(canvas, localId) {
         chat.handle(event);
         scenery.handle(event);
         if (event.type === 'pianoNote') mood.keyIndex = event.index;
-        if (event.type === 'bossHit') bossFlash = 0.09;
+        if (event.type === 'score') points = event.points;
+        if (event.type === 'bossHit' && event.girlfriend) herFlash = 0.09;
+        else if (event.type === 'bossHit') bossFlash = 0.09;
         if (isBonk(event)) bonk = BONK_TIME;
         if (event.type === 'attack') telegraph = 0.25;
         const timer = MOOD_AT[event.type];
@@ -393,6 +421,7 @@ export function createRenderer(canvas, localId) {
       scenery.step();
       chat.step();
       bossFlash = Math.max(0, bossFlash - TICK);
+      herFlash = Math.max(0, herFlash - TICK);
       bonk = Math.max(0, bonk - TICK);
       telegraph = Math.max(0, telegraph - TICK);
       const standing = mood.fall < 0.98;
@@ -445,7 +474,7 @@ export function createRenderer(canvas, localId) {
           drawSpeedLines(screen, x, y, performance.now() / 1000, '#cfe9ff', drained * 0.22 * strength);
           drawEdges(screen, '#0a1030', 60, drained * 0.8);
         }
-        if (isKj(fight) && !ui.impact) chat.draw(screen); // the camera steps back too far for it to stay in the room
+        if (isGuest(fight) && !ui.impact) chat.draw(screen); // the camera steps back too far for it to stay in the room
         if (world.boss?.state === 'mom') drawInterruption(screen, world, ui.line);
         else if (!ui.impact || !strength) hud.draw(screen, world, ui.line, ui.names, camera);
         if (ui.debug && world.players.some((p) => p.id === localId)) drawDebug(screen, world, world.players.find((p) => p.id === localId), ui.fps);

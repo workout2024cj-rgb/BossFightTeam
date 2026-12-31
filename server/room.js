@@ -60,6 +60,7 @@ export function createRoom(code) {
   }
 
   function startStage(stage) {
+    if (!INTO[stage]) return startFight(stage);
     go('scene', { fight: stage, scene: INTO[stage] });
   }
 
@@ -152,7 +153,7 @@ export function createRoom(code) {
       if (show.phase === 'lost' && time > CONFIG.screens.deathDelay) {
         stats.attempts++;
         stats.time = 0;
-        startFight(storyOf(show.fight)[0]);
+        startFight(CONFIG.fights[show.fight].mi ? show.fight : storyOf(show.fight)[0]); // four in a row is a lot
       } else if (show.phase === 'won' && time > CONFIG.screens.victoryDelay) go('lobby', { fight: story[0] });
     },
     i(member, { k, i }) {
@@ -218,7 +219,8 @@ export function createRoom(code) {
         const stages = storyOf(show.fight);
         const next = stages[stages.indexOf(show.fight) + 1];
         if (next) startStage(next);
-        else go('scene', { scene: endingOf(show.fight) });
+        else if (endingOf(show.fight)) go('scene', { scene: endingOf(show.fight) });
+        else go('won');
       } else if (world && ['fight', 'beaten', 'lost', 'won'].includes(show.phase)) stepFight();
     },
   };

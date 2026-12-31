@@ -3,7 +3,7 @@ import { ATTACKS } from './attacks.js';
 import { addStagger, living } from './combat.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
 import { clearHazards, leftovers } from './hazards.js';
-import { startleLark, staggerLarkBack } from './kj/lark.js';
+import { startleGuest, staggerGuestBack } from './guest.js';
 import { between, pickWeighted, random } from './random.js';
 
 const B = CONFIG.boss;
@@ -206,7 +206,7 @@ export function distract(world) {
 
 // An airhorn. Whatever he was up to is over, unless he is already helpless. Returns whether he heard it.
 export function startle(world, { stun, stagger }) {
-  if (world.kj) return startleLark(world, { stun, stagger });
+  if (world.kj || world.mi) return startleGuest(world, { stun, stagger });
   const { boss } = world;
   if (boss.hp <= 0 || ['kneel', 'mom', 'dead'].includes(boss.state)) return false;
   addStagger(world, stagger);
@@ -219,7 +219,7 @@ export function startle(world, { stun, stagger }) {
 
 // The end of a rush: he loses his footing and his plan, unless he is helpless already.
 export function staggerBack(world, seconds) {
-  if (world.kj) return staggerLarkBack(world, seconds);
+  if (world.kj || world.mi) return staggerGuestBack(world, seconds);
   const { boss } = world;
   if (boss.hp <= 0 || boss.stunned || ['kneel', 'mom', 'dead', 'fetch'].includes(boss.state)) return;
   clearHazards(world);

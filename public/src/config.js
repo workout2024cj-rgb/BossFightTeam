@@ -433,9 +433,134 @@ export const CONFIG = {
       name: 'Petty Officer Lark', kj: true, maxHp: 1500, healthPerExtra: 0.62, damagePerExtra: 0.15,
       weights: { close: { tackle: 3, pushups: 3, rifle: 1.5, grenades: 2, shark: 3 }, far: { rifle: 3, grenades: 2, shark: 3.5, tackle: 1.5, pushups: 1.5 } },
     },
+    donkey: {
+      name: 'Mi-Cuh the Donkey', mi: true, maxHp: 2850, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { backkick: 4, stampede: 2.5, heehaw: 2.5, sit: 2 }, far: { stampede: 4, bales: 4, heehaw: 2, sit: 1.6 } },
+    },
+    wheel: {
+      name: 'Mi-Cuh, Onewheeler', mi: true, maxHp: 1800, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { kickflip: 4, grind: 2.5, ollie: 3 }, far: { kickflip: 4, grind: 3.5, ollie: 2.5 } },
+    },
+    couple: {
+      name: 'Mi-Cuh & Girlfriend', mi: true, maxHp: 2950, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { both: 4, leash: 3, fetch: 2.5, shoes: 1.5 }, far: { fetch: 4, leash: 2.5, shoes: 3, both: 2.5 } },
+    },
+    recital: {
+      name: 'Mi-Cuh, Prima Ballerina', mi: true, maxHp: 1700, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { phrase: 5, beam: 3, pirouette: 2.5, glide: 1.5, tap: 1.5 }, far: { phrase: 5, beam: 3, pirouette: 2.5, glide: 2, tap: 1.5 } },
+    },
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
   kjStory: ['lord', 'juggler', 'seal'], // KJ Lark's
+
+  miStory: ['donkey', 'wheel', 'couple', 'recital'], // Mi-Cuh's
+
+  // Mi-Cuh. See docs/mi-cuh.md
+  mi: {
+    pause: [0.25, 0.65],
+    freshness: { perAttack: 0.4, max: 1.6 },
+    enragedBelow: 0.45,
+
+    // The donkey
+    carrot: { after: 0.7, pickup: 14, air: 0.5, eat: 2.8, clear: 60 }, // walk over it to throw it at him
+    slide: { speed: 330, drag: 0.93, wallStun: 1.9, stun: 0.9, damage: 30 }, // when a kick is parried
+    stuck: 2.9, // head first in the barn wall
+
+    // The Onewheel
+    battery: { max: 100, idle: 2.2, low: 30, crash: 3.6 },
+    cruise: { speed: 118, turn: 2.6, near: 74 }, // he never stops rolling
+    backflip: { below: 0.4, up: 0.95, air: 1.25, down: 3.4, height: 74, rings: 2, gap: 0.55 },
+    spark: { life: 3.4, halfWidth: 8, damage: 13 },
+
+    // The two of them
+    leashLength: 118,
+    gf: { hurtRadius: 10, speed: 82, share: 0.8, keep: 74 }, // `share` of a hit on her that counts
+    posts: [{ x: 156, y: 150 }, { x: 324, y: 150 }],
+    post: { radius: 7, bent: 11 }, // seconds until a bent one stands up again
+    tangled: 3.8,
+    jealous: { after: 260, time: 6, speed: 1.22 }, // damage to only one of them until the other has had enough
+    praise: { time: 5, speed: 1.15 }, // good boy
+    mope: 0.85, // bad boy
+    argue: { below: 0.25, time: 9, hits: 7 },
+
+    // The recital
+    encore: { health: 90, bow: 5.5, again: 60, dance: ['tap', 'glide', 'phrase', 'beam'] },
+    box: { x: 62, y: 54 }, // her seat, in the picture of the theater
+    roses: { every: [6, 9.5], bombChance: 0.55, air: 0.8, fuse: 0.9, radius: 26, damage: 18, life: 7 },
+
+    shots: {
+      bale: { radius: 9, speed: 200, damage: 20, life: 4, parryable: true, hitDamage: 42, hitStagger: 15 },
+      shoe: { radius: 6, speed: 215, damage: 13, life: 4, parryable: true, hitDamage: 34, hitStagger: 12 },
+      sequin: { radius: 4, speed: 78, damage: 10, life: 6, parryable: false, hitDamage: 0, hitStagger: 0 },
+    },
+    reflectSpeed: 340,
+
+    attacks: {
+      // The donkey's
+      backkick: {
+        label: 'Back Kick', color: 'orange',
+        windup: 0.72, nextWindup: 0.5, heldWindup: 0.92, heldChance: 0.4, kicks: 2, enragedKicks: 3,
+        active: 0.09, damage: 27, stagger: 22, range: 68, halfAngle: 0.85, lock: 0.16, turnSpeed: 7, stepSpeed: 84, punish: 0.8,
+      },
+      stampede: {
+        label: 'Stampede', color: 'red',
+        windup: 0.95, nextWindup: 0.6, lock: 0.3, speed: 345, halfWidth: 15, damage: 34, runs: 1, enragedRuns: 2, bump: 1.1,
+      },
+      // HEE is a lie. HAW is not.
+      heehaw: { label: 'Hee-Haw', color: 'red', windup: 0.7, beat: 0.52, most: 3, haw: 0.46, haws: 1, enragedHaws: 2, punish: 1.1 },
+      bales: { label: 'Hay Bales', color: 'orange', windup: 0.75, count: 3, enragedCount: 4, every: 0.5, lock: 0.16, punish: 0.9 },
+      // Nope. Not moving.
+      sit: { label: 'Stubborn', color: 'green', windup: 6, turnSpeed: 1.5, behind: 1.5, offence: 150, stun: 2, heal: 70, guard: 1.45 },
+
+      // The Onewheel's
+      kickflip: {
+        label: 'Kickflip', color: 'orange', battery: 16,
+        windup: 0.72, nextWindup: 0.46, lock: 0.2, speed: 350, length: 190, halfWidth: 13, damage: 20, stagger: 14, passes: 2, enragedPasses: 3, drain: 26, stun: 1.1, punish: 0.35,
+      },
+      grind: {
+        label: 'Grind', color: 'red', battery: 24,
+        windup: 0.82, nextWindup: 0.56, lock: 0.28, speed: 380, halfWidth: 13, damage: 26, runs: 2, enragedRuns: 3, punish: 0.4,
+      },
+      ollie: {
+        label: 'Ollie', color: 'red', battery: 18,
+        windup: 0.8, nextWindup: 0.6, lock: 0.26, air: 0.3, radius: 30, damage: 24, hops: 2, enragedHops: 3, punish: 0.45,
+      },
+
+      // Theirs
+      fetch: {
+        label: 'Fetch', color: 'orange',
+        windup: 0.9, lock: 0.22, speed: 400, back: 330, wait: 0.42, halfWidth: 13, damage: 22, crash: 2.4, crashDamage: 60, throws: 1, enragedThrows: 2, nextWindup: 0.6, punish: 1.1,
+      },
+      leash: {
+        label: 'Leash', color: 'red',
+        windup: 0.95, spin: 2.7, turns: 1, enragedTurns: 1.6, halfWidth: 4, body: 13, damage: 22, punish: 1.2,
+      },
+      // One of each colour, half a beat apart
+      both: {
+        label: 'Couple Goals', color: 'orange',
+        windup: 0.85, nextWindup: 0.75, gap: 0.44, active: 0.09, range: 58, halfAngle: 1.1, stepSpeed: 92, lock: 0.14, damage: 20, stagger: 24,
+        purse: { radius: 32, damage: 22, lock: 0.42 }, rounds: 2, enragedRounds: 3, punish: 1,
+      },
+      shoes: { label: 'Shoes', color: 'orange', windup: 0.7, count: 4, enragedCount: 6, every: 0.36, lock: 0.12, punish: 0.9 },
+
+      // The ballerina's
+      phrase: {
+        label: 'Dance Phrase', color: 'orange', // each step has a colour of its own
+        windup: 0.5, show: 0.42, steps: 3, enragedSteps: 4, ready: 0.4,
+        step: 0.72, enragedStep: 0.64, lock: 0.24, active: 0.08, radius: 40, damage: 21, stagger: 20, punish: 1.3,
+      },
+      beam: {
+        label: 'The Shine', color: 'orange',
+        windup: 1.05, spin: 1.55, sweep: 2.6, halfWidth: 6, length: 420, damage: 20, passes: 1, enragedPasses: 2, nextWindup: 0.45, blind: 2.4, stagger: 30, punish: 1.1,
+      },
+      pirouette: {
+        label: 'Pirouette', color: 'red',
+        windup: 0.9, time: 3.4, pull: 46, radius: 24, damage: 18, every: 0.2, arms: 2, enragedArms: 3, turn: 0.42, dizzy: 1.9,
+      },
+      glide: { label: 'Grand Jete', color: 'red', windup: 0.8, nextWindup: 0.52, lock: 0.27, speed: 390, halfWidth: 13, damage: 24, runs: 2, enragedRuns: 3, punish: 0.9 },
+      tap: { label: 'Tap Dance', color: 'red', windup: 0.7, beat: 0.42, most: 2, haw: 0.6, haws: 2, enragedHaws: 3, punish: 1 },
+    },
+  },
 
   // KJ Lark. See docs/kj-lark.md
   kj: {
@@ -614,6 +739,11 @@ export const CONFIG = {
     // KJ's songs play from their first second, then only their loud parts go round
     lord: { file: 'tavern-phonk.mp3', start: 0, loop: [[32.977, 61.713], [76.081, 90.449], [97.633, 104.817]], beat: 0.449 },
     juggler: { file: 'carnivel-de-ferro.mp3', start: 0, loop: [[21.464, 46.272], [63.992, 92.344]], beat: 0.443 },
+    // Mi-Cuh borrows songs from the others until he has his own
+    donkey: { file: 'tavern-phonk.mp3', start: 32.977, loop: [[32.977, 61.713], [76.081, 90.449], [97.633, 104.817]], beat: 0.449 },
+    wheel: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
+    couple: { file: 'brazilian-phonk.mp3', start: 58.88, loop: [[59.5385, 78], [7.8462, 37.3846]], beat: 0.46154 },
+    recital: { file: 'gym-gr0za.mp3', start: 8, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
     seal: { file: 'boss-fight-cleared.mp3', start: 0, loop: [[54.14, 61.58], [69.02, 76.46], [85.76, 93.2], [109.94, 128.54], [132.26, 139.7]], beat: 0.465 },
   },
 
@@ -621,8 +751,8 @@ export const CONFIG = {
 };
 
 // The story a stage belongs to
-export const storyOf = (fight) => (CONFIG.kjStory.includes(fight) ? CONFIG.kjStory : CONFIG.story);
-export const STAGES = [...CONFIG.story, ...CONFIG.kjStory];
+export const storyOf = (fight) => [CONFIG.kjStory, CONFIG.miStory].find((stages) => stages.includes(fight)) ?? CONFIG.story;
+export const STAGES = [...CONFIG.story, ...CONFIG.kjStory, ...CONFIG.miStory];
 
 export const TICK = 1 / CONFIG.sim.tickRate;
 export const toTicks = (seconds) => Math.round(seconds * CONFIG.sim.tickRate);

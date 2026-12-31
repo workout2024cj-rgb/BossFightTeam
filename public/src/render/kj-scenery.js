@@ -81,4 +81,6 @@ function hitHere(ctx, clock) {
     rect(ctx, x, wy + 10 - (4 - i), 1, (4 - i) * 2 + 1, OUTLINE); if (i < 3) rect(ctx, x, wy + 10 - (3 - i), 1, (3 - i) * 2 + 1, '#ffd36b');
   }
 }
+// Everyone but Christian
+export const isGuest = (fight) => isKj(fight) || Boolean(CONFIG.fights[fight].mi);
 export const isKj = (fight) => Boolean(CONFIG.fights[fight].kj);

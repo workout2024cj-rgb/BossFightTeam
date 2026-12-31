@@ -7,6 +7,8 @@ const SPEAKER = {
   boss: { name: 'Christian', color: '#ff8ab0' },
   mom: { name: "Christian's mom", color: '#ffd36b' },
   kj: { name: 'KJ Lark', color: '#ffb347' },
+  micah: { name: 'Mi-Cuh', color: '#ffcf7a' },
+  girlfriend: { name: 'Girlfriend', color: '#ff8aa4' },
   santa: { name: 'Santa', color: '#ff6b76' },
 };
 

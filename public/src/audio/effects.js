@@ -14,15 +14,16 @@ const RINGS = {
   lord: [['wood_crack', 1], ['thud', 1]],
   juggler: [['drum_deep', 1.1]],
   seal: [['soft', 1.1], ['thud', 0.9]],
+  donkey: [['thud', 1]], wheel: [['slam', 0.8]], couple: [['drum_deep', 1]], recital: [['wood_crack', 0.9], ['thud', 0.8]],
 };
 const LANDINGS = {
   chud: [['leather', 0.9, 0.8], ['cloth_2', 0.5, 0.8]],
   alpha: [[['plate_1', 'plate_2'], 0.9], ['soft', 0.8]],
   wolf: [['soft', 1.1]],
   bestie: [[['dishes', 'smash'], 0.7], ['splash', 0.4, 1.2]],
-  lord: [], juggler: [], seal: [], // nothing falls on them
+  lord: [], juggler: [], seal: [], donkey: [], wheel: [], couple: [], recital: [], // nothing falls on them
 };
-const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2', lord: 'skid', juggler: 'skid', seal: 'skid' };
+const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2', lord: 'skid', juggler: 'skid', seal: 'skid', donkey: 'skid', wheel: 'skid', couple: 'skid', recital: 'skid' };
 const BALLS = ['pop_1', 'pop_2'];
 const GEL = ['squish_1', 'squish_2'];
 // C major, one key each
@@ -157,6 +158,51 @@ export const EFFECTS = {
   gelHit: () => [[GEL, 0.8]],
   gelEmpty: () => [['click', 0.6], ['click', 0.5, 1, 0.1]],
   swordBounces: () => [['clang', 0.6, 1.3], ['spring', 0.4]],
+
+  // Mi-Cuh. A creaking door is the closest anyone came to a donkey.
+  hee: () => [['creak_2', 1.2, 1.7], ['breath', 0.7, 1.4]],
+  haw: () => [['creak_1', 1.3, 0.75], ['trumpet', 0.7, 0.55], ['boom', 0.7]],
+  gallop: () => [0, 0.1, 0.2, 0.34, 0.44, 0.54].map((at, i) => ['bonk', 0.45, 0.7 + (i % 3) * 0.1, at]),
+  barnStuck: () => [['wood_crack', 1.2, 0.8], ['slam', 1], ['smash', 0.5, 0.8, 0.1], ['boing', 0.6, 1, 0.4]],
+  kickedAway: () => [['skid', 1], ['spring', 0.6, 0.9]],
+  blocked: () => [['bonk', 0.6, 1.3], ['clang', 0.35, 1.4]],
+  stoodUp: () => [['slap', 0.9], ['creak_2', 1, 1.5, 0.1]],
+  napped: () => [['breath', 1, 0.7], ['chime', 0.4, 0.8]],
+  carrotThrown: () => [['whoosh_1', 0.8], ['pop_1', 0.5]],
+  carrotEaten: () => [0, 0.3, 0.6, 0.9].map((at) => ['twig', 1, 1.2, at]),
+  miThrow: ({ kind }) => (kind === 'sequin' ? [['chime', 0.16, 1.9]] : [['whoosh_2', 0.7, 1.1], ['cloth_2', 0.5]]),
+  miReflect: () => [['whoosh_3', 0.7, 1.3], ['spring', 0.4, 1.2]],
+  miShotHit: () => [['bonk', 1], [PUNCHES, 0.7]],
+  miShotLand: ({ kind }) => (kind === 'sequin' ? [] : [['soft', 0.7, 1.2]]),
+  trick: ({ name }) => (name === 'kickflip' ? [['wood_crack', 0.6, 1.5], ['whoosh_big', 0.8, 1.2]] : [['skid', 1, name === 'glide' ? 1.5 : 1.1], ['spray', 0.6, 0.8]]),
+  ollieLand: () => [['slam', 0.8, 1.2], ['metal_hit', 0.4, 0.8]],
+  lowBattery: () => [['bell', 0.5, 1.8], ['bell', 0.5, 1.4, 0.18]],
+  nosedive: () => [['slide_down', 0.8], ['smash', 0.9, 1, 0.25], ['armor_fall', 0.5, 1.2, 0.3], ['boing', 0.5, 0.8, 0.5]],
+  charged: () => [['light_on', 0.7, 1.3], ['bell', 0.4, 2, 0.1]],
+  backflip: () => [['drumroll', 1], ['whoosh_big', 1, 0.7, 0.95]],
+  flipLanding: () => [['blast', 1], ['slam', 1, 0.7], ['rubble', 0.8]],
+  gfThrow: () => [['whoosh_big', 1.1, 0.9], ['slap', 0.6]],
+  gfYank: () => [['spring', 0.8, 1.3], ['whoosh_big', 0.8, 1.4]],
+  leashSpin: () => [['whoosh_big', 1, 0.6], ['skid', 0.6, 0.8]],
+  purseSlam: () => [['leather', 1.2, 0.8], ['slam', 0.7, 1.2], ['metal_hit', 0.4, 1.4]],
+  tangled: () => [['spring', 1, 0.7], ['clang', 0.8, 0.7], ['boing', 0.7, 1, 0.2]],
+  coupleCrash: () => [['bonk', 1.2], [BIG_PUNCHES, 0.9], ['slap', 0.8, 1, 0.1]],
+  jealous: () => [['thunder', 0.4, 1.4], ['drum_deep', 0.8]],
+  goodBoy: () => [['chime', 0.5, 1.4], ['bark_2', 0.5, 1, 0.12]],
+  scold: () => [['slap', 0.5, 1.2], ['slide_down', 0.4, 1.3]],
+  argue: () => [['smash', 0.8], ['crickets', 0.4, 1, 0.5]],
+  interrupted: () => [['skid', 1], ['thunder', 0.7]],
+  gfRose: () => [['whoosh_1', 0.5, 1.4]],
+  roseBoom: () => [['blast', 0.8, 1.2]],
+  score: () => [['bell', 0.5, 1.3], ['click', 0.4, 1, 0.08]],
+  pose: ({ step }) => (step === 'parry' ? [['bell', 0.8]] : [['drum', 0.9]]),
+  danceStep: () => [['whoosh_big', 0.7, 1.3], ['wood_crack', 0.5, 1.3]],
+  beamOn: () => [['light_on', 1.1], ['blade_draw', 0.7, 0.7]],
+  blinded: () => [['camera', 0.8], ['clang_bright', 0.8, 1.2], ['slide_down', 0.5, 1, 0.2]],
+  spinStart: () => [['whoosh_big', 1, 0.7], ['wind', 0.8]],
+  dizzy: () => [['slide_down', 0.5, 0.8], ['boing', 0.4, 0.9, 0.2]],
+  recitalEncore: () => [['spring', 0.4, 0.6], ['drumroll', 1, 1, 0.2], ['applause', 1, 1, 0.8]],
+  takesABow: () => [['applause', 0.8], ['breath', 0.8]],
 
   // Cutscenes and menus
   nightWind: () => [['wind', 0.8]],

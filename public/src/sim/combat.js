@@ -4,6 +4,7 @@ import { CONFIG, toTicks } from '../config.js';
 import { addHype } from './crowd.js';
 import { angleTo, clamp, touches } from './geometry.js';
 import { swordHitsProps } from './kj/sword.js';
+import { blocks, swordHitsMi } from './micah/sword.js';
 import { startSlow } from './rush.js';
 import { addStyle, styleDamage } from './style.js';
 
@@ -33,7 +34,7 @@ export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(
 
 // Can a sword get at him? Not while he digs, nor (KJ) up on his balcony, in the air, in armour or in the middle of a grand entrance.
 export const outOfReach = (boss) =>
-  Boolean(boss.under || boss.perched || boss.armored || boss.air > 0) || boss.state === 'santa' || boss.state === 'mount';
+  Boolean(boss.under || boss.perched || boss.armored || boss.air > 0 || boss.encore) || boss.state === 'santa' || boss.state === 'mount';
 
 // Not while he is dead or being yelled at, either.
 const canBeHit = (boss) => !isBeaten(boss) && boss.state !== 'mom' && !outOfReach(boss) && boss.hp > 0;
@@ -58,11 +59,11 @@ export function addDrama(world, amount) {
 }
 
 // No use staggering him now
-const HELPLESS = ['kneel', 'mom', 'santa', 'fall', 'downed', 'climb', 'mount'];
+const HELPLESS = ['kneel', 'mom', 'santa', 'fall', 'downed', 'climb', 'mount', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake'];
 
 export function addStagger(world, amount) {
   const boss = world.boss;
-  if (!boss || HELPLESS.includes(boss.state) || boss.perched || isBeaten(boss)) return;
+  if (!boss || HELPLESS.includes(boss.state) || boss.perched || boss.encore || isBeaten(boss)) return;
   boss.sinceHit = 0;
   boss.stagger = Math.min(B.stagger.max, boss.stagger + amount / world.toughness);
 }
@@ -182,11 +183,13 @@ export function swordHits(world, p, swing, shape) {
     freeze(world, CONFIG.hitStop.light);
   }
   if (world.kj) swordHitsProps(world, p, swing, shape);
+  if (world.mi) swordHitsMi(world, p, swing, shape);
   if (!boss || !canBeHit(boss) || swing.done.includes('boss')) return;
   if (!touches(shape, boss.x, boss.y, B.hurtRadius)) return;
   swing.done.push('boss');
+  if (world.mi && blocks(world, p, swing)) return;
 
-  const critical = swing.heavy && ['kneel', 'downed'].includes(boss.state) && boss.criticalReady;
+  const critical = swing.heavy && ['kneel', 'downed', 'crashed', 'tangled', 'bow'].includes(boss.state) && boss.criticalReady;
   if (critical) boss.criticalReady = false;
   const damage = Math.round((critical ? B.stagger.criticalDamage : swing.damage) * styleDamage(p));
   boss.hp = Math.max(0, boss.hp - damage);

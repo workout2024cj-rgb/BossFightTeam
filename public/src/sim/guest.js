@@ -1,29 +1,42 @@
-// KJ Lark's rules, shared by his three fights. What only one of them does is in lord.js, juggler.js and
-// seal.js: each has `enter`, `phase` (is it time for something new?),
-// `weights` (which attacks he can choose now), `attacks` and `states` of its own.
+// The rules of a guest: KJ Lark and Mi-Cuh, shared by all their fights. What only one fight does is in its own
+// file, in kj/ or micah/. Each has `enter`, `phase` (is it time for something new?), `weights` (which attacks he
+// can choose now), `attacks` and `states` of its own, and may have `after`, which can change how an attack ends.
 
-import { CONFIG, TICK } from '../../config.js';
-import { bossSpeed } from '../boss.js';
-import { addStagger } from '../combat.js';
-import { angleTo, distance, keepInArena } from '../geometry.js';
-import { clearHazards } from '../hazards.js';
-import { between, pickWeighted, random } from '../random.js';
-import { endSlow } from '../rush.js';
-import { juggler } from './juggler.js';
-import { lord } from './lord.js';
-import { seal } from './seal.js';
-import { flop } from './shark.js';
+import { CONFIG, TICK } from '../config.js';
+import { bossSpeed } from './boss.js';
+import { addStagger } from './combat.js';
+import { angleTo, distance, keepInArena } from './geometry.js';
+import { clearHazards } from './hazards.js';
+import { between, pickWeighted, random } from './random.js';
+import { endSlow } from './rush.js';
+import { juggler } from './kj/juggler.js';
+import { lord } from './kj/lord.js';
+import { seal } from './kj/seal.js';
+import { flop } from './kj/shark.js';
+import { couple } from './micah/couple.js';
+import { donkey } from './micah/donkey.js';
+import { recital } from './micah/recital.js';
+import { wheel } from './micah/wheel.js';
+import { noMess } from './micah/hazards.js';
 
 const K = CONFIG.kj;
 const B = CONFIG.boss;
-const formOf = (world) => ({ lord, juggler, seal })[world.fight];
+const FORMS = () => ({ lord, juggler, seal, donkey, wheel, couple, recital });
+const formOf = (world) => FORMS()[world.fight];
+const rulesOf = (world) => (world.mi ? CONFIG.mi : K);
 
 // These run in real time, however angry he is.
-const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount'];
+const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount', 'slide', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake'];
 
 const nothingAbout = () => ({ minions: [], shots: [], cannons: [], grenades: [], shark: null, keys: [] });
 
-export function enterLark(world) {
+export function enterGuest(world) {
+  if (CONFIG.fights[world.fight].mi) {
+    world.mi = { ...noMess(), carrot: null, gf: null, posts: [] };
+    Object.assign(world.boss, { perched: false, air: 0, encore: null });
+    formOf(world).enter?.(world, world.boss);
+    return;
+  }
   world.kj = {
     wall: null, gels: [], blasters: [], ...nothingAbout(),
     minionWait: 0, // seconds until one of them may attack
@@ -35,8 +48,12 @@ export function enterLark(world) {
 }
 
 // Everything that could still hurt someone
-export function clearLark(world) {
+export function clearGuest(world) {
   clearHazards(world);
+  if (world.mi) {
+    Object.assign(world.mi, noMess());
+    return;
+  }
   const { shark, minions } = world.kj;
   Object.assign(world.kj, nothingAbout(), { minions, shark });
   if (shark && !shark.by && ['warn', 'charge'].includes(shark.state)) flop(world, shark);
@@ -49,11 +66,11 @@ export function setState(boss, state, extra) {
 
 // Something bigger than bullet time is happening.
 export function interrupt(world) {
-  clearLark(world);
+  clearGuest(world);
   if (world.slowTicks > 0) endSlow(world);
 }
 
-export function stepLark(world, target) {
+export function stepGuest(world, target) {
   const { boss } = world;
   const form = formOf(world);
   if (boss.state === 'dead') return;
@@ -83,14 +100,12 @@ export function stepLark(world, target) {
 function collapse(world, boss) {
   setState(boss, 'dead', { stagger: 0, drama: 0, divaTime: 0, enraged: true, perched: false, piano: false, armored: false, air: 0, chained: false });
   interrupt(world);
-  world.kj.minions = [];
-  world.kj.blasters = [];
-  world.kj.gels = [];
+  if (world.kj) Object.assign(world.kj, { minions: [], blasters: [], gels: [] });
   world.events.push({ type: 'victory', x: boss.x, y: boss.y });
 }
 
 function kneel(world, boss) {
-  clearLark(world);
+  clearGuest(world);
   setState(boss, 'kneel', { criticalReady: true, stagger: 0, chained: false, armored: false });
   world.events.push({ type: 'staggered', x: boss.x, y: boss.y });
   if (boss.stilts) world.events.push({ type: 'timber', x: boss.x, y: boss.y, angle: boss.facing });
@@ -115,8 +130,12 @@ const STATES = {
     const a = boss.attack;
     a.time += dt;
     boss.facing = a.angle ?? angleTo(boss, target);
-    const end = formOf(world).attacks[a.name].step(world, boss, target, dt);
+    const form = formOf(world);
+    let end = form.attacks[a.name].step(world, boss, target, dt);
     if (!end) return;
+    if (boss.state !== 'attack') return; // it became something bigger
+    end = form.after?.(world, boss, end) ?? end;
+    if (boss.state !== 'attack') return;
     const chained = boss.enraged && !boss.perched && !boss.chained && !end.stunned;
     setState(boss, 'recover', { wait: chained ? Math.min(B.chainPause, end.recover) : end.recover, stunned: Boolean(end.stunned), chained });
   },
@@ -134,7 +153,7 @@ const STATES = {
   taunt(world, boss) { rest(world, boss); },
 };
 
-export function rest(world, boss, pause = K.pause) {
+export function rest(world, boss, pause = rulesOf(world).pause) {
   setState(boss, boss.perched ? 'perch' : 'stalk', { wait: between(world, pause), chained: false });
   boss.strafe = random(world) < 0.5 ? -1 : 1;
   boss.targetId = null;
@@ -147,6 +166,7 @@ export function walk(boss, angle, step) {
 
 export function chooseAttack(world, boss, target) {
   const form = formOf(world);
+  if (boss.encore?.length) return startAttack(world, boss, target, boss.encore.shift());
   const weights = form.weights(world, boss, target);
   const forced = world.cheats.nextAttack;
   if (forced in weights) world.cheats.nextAttack = null;
@@ -154,7 +174,7 @@ export function chooseAttack(world, boss, target) {
     if (Object.keys(weights).length > 1) delete weights[boss.lastAttack];
     for (const name of Object.keys(weights)) {
       const age = name in boss.usedAt ? boss.attackCount - boss.usedAt[name] + 1 : Infinity;
-      weights[name] *= Math.min(K.freshness.max, age * K.freshness.perAttack);
+      weights[name] *= Math.min(rulesOf(world).freshness.max, age * rulesOf(world).freshness.perAttack);
     }
   }
   const name = forced in weights ? forced : pickWeighted(world, weights);
@@ -163,10 +183,10 @@ export function chooseAttack(world, boss, target) {
   startAttack(world, boss, target, name);
 }
 
-export const byDistance = (world, boss, target) => {
+export function byDistance(world, boss, target) {
   const { close, far } = CONFIG.fights[world.fight].weights;
   return { ...(distance(boss, target) < B.closeRange ? close : far) };
-};
+}
 
 export function startAttack(world, boss, target, name) {
   const { chained } = boss;
@@ -174,26 +194,26 @@ export function startAttack(world, boss, target, name) {
   boss.lastAttack = name;
   boss.usedAt[name] = ++boss.attackCount;
   boss.attack = { name, time: 0, ...formOf(world).attacks[name].start(world, boss, target) };
-  world.events.push({ type: 'attack', name, x: boss.x, y: boss.y, color: K.attacks[name].color });
+  world.events.push({ type: 'attack', name, x: boss.x, y: boss.y, color: rulesOf(world).attacks[name].color });
 }
 
 // An airhorn. Returns whether he heard it.
-export function startleLark(world, { stun, stagger }) {
+export function startleGuest(world, { stun, stagger }) {
   const { boss } = world;
-  if (boss.hp <= 0 || boss.air || [...TIMED, 'dead'].includes(boss.state)) return false;
+  if (boss.hp <= 0 || boss.encore || boss.air || [...TIMED, 'dead'].includes(boss.state)) return false;
   const form = formOf(world);
   if (form.startle?.(world, boss)) return true;
   addStagger(world, stagger);
   if (boss.stunned) return true;
-  clearLark(world);
+  clearGuest(world);
   setState(boss, 'recover', { wait: stun, stunned: true, chained: false });
   return true;
 }
 
 // The end of a rush
-export function staggerLarkBack(world, seconds) {
+export function staggerGuestBack(world, seconds) {
   const { boss } = world;
-  if (boss.hp <= 0 || boss.stunned || boss.perched || boss.air || [...TIMED, 'dead'].includes(boss.state)) return;
-  clearLark(world);
+  if (boss.hp <= 0 || boss.encore || boss.stunned || boss.perched || boss.air || [...TIMED, 'dead'].includes(boss.state)) return;
+  clearGuest(world);
   setState(boss, 'recover', { wait: seconds, stunned: true, chained: false });
 }

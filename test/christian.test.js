@@ -73,7 +73,7 @@ test('cutscene lines fit between each other and before the end', () => {
 });
 
 test('the scenes lead through every stage, and each starts the song of the next', () => {
-  for (const stage of STAGES) {
+  for (const stage of STAGES.filter((name) => INTO[name])) {
     const scene = SCENES[INTO[stage]];
     assert.equal(scene.into, stage);
     assert.ok(scene.cues.some((c) => c.track === stage && c.at <= scene.music));
@@ -87,7 +87,7 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
-  for (const { who, clip, text } of spoken) if (text) assert.ok(clip ? ['boss', 'mom'].includes(who) : ['kj', 'santa'].includes(who), `${text} is said by someone with a voice`);
+  for (const { who, clip, text } of spoken) if (text) assert.ok(clip ? ['boss', 'mom'].includes(who) : ['kj', 'santa', 'micah', 'girlfriend'].includes(who), `${text} is said by someone with a voice`);
   const shouts = Object.values(C.attacks).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const stage of STAGES) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);

@@ -5,7 +5,7 @@ import { spawnRing } from '../attacks.js';
 import { hitPlayers, inTurn, living } from '../combat.js';
 import { angleDiff, angleTo, clamp, distance } from '../geometry.js';
 import { between, random } from '../random.js';
-import { byDistance, interrupt, rest, setState, walk } from './lark.js';
+import { byDistance, interrupt, rest, setState, walk } from '../guest.js';
 import { spawnMinion } from './minions.js';
 import { kickArc, stompSpot, sweepArc } from './shapes.js';
 import { fireShot } from './shots.js';

@@ -3,6 +3,7 @@
 
 import { CONFIG } from '../config.js';
 import { KJ_AIR, KJ_WALLS } from './kj-ambience.js';
+import { MI_AIR, MI_WALLS } from './micah-ambience.js';
 import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 
 const { width } = CONFIG.screen;
@@ -34,6 +35,7 @@ const spot = (ctx, art, x, y, alpha = 1) => {
 
 const WALLS = {
   ...KJ_WALLS,
+  ...MI_WALLS,
 
   chud(ctx, t) {
     // Three screens: a game, a chat, and a video about someone else playing the game
@@ -122,6 +124,7 @@ const WALLS = {
 
 const AIR = {
   ...KJ_AIR,
+  ...MI_AIR,
 
   // Dust in the light from the stairs
   chud(ctx, t) {

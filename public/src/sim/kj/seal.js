@@ -6,7 +6,7 @@ import { hitPlayers, inTurn } from '../combat.js';
 import { angleTo, clamp, distance, wallDistance } from '../geometry.js';
 import { random } from '../random.js';
 import { throwAt } from './grenades.js';
-import { byDistance, rest } from './lark.js';
+import { byDistance, rest } from '../guest.js';
 import { aimShark, callShark, flop, launchShark } from './shark.js';
 import { fireShot } from './shots.js';
 

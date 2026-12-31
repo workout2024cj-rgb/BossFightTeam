@@ -8,7 +8,8 @@ import { noHazards, stepHazards } from './hazards.js';
 import { cleanInput } from './input-message.js';
 import { stepGels } from './kj/gel.js';
 import { stepLarkHazards } from './kj/hazards.js';
-import { enterLark, stepLark } from './kj/lark.js';
+import { enterGuest, stepGuest } from './guest.js';
+import { stepMess } from './micah/hazards.js';
 import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { stepSlow } from './rush.js';
@@ -35,7 +36,8 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     pounceIn: 0,
     ...noHazards(),
     ball: null, // the werewolf's tennis ball
-    kj: null, // everything that is only in KJ Lark's fights, see kj/lark.js
+    kj: null, // everything that is only in KJ Lark's fights, see guest.js and docs/kj-lark.md
+    mi: null, // the same for Mi-Cuh's, see docs/mi-cuh.md
     roses: [], // thrown by the crowd, picked up by players
     item: null, // { kind, x, y, time, life } on the floor
     itemIn: 0, // seconds until the next one
@@ -44,7 +46,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
-  if (boss && CONFIG.fights[fight].kj) enterLark(world);
+  if (boss && (CONFIG.fights[fight].kj || CONFIG.fights[fight].mi)) enterGuest(world);
   world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
@@ -70,13 +72,14 @@ export function step(world, inputs) {
 
   if (!stepSlow(world)) {
     const target = chooseTarget(world);
-    if (world.kj) stepLark(world, target);
+    if (world.kj || world.mi) stepGuest(world, target);
     else {
       stepBoss(world, target);
       stepCats(world, target);
     }
     if (isScene(world.boss)) return;
     if (world.kj) stepLarkHazards(world);
+    if (world.mi) stepMess(world);
     stepHazards(world);
     stepRoses(world);
     stepBall(world);
@@ -130,7 +133,7 @@ export function removePlayer(world, id) {
 // Players can't stand inside him, but they can roll through him.
 function separate({ boss, players }) {
   if (boss.state === 'dead' || boss.under || boss.perched || boss.air > 0) return;
-  if (boss.attack?.phase === 'active' && ['entrance', 'pounce', 'ride', 'tackle'].includes(boss.attack.name)) return;
+  if (boss.attack?.phase === 'active' && ['entrance', 'pounce', 'ride', 'tackle', 'stampede', 'kickflip', 'grind', 'glide', 'fetch', 'phrase', 'leash'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);

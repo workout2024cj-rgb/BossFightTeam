@@ -6,12 +6,13 @@ import { CONFIG } from './config.js';
 import { KJ_SCENES } from './kj-scenes.js';
 import { boss } from './script-parts.js';
 
+// Mi-Cuh's stages have none yet: they start right away.
 export const INTO = {
   chud: 'chudIntro', alpha: 'toAlpha', wolf: 'toWolf', bestie: 'toBestie',
   lord: 'lordIntro', juggler: 'toJuggler', seal: 'toSeal',
 };
 export const ENDINGS = ['ending', 'kjEnding'];
-export const endingOf = (fight) => (CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
+export const endingOf = (fight) => (CONFIG.fights[fight].mi ? null : CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
 
 // A moment some beats of a stage's song before `time`
 const beatsBefore = (time, stage, beats) => Math.round((time - beats * CONFIG.music[stage].beat) * 1000) / 1000;

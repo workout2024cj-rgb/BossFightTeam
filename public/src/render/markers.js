@@ -10,6 +10,7 @@ import { pounceSpot } from '../sim/stages/wolf.js';
 import { paintNewAttacks, paintPuddles } from './attack-markers.js';
 import { ORANGE, RED, createFloorPaint, tint } from './floor-paint.js';
 import { paintKjMarkers } from './kj-markers.js';
+import { paintMiMarkers } from './micah-markers.js';
 import { swingProgress, swingSide } from './player-view.js';
 
 const { width } = CONFIG.screen;
@@ -110,6 +111,7 @@ export function createMarkers() {
       bossAreas(world, clock);
       paintNewAttacks(tools, world, clock);
       paintKjMarkers(tools, world, clock);
+      paintMiMarkers(tools, world, clock);
       const { warning } = A.sandbags;
       for (const bag of world.sandbags) area(bag, RED, bag.time / warning, { clock, left: warning - bag.time });
       for (const cat of world.cats) {

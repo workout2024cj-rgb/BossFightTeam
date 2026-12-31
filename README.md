@@ -1,6 +1,6 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Or fight KJ Lark, who has three careers: Lord Lark on his castle, the Amazing Lark in his circus, and a Navy SEAL with a shark. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
+A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Or fight KJ Lark, who has three careers: Lord Lark on his castle, the Amazing Lark in his circus, and a Navy SEAL with a shark. Or fight Mi-Cuh, the hardest of them: a donkey, a onewheeler, half of a couple and a ballerina. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
 
 ```bash
 npm install
@@ -30,7 +30,8 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `public/src/scenes.js` | Cutscene timing. The pictures are in `render/cutscenes.js` and `render/scene-*.js` |
 | `docs/game-state.md` | What the simulation tells the drawing, sound and menus |
 | `docs/kj-lark.md` | The same, for what is only in KJ Lark's fights (`sim/kj/`) |
-| `test/bot.js`, `test/kj-bot.js` | Bots that play whole fights, used to check the difficulty |
+| `docs/mi-cuh.md` | The same, for Mi-Cuh's fights (`sim/micah/`) |
+| `test/bot.js`, `test/kj-bot.js`, `test/micah-bot.js` | Bots that play whole fights, used to check the difficulty |
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
 Nothing in `sim/` reads the keyboard, the clock or the screen.

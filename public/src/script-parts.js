@@ -9,6 +9,8 @@ export const boss = (clip, text) => ({ who: 'boss', clip, text });
 const unspoken = (who) => (text, seconds = 0.8 + text.length * 0.05) => ({ who, text, seconds });
 export const kj = unspoken('kj');
 export const santa = unspoken('santa');
+export const micah = unspoken('micah');
+export const girlfriend = unspoken('girlfriend');
 // Nobody says anything, and it is awkward
 export const silence = (seconds) => ({ seconds });
 export const hit = (e) => e.type === 'bossHit';

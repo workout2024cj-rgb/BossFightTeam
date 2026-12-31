@@ -16,13 +16,14 @@ const CHANCE = { parry: 0.45, hurt: 0.6, catDeath: 0.6, healed: 0.7 };
 const URGENT = new Set(['enraged', 'victory', 'death', 'staggered', 'critical']);
 
 export function createBubbles(fight) {
-  const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66 }[fight] ?? 56; // his height, and a little air
+  const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66, donkey: 74, wheel: 66, couple: 66, recital: 68 }[fight] ?? 56; // his height, and a little air
   const script = SCRIPTS[fight].LINES;
+  const hers = SCRIPTS[fight].HERS ?? {}; // what his girlfriend says about it
   let bubble = null; // { rows, length, time, life, urgent }
 
-  function say(text, urgent) {
+  function say(text, urgent, her = false) {
     if (bubble?.urgent && !urgent && bubble.time < 1.2) return;
-    bubble = { rows: wrapText(text, MAX_WIDTH), length: text.length, time: 0, life: 1.6 + text.length * 0.025, urgent };
+    bubble = { rows: wrapText(text, MAX_WIDTH), length: text.length, time: 0, life: 1.6 + text.length * 0.025, urgent, her };
   }
 
   return {
@@ -31,9 +32,11 @@ export function createBubbles(fight) {
     handle(event, talking) {
       if (talking) return;
       const type = event.type === 'bossHit' && event.critical ? 'critical' : event.type;
-      const lines = type === 'attack' ? script.attack?.[event.name] : script[type];
+      const from = (book) => (type === 'attack' ? book.attack?.[event.name] : book[type]);
+      const her = from(hers) && (!from(script) || Math.random() < 0.6);
+      const lines = from(her ? hers : script);
       if (!lines || Math.random() > (CHANCE[type] ?? 1)) return;
-      say(pick(lines), URGENT.has(type));
+      say(pick(lines), URGENT.has(type), Boolean(her));
     },
 
     step(world) {
@@ -42,8 +45,9 @@ export function createBubbles(fight) {
     },
 
     // `spot` is where he stands in the picture
-    draw(ctx, boss, spot) {
+    draw(ctx, boss, his, herSpot) {
       if (!bubble) return;
+      const spot = bubble.her && herSpot || his;
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
       let x = Math.round(spot.x - w / 2);

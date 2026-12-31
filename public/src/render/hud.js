@@ -1,5 +1,6 @@
 import { CONFIG, TICK } from '../config.js';
 import { SCRIPTS } from '../scripts.js';
+import { isGuest } from './kj-scenery.js';
 import { drawChristianPortrait } from './christian-head.js';
 import { drawFace } from './portrait.js';
 import { drawSubtitle } from './subtitles.js';
@@ -102,12 +103,12 @@ export function createHud(localId, fight) {
       else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
       if (names) drawFriends(ctx, world, names);
       if (world.boss) drawBossBars(ctx, world.boss, world.kj);
-      if (world.kj) drawHint(ctx, world, player);
+      if (world.kj || world.mi) drawHint(ctx, world, player);
       if (line) {
         bubbles.hush();
         drawSubtitle(ctx, line);
       }
-      if (world.boss) bubbles.draw(ctx, world.boss, camera.toScreen(world.boss.x, world.boss.y));
+      if (world.boss) bubbles.draw(ctx, world.boss, camera.toScreen(world.boss.x, world.boss.y), fight === 'recital' ? { x: 84, y: 54 } : world.mi?.gf && camera.toScreen(world.mi.gf.x, world.mi.gf.y));
       drawBanner(ctx);
     },
   };
@@ -162,7 +163,9 @@ export function createHud(localId, fight) {
   }
 
   function portraitFace(boss) {
-    if (boss.state === 'fetch') return 'happy';
+    if (fight === 'couple' && ['shoes', 'leash'].includes(boss.attack?.name)) return 'hers';
+    if (['tangled', 'crashed', 'downed', 'slide', 'bow'].includes(boss.state)) return 'staggered';
+    if (boss.state === 'fetch' || boss.state === 'eat') return 'happy';
     if (boss.state === 'mom') return 'crying';
     if (['kneel', 'dead', 'fall'].includes(boss.state)) return 'crying';
     if (boss.stunned || ouch > 0.06) return 'staggered';
@@ -172,7 +175,11 @@ export function createHud(localId, fight) {
   }
 
   // What to do while a sword can't reach him
-  function hintFor({ boss, kj }, player) {
+  function hintFor({ boss, kj, mi }, player) {
+    if (boss.attack?.name === 'sit' && mi.carrot) return 'He blocks the front. Get behind him, or walk over the carrot!';
+    if (boss.attack?.name === 'phrase' && boss.attack.phase === 'show') return 'Remember the steps. Orange is parry, red is dodge!';
+    if (boss.state === 'argue') return 'They are busy. Free hits!';
+    if (mi && boss.encore) return 'He can not be hurt. Survive the encore!';
     if (boss.piano) return 'Only his own balls can hurt him. Send them back!';
     if (boss.perched) return 'Send the cannonballs back, or break the wall!';
     if (boss.armored) return player?.gel ? 'Click to shoot. Fill his gel bar!' : kj.blasters.length ? 'Swords bounce off. Grab the blaster!' : hinted > 0 ? 'Swords bounce off. Use gel!' : null;
@@ -193,18 +200,18 @@ export function createHud(localId, fight) {
     const diva = boss.divaTime > 0;
     const act = boss.enraged ? 2 : 1;
     const px = 114 + (ouch > 0 ? (Math.floor(ouch * 40) % 2) * 4 - 2 : 0);
-    (CONFIG.fights[fight].kj ? drawFace : drawChristianPortrait)(ctx, px, 4, portraitFace(boss), act, fight);
+    (isGuest(fight) ? drawFace : drawChristianPortrait)(ctx, px, 4, portraitFace(boss), act, fight);
     if (ouch > 0.1) rect(ctx, px, 4, 36, 36, 'rgba(255,255,255,0.35)');
 
     const x = 158;
     const w = 220;
-    rect(ctx, 152, 0, w + 10, 41, fight === 'bestie' || kj ? 'rgba(32,18,44,0.82)' : 'rgba(12,8,18,0.6)'); // the room moves behind it
+    rect(ctx, 152, 0, w + 10, 41, fight === 'bestie' || isGuest(fight) ? 'rgba(32,18,44,0.82)' : 'rgba(12,8,18,0.6)'); // the room moves behind it
     const { name } = CONFIG.fights[fight];
     drawText(ctx, name, x + 1, 4, OUTLINE);
     drawText(ctx, name, x, 3, '#ffffff');
     drawText(ctx, words.acts[act - 1], x + w, 3, '#ff6b76', { align: 'right' });
     bar(ctx, x, 12, w, 8, boss.hp / boss.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail.value });
-    const critical = boss.state === 'kneel' && boss.criticalReady;
+    const critical = boss.criticalReady;
     const blink = critical && Math.floor(critGlow * 8) % 2 === 0;
     const wall = boss.perched && kj?.wall;
     const [label, share, color, shine] = wall ? ['Wall', wall.hp / wall.maxHp, '#8d95b0', '#d8deee']

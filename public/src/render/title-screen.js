@@ -15,6 +15,7 @@ const CONTROLS = [
 const MOOD = {
   chud: ['#3a1730', '#ff2d62'], alpha: ['#3b2a12', '#ffb52e'], wolf: ['#1a2450', '#9db4ff'], bestie: ['#5a2c50', '#ff9fcb'],
   lord: ['#4a1c26', '#ffc24a'], juggler: ['#5a1a2a', '#ff6b5e'], seal: ['#1d4a4a', '#8fe0c0'],
+  donkey: ['#5a3a20', '#ffcf7a'], wheel: ['#5a2456', '#ff9a62'], couple: ['#3a1a48', '#ff6f8a'], recital: ['#5a1430', '#ff9fd6'],
 };
 const portrait = makeCanvas(36, 36);
 const card = makeCanvas(36, 36);
@@ -37,15 +38,15 @@ export function drawTitle(ctx, t, story) {
   const late = into < 0.16 ? Math.round((0.16 - into) * 90) : 0; // slides in with a little glitch
   for (let row = 0; row < 36; row++) ctx.drawImage(portrait.canvas, 0, row, 36, 1, 287 + (late ? (row % 3 - 1) * late : 0), 16 + row * 4 + Math.round(Math.sin(t * 1.6) * 1.5), 144, 4);
 
-  for (const [text, y, color] of [['Fight', 14, '#ffffff'], [CONFIG.fights[form].kj ? 'KJ Lark' : 'Christian', 42, light]]) {
+  for (const [text, y, color] of [['Fight', 14, '#ffffff'], [CONFIG.fights[form].mi ? 'Mi-Cuh' : CONFIG.fights[form].kj ? 'KJ Lark' : 'Christian', 42, light]]) {
     const scale = text === 'Fight' ? 4 : 6;
     drawText(ctx, text, 14 + scale - 1, y + scale - 1, OUTLINE, { scale });
     drawText(ctx, text, 14, y, color, { scale });
   }
-  rect(ctx, 8, 126, 230, 101, 'rgba(12,9,20,0.6)');
+  rect(ctx, 8, 136, 230, 91, 'rgba(12,9,20,0.6)');
   CONTROLS.forEach(([key, action], i) => {
-    drawText(ctx, key, 14, 130 + i * 9, '#ffd36b');
-    drawText(ctx, action, 68, 130 + i * 9, '#e6e0f5');
+    drawText(ctx, key, 14, 138 + i * 8, '#ffd36b');
+    drawText(ctx, action, 68, 138 + i * 8, '#e6e0f5');
   });
 }
 

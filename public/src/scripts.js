@@ -6,5 +6,9 @@ import * as bestie from './bestie-lines.js';
 import * as lord from './lord-lines.js';
 import * as juggler from './juggler-lines.js';
 import * as seal from './seal-lines.js';
+import * as donkey from './donkey-lines.js';
+import * as wheel from './wheel-lines.js';
+import * as couple from './couple-lines.js';
+import * as recital from './recital-lines.js';
 
-export const SCRIPTS = { chud, alpha, wolf, bestie, lord, juggler, seal };
+export const SCRIPTS = { chud, alpha, wolf, bestie, lord, juggler, seal, donkey, wheel, couple, recital };

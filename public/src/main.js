@@ -17,7 +17,7 @@ import { createWorld, step } from './sim/world.js';
 const LOCAL_ID = 'p1';
 const attackNames = () => {
   const { close, far } = CONFIG.fights[fight].weights;
-  return Object.keys({ ...CONFIG.boss.attacks, ...CONFIG.kj.attacks }).filter((name) => name in close || name in far);
+  return Object.keys({ ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks }).filter((name) => name in close || name in far);
 };
 
 const canvas = document.getElementById('game');
@@ -71,8 +71,22 @@ function finishScene() {
     choose(into);
     return startFight(playing);
   }
+  showVictory();
+}
+
+function showVictory() {
   setMode('won');
   modeTime = CONFIG.screens.victoryDelay; // no wait: the scene was the wait
+}
+
+// After a stage: the scene that leads on, or straight there if there is none
+function goOn() {
+  const next = storyOf(fight)[storyOf(fight).indexOf(fight) + 1];
+  const scene = next ? INTO[next] : endingOf(fight);
+  if (scene) return startScene(scene);
+  if (!next) return showVictory();
+  choose(next);
+  startFight();
 }
 
 function stepScene(time = modeTime) {
@@ -126,7 +140,8 @@ function startStory(stage = story[0]) {
   Object.assign(stats, { attempts: 1, time: 0 });
   choose(stage);
   audio.stopTrack();
-  startScene(INTO[stage]);
+  if (INTO[stage]) startScene(INTO[stage]);
+  else startFight();
 }
 
 function startFight(musicPlaying = false) {
@@ -263,7 +278,7 @@ const showStory = (stages) => () => {
   choose(story[0]);
   setMode('title');
 };
-Object.assign(ACTIONS, { 'story:christian': showStory(CONFIG.story), 'story:kj': showStory(CONFIG.kjStory) });
+Object.assign(ACTIONS, { 'story:christian': showStory(CONFIG.story), 'story:kj': showStory(CONFIG.kjStory), 'story:mi': showStory(CONFIG.miStory) });
 for (const stage of STAGES) {
   ACTIONS[`stage:${stage}`] = () => startStory(stage);
   ACTIONS[`go:${stage}`] = () => session.send({ t: 'start', stage });
@@ -388,8 +403,7 @@ function frame(now) {
   // The song sinks away with him. The last one has earned his.
   if (mode === 'beaten' && modeTime > 1.1 && fight !== storyOf(fight).at(-1)) audio.stopTrack();
   if (mode === 'beaten' && !inOnlineGame() && modeTime > CONFIG.christian.beaten) {
-    const next = storyOf(fight)[storyOf(fight).indexOf(fight) + 1];
-    startScene(next ? INTO[next] : endingOf(fight));
+    goOn();
   }
   if (scene && !inFight(scene)) {
     stepScene();

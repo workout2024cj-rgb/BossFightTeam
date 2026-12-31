@@ -2,6 +2,7 @@
 
 import { CONFIG } from '../config.js';
 import { createKjHandlers } from './kj-effects.js';
+import { createMiHandlers } from './micah-effects.js';
 
 const S = CONFIG.shake;
 const A = CONFIG.boss.attacks;
@@ -13,7 +14,7 @@ const SPLASH = {
 };
 const BUBBLES = ['#ffb347', '#fff0c9', '#ffffff'];
 const SOIL = ['#6b4d38', '#8a6a4c', '#3e2c23', '#4f8a5c'];
-const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#c9a6c4', '#a685a8'], lord: ['#8d919b', '#6f747f'], juggler: ['#a88467', '#8d6b52'], seal: ['#c9a878', '#a08560'] };
+const DUST = { chud: ['#6f6d7c', '#57556a'], alpha: ['#6f6e78', '#8a8892'], wolf: ['#5f7a6c', '#4a6258'], bestie: ['#c9a6c4', '#a685a8'], lord: ['#8d919b', '#6f747f'], juggler: ['#a88467', '#8d6b52'], seal: ['#c9a878', '#a08560'], donkey: ['#c2a276', '#9b7a52'], wheel: ['#b0a8c4', '#8a829c'], couple: ['#8d84b4', '#6e6692'], recital: ['#e8c8a0', '#cb9158'] };
 const STEEL = ['#ffffff', '#fff2b8', '#ffd36b'];
 
 // His own weight landed on him. No sword hits this softly.
@@ -210,5 +211,6 @@ export function createHandlers(fx, fight) {
       kick(S.heavy);
     },
   };
+  if (CONFIG.fights[fight].mi) return { ...H, ...createMiHandlers(fx, smoke) };
   return CONFIG.fights[fight].kj ? { ...H, ...createKjHandlers(fx, smoke) } : H;
 }

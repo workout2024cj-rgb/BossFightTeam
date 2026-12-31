@@ -10,11 +10,11 @@ import { drawStageCard, drawTitle } from './title-screen.js';
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
 
-const NAMES = { chud: 'Chud', alpha: 'Alpha', wolf: 'Werewolf', bestie: 'Maid', lord: 'Lord', juggler: 'Juggler', seal: 'SEAL' };
+const NAMES = { chud: 'Chud', alpha: 'Alpha', wolf: 'Werewolf', bestie: 'Maid', lord: 'Lord', juggler: 'Juggler', seal: 'SEAL', donkey: 'Donkey', wheel: 'Onewheel', couple: 'Couple', recital: 'Recital' };
 
 // Which boss the title screen shows
-const storyTabs = (story) => [['christian', 'Christian', CONFIG.story], ['kj', 'KJ Lark', CONFIG.kjStory]].map(([id, text, stages], i) => ({
-  id: `story:${id}`, text, x: 251 + i * 110, y: 194, w: 106, h: 15, quiet: story !== stages,
+const storyTabs = (story) => [['christian', 'Christian', CONFIG.story], ['kj', 'KJ Lark', CONFIG.kjStory], ['mi', 'Mi-Cuh', CONFIG.miStory]].map(([id, text, stages], i) => ({
+  id: `story:${id}`, text, x: 251 + i * 73, y: 194, w: 70, h: 15, quiet: story !== stages,
 }));
 
 function settingRows(x, y) {
@@ -30,9 +30,10 @@ export function buttonsFor(mode, online, story = CONFIG.story) {
     case 'title': return [
       ...storyTabs(story),
       ...story.map((stage, i) => ({ id: `stage:${stage}`, stage, text: NAMES[stage], x: 251 + Math.round((4 - story.length) * 27.5) + i * 55, y: 212, w: 51, h: 51 })),
-      { id: 'stage:chud', text: 'Fight Christian', x: 14, y: 78, w: 218, h: 15 },
-      { id: 'stage:lord', text: 'Fight KJ Lark', x: 14, y: 94, w: 218, h: 15 },
-      { id: 'online', text: 'Play with friends', x: 14, y: 110, w: 218, h: 15 },
+      { id: 'stage:chud', text: 'Fight Christian', x: 14, y: 75, w: 218, h: 14 },
+      { id: 'stage:lord', text: 'Fight KJ Lark', x: 14, y: 90, w: 218, h: 14 },
+      { id: 'stage:donkey', text: 'Fight Mi-Cuh', x: 14, y: 105, w: 218, h: 14 },
+      { id: 'online', text: 'Play with friends', x: 14, y: 120, w: 218, h: 14 },
       ...settingRows(14, 230),
     ];
     case 'online':
@@ -47,7 +48,7 @@ export function buttonsFor(mode, online, story = CONFIG.story) {
       { id: 'title', text: 'Quit to title', x: 195, y: 136, w: 90, h: 18 },
       ...settingRows(178, 166),
     ];
-    case 'lost': return [{ id: 'restart', text: online?.room ? 'Back to stage 1' : 'Enter to retry', x: 190, y: 176, w: 100, h: 18 }];
+    case 'lost': return [{ id: 'restart', text: online?.room ? 'Try again' : 'Enter to retry', x: 190, y: 176, w: 100, h: 18 }];
     case 'won': return [{ id: 'restart', text: online?.room ? 'To the lobby' : 'Play again', x: 190, y: 206, w: 100, h: 18 }];
     default: return [];
   }
