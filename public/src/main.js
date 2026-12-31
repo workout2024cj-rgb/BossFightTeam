@@ -7,7 +7,7 @@ import { createLocalInput } from './input/local-input.js';
 import { createSession } from './net/session.js';
 import { createRenderer, fitCanvas } from './render/renderer.js';
 import { buttonsFor } from './render/screens.js';
-import { ENDINGS, INTO, IN_FIGHT, SCENES, endingOf } from './scenes.js';
+import { ENDINGS, INTO, SCENES, endingOf, sceneInFight } from './scenes.js';
 import { secondsOf } from './script-parts.js';
 import { SCRIPTS } from './scripts.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -101,22 +101,22 @@ function stepScene(time = modeTime) {
   }
 }
 
-// Santa, or an encore. See IN_FIGHT in scenes.js.
+// Santa, or an encore. It follows his state and not the event, so whoever joins in the middle gets it too.
 const inFight = ({ state }) => Boolean(state);
 
 function stepSceneInFight() {
-  const start = world.events.map((e) => IN_FIGHT[e.type]).find(Boolean);
-  if (start) {
+  const { boss } = world;
+  const wanted = sceneInFight(boss);
+  if (wanted && scene?.name !== wanted.name) {
     audio.stopTrack();
     audio.stopVoice();
-    scene = { ...SCENES[start.name], ...start, next: 0, line: null };
+    const { cues } = SCENES[wanted.name];
+    scene = { ...SCENES[wanted.name], ...wanted, line: null, next: cues.filter(({ at }) => at < boss.time - 0.5).length };
   }
   if (!scene) return;
-  stepScene(world.boss.time);
-  const over = world.events.find((e) => e.type === scene.over);
-  if (!over && world.boss.state === scene.state) return;
+  if (wanted) return stepScene(boss.time);
   scene = null;
-  if (over?.skipped) audio.stopVoice();
+  audio.stopVoice();
   audio.playTrack(fight, CONFIG.music[fight].loop[0][0]); // straight back to the drop
 }
 
@@ -212,7 +212,7 @@ function followServer(room) {
       break;
     case 'scene':
       audio.stopVoice();
-      if (!ENDINGS.includes(room.scene)) {
+      if (!ENDINGS.includes(room.scene) || storyOf(fight) !== storyOf(room.fight)) {
         choose(room.fight);
         if (room.fight === storyOf(room.fight)[0]) audio.stopTrack();
       }
@@ -353,8 +353,8 @@ function tick() {
   const message = mode === 'fight' ? readInput() : null;
   if (inOnlineGame()) world = session.step(message);
   else step(world, { [LOCAL_ID]: message });
-  const line = conversation?.step(world);
-  if (mode === 'fight') stepSceneInFight();
+  if (mode === 'fight' || mode === 'paused') stepSceneInFight();
+  const line = scene ? null : conversation?.step(world);
   renderer.afterStep(world, conversation?.busy);
   audio.play(world.events, conversation?.busy);
   feel.handle(world.events, { me: session?.me ?? LOCAL_ID, online: inOnlineGame() });
@@ -412,7 +412,7 @@ function frame(now) {
   }
   const inRoom = ['fight', 'beaten', 'lost'].includes(mode);
   const me = world.players.find((p) => p.id === (session?.me ?? LOCAL_ID));
-  const line = mode === 'paused' && !inOnlineGame() ? null : sceneLine() ?? conversation?.line;
+  const line = mode === 'paused' && !inOnlineGame() ? null : scene ? sceneLine() : conversation?.line;
   audio.updateMusic({ talking: Boolean(line?.clip), muffled: isMuffled(), enraged: world.boss.enraged, slow: !scene && inRoom && feel.slowed, rank: me && inRoom ? rankOf(me) : 0 });
   renderer.draw(world, accumulator / TICK, {
     mode, modeTime, story, scene: scene?.name, debug, fps, pointer: input.pointer, settings, stats, line,

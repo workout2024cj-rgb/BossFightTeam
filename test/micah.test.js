@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG, TICK, toTicks } from '../public/src/config.js';
-import { IN_FIGHT, SCENES } from '../public/src/scenes.js';
+import { SCENES, sceneInFight } from '../public/src/scenes.js';
 import { SCRIPTS } from '../public/src/scripts.js';
 import { diff, pack, patch } from '../public/src/net/delta.js';
 import { distance } from '../public/src/sim/geometry.js';
@@ -227,7 +227,7 @@ const encoreFor = (ids) => {
 const skipBy = (...ids) => () => Object.fromEntries(ids.map((id) => [id, { press: ['bow'] }]));
 
 test('recital: the encore scene lasts exactly as long as he takes to get up', () => {
-  const { name, state } = IN_FIGHT.recitalEncore;
+  const { name, state } = sceneInFight({ state: 'wake' });
   assert.deepEqual([name, state], ['miEncore', 'wake']);
   assert.equal(SCENES[name].seconds, M.encore.time);
 });

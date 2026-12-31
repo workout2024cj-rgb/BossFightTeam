@@ -15,13 +15,10 @@ export const INTO = {
 export const ENDINGS = ['ending', 'kjEnding', 'miEnding'];
 export const endingOf = (fight) => (CONFIG.fights[fight].mi ? 'miEnding' : CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
 
-// Scenes in the middle of a fight, by the event that starts them. They last as long as his `state`, and
-// the fight keeps the time, so everyone online sees the same.
-export const IN_FIGHT = {
-  santa: { name: 'kjSanta', state: 'santa', over: 'santaOver' },
-  recitalEncore: { name: 'miEncore', state: 'wake', over: 'encoreOver' },
-};
-export const sceneInFight = (boss) => Object.values(IN_FIGHT).find(({ state }) => state === boss?.state);
+// Scenes in the middle of a fight. They last as long as his `state`, and the fight keeps the time, so
+// everyone online sees the same.
+const IN_FIGHT = [{ name: 'kjSanta', state: 'santa' }, { name: 'miEncore', state: 'wake' }];
+export const sceneInFight = (boss) => IN_FIGHT.find(({ state }) => state === boss?.state);
 
 // A moment some beats of a stage's song before `time`
 const beatsBefore = (time, stage, beats) => Math.round((time - beats * CONFIG.music[stage].beat) * 1000) / 1000;

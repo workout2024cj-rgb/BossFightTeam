@@ -201,7 +201,7 @@ export const EFFECTS = {
   blinded: () => [['camera', 0.8], ['clang_bright', 0.8, 1.2], ['slide_down', 0.5, 1, 0.2]],
   spinStart: () => [['whoosh_big', 1, 0.7], ['wind', 0.8]],
   dizzy: () => [['slide_down', 0.5, 0.8], ['boing', 0.4, 0.9, 0.2]],
-  recitalEncore: () => [['spring', 0.4, 0.6], ['drumroll', 1, 1, 0.2], ['applause', 1, 1, 0.8]],
+  recitalEncore: () => [['boom', 1]],
   takesABow: () => [['applause', 0.8], ['breath', 0.8]],
 
   // Cutscenes and menus

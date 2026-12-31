@@ -39,7 +39,7 @@ Nothing in `sim/` reads the keyboard, the clock or the screen.
 ## Playing online
 
 One player makes a game and shares its 4 letter code or invite link. The host starts it. Scenes are skipped when
-everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from that boss's first stage.
+everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from that boss's first stage (Mi-Cuh's from the one they reached).
 Numbers are in `CONFIG.coop`.
 
 The server runs the simulation and decides everything. Each browser runs the same simulation slightly ahead of the
