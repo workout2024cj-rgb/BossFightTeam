@@ -29,7 +29,7 @@ function arrange(ac, song, loop) {
   return result;
 }
 
-export function createTrack(ac, output, song, { loop, volume, underVoice, beat, beatAt = loop[0][0] }) {
+export function createTrack(ac, output, song, { loop, volume, underVoice, underLoudVoice, beat, beatAt = loop[0][0] }) {
   const buffer = arrange(ac, song, loop);
   const loopStart = loop[0][0];
   const loopEnd = loop.reduce((sum, [from, to]) => sum + to - from, loopStart);
@@ -83,16 +83,16 @@ export function createTrack(ac, output, song, { loop, volume, underVoice, beat, 
       source?.stop();
       source = null;
     },
-    mix({ talking, muffled, slowed, rate: speed = 1, boost = 0 }) {
+    mix({ talking, loudVoice, muffled, slowed, rate: speed = 1, boost = 0 }) {
       const now = ac.currentTime;
       measure();
       goal = speed;
-      gain.gain.setTargetAtTime(volume * (talking ? underVoice : 1) * (muffled ? 0.6 : slowed ? 1.25 : 1), now, 0.08);
+      gain.gain.setTargetAtTime(volume * (loudVoice ? underLoudVoice : talking ? underVoice : 1) * (muffled ? 0.6 : slowed ? 1.25 : 1), now, 0.08);
       // Down in a swoop, back up with a snap
       filter.frequency.setTargetAtTime(muffled ? 420 : slowed ? 340 : 20000, now, slowed ? 0.07 : 0.05);
       filter.Q.setTargetAtTime(slowed ? 7 : 0.7, now, 0.05);
       bassBoost.gain.setTargetAtTime(boost, now, 0.3);
-      voiceRoom.gain.setTargetAtTime(talking ? -9 : 0, now, 0.08);
+      voiceRoom.gain.setTargetAtTime(talking || loudVoice ? -9 : 0, now, 0.08);
       source?.playbackRate.setTargetAtTime(speed, now, RATE_GLIDE);
     },
     // Beats since the grid began, as they reach the ears, and how hard the bass hits from 0 to 1

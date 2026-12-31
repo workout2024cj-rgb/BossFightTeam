@@ -26,6 +26,7 @@ export function createAudio(settings) {
   let master;
   let band; // volume of the music alone
   let voicePlaying = null;
+  let loudVoice = false; // the one playing is one of the `louder` ones, and the music makes more room
   let saying = false; // it is a line of a conversation, not a shout
   const clips = {};
   const effects = {};
@@ -153,7 +154,9 @@ export function createAudio(settings) {
     const source = ac.createBufferSource();
     source.buffer = clips[file];
     const gain = ac.createGain();
-    gain.gain.value = volume;
+    const louder = CHUD.louder[file.split('/')[0]];
+    gain.gain.value = volume * (louder ?? 1);
+    loudVoice = Boolean(louder) && source.buffer.duration > 0.6; // the music doesn't duck for a grunt
     source.connect(gain).connect(master);
     source.onended = () => { if (voicePlaying === source) voicePlaying = null; };
     source.start();
@@ -196,7 +199,7 @@ export function createAudio(settings) {
     updateMusic({ talking, muffled, enraged, slow, rank }) {
       slowed = slow;
       const rate = (enraged ? CONFIG.music.ragedRate : 1) * (slow ? CONFIG.feel.slowRate : 1);
-      if (ac) tracks[wantedTrack?.name]?.mix({ talking, muffled, slowed: slow, rate, boost: rank * CONFIG.feel.bassPerRank });
+      if (ac) tracks[wantedTrack?.name]?.mix({ talking, loudVoice: Boolean(voicePlaying && loudVoice), muffled, slowed: slow, rate, boost: rank * CONFIG.feel.bassPerRank });
     },
     // { beats, bass, off }: where the music is right now. `off` is seconds from the nearest beat.
     pulse() {
