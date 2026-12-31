@@ -50,6 +50,12 @@ function setState(boss, state, extra) {
 export function stepBoss(world, target) {
   const boss = world.boss;
   if (boss.state === 'dead') return;
+  if (!target) { // he outlived them all, so no falling over and no mom any more
+    if (boss.state !== 'taunt') setState(boss, 'taunt');
+    Object.assign(world, { frame: null, beams: [] });
+    boss.time += TICK;
+    return;
+  }
   if (boss.hp <= 0) {
     collapse(world, boss);
     return;
@@ -81,13 +87,6 @@ export function stepBoss(world, target) {
   }
   boss.sinceHit += TICK;
   if (boss.sinceHit > B.stagger.drainDelay) boss.stagger = Math.max(0, boss.stagger - B.stagger.drainPerSecond * TICK);
-
-  if (!target) {
-    if (boss.state !== 'taunt') setState(boss, 'taunt');
-    Object.assign(world, { frame: null, beams: [] });
-    boss.time += TICK;
-    return;
-  }
 
   // Being staggered or stunned lasts its full time, however fast he is.
   const dt = ['kneel', 'mom'].includes(boss.state) || boss.stunned ? TICK : TICK * bossSpeed(boss);

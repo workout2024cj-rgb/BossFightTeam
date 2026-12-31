@@ -74,6 +74,11 @@ export function stepGuest(world, target) {
   const { boss } = world;
   const form = formOf(world);
   if (boss.state === 'dead') return;
+  if (!target) { // he outlived them all: no falling over any more, and no new scenes
+    if (boss.state !== 'taunt') setState(boss, 'taunt');
+    boss.time += TICK;
+    return;
+  }
   if (!form.phase?.(world, boss)) {
     if (boss.hp <= 0) return collapse(world, boss);
     if (boss.stagger >= B.stagger.max) kneel(world, boss);
@@ -86,11 +91,6 @@ export function stepGuest(world, target) {
   const drain = form.drain ?? B.stagger.drainPerSecond;
   if (boss.sinceHit > B.stagger.drainDelay) boss.stagger = Math.max(0, boss.stagger - drain * TICK);
 
-  if (!target) {
-    if (boss.state !== 'taunt') setState(boss, 'taunt');
-    boss.time += TICK;
-    return;
-  }
   const dt = TIMED.includes(boss.state) || boss.stunned ? TICK : TICK * bossSpeed(boss);
   boss.time += dt;
   (form.states?.[boss.state] ?? STATES[boss.state])(world, boss, target, dt);

@@ -56,7 +56,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
 export function step(world, inputs) {
   world.tick++;
   world.events = [];
-  const watching = isScene(world.boss); // everybody stops for his mom, or for Santa
+  const watching = isScene(world.boss); // everybody stops for his mom, for Santa, or for an encore
   const clean = (p) => watching ? watch(world, p, cleanInput(inputs[p.id])) : cleanInput(inputs[p.id]);
 
   if (world.freezeTicks > 0) {
@@ -93,7 +93,7 @@ export function step(world, inputs) {
   }
 }
 
-const isScene = (boss) => ['mom', 'santa'].includes(boss?.state);
+const isScene = (boss) => ['mom', 'santa', 'wake'].includes(boss?.state);
 
 // All a player can do during a cutscene is ask to skip it, with the bow key.
 function watch({ boss }, p, input) {

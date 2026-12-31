@@ -484,7 +484,11 @@ export const CONFIG = {
     argue: { below: 0.25, time: 9, hits: 7 },
 
     // The recital
-    encore: { time: 7.4, health: 90, bow: 5.5, again: 60, dance: ['tap', 'glide', 'phrase', 'beam'] },
+    encore: {
+      time: 7.4, health: 90, bow: 5.5, dance: ['tap', 'glide', 'phrase', 'beam'],
+      breath: 2, // seconds after the scene before he dances
+      x: 240, y: 110, row: 204, gap: 40, // where the scene leaves him, and the row of players facing him
+    },
     box: { x: 62, y: 54 }, // her seat, in the picture of the theater
     roses: { every: [6, 9.5], bombChance: 0.55, air: 0.8, fuse: 0.9, radius: 26, damage: 18, life: 7 },
 

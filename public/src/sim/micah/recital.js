@@ -1,7 +1,8 @@
 // The final stage. Eleven years of training. Everything the other three taught, in time with the music.
 
 import { CONFIG } from '../../config.js';
-import { hitPlayers, inTurn } from '../combat.js';
+import { bossSpeed } from '../boss.js';
+import { hitPlayers, inTurn, living } from '../combat.js';
 import { angleTo, distance, keepInArena } from '../geometry.js';
 import { byDistance, interrupt, rest, setState } from '../guest.js';
 import { between, random } from '../random.js';
@@ -22,7 +23,7 @@ export const recital = {
     if (!boss.danced && boss.hp <= 0) {
       boss.danced = true;
       interrupt(world);
-      setState(boss, 'wake', { hp: M.encore.health * world.toughness, enraged: true, encore: [...M.encore.dance], stagger: 0, chained: false });
+      setState(boss, 'wake', { hp: M.encore.health * world.toughness, enraged: true, encore: [...M.encore.dance], stagger: 0, chained: false, skips: [] });
       world.events.push({ type: 'recitalEncore', x: boss.x, y: boss.y });
       return true;
     }
@@ -45,7 +46,15 @@ export const recital = {
   },
 
   states: {
-    wake(world, boss) { if (boss.time >= 2.1) rest(world, boss, [0.2, 0.2]); },
+    // A cutscene, like Santa's. See isScene in world.js.
+    wake(world, boss) {
+      const skipped = living(world).every((p) => boss.skips.includes(p.id));
+      if (boss.time < M.encore.time && !skipped) return;
+      takePlaces(world, boss);
+      world.events.push({ type: 'encoreOver', skipped, x: boss.x, y: boss.y });
+      const breath = M.encore.breath * bossSpeed(boss); // real seconds, however angry he is
+      rest(world, boss, [breath, breath]);
+    },
     // Nothing left. One hit ends it, and if nobody dares he dances again.
     bow(world, boss) { if (boss.time >= M.encore.bow) rest(world, boss); },
   },
@@ -166,3 +175,13 @@ export const recital = {
     tap: { start: (world, boss) => startCall(world, boss, 'tap'), step: (world, boss) => stepCall(world, boss, 'tap') },
   },
 };
+
+// Wherever he fell, the encore starts with room between them. The fallen are carried along, within reach of a friend.
+function takePlaces(world, boss) {
+  const { x, y, row, gap } = M.encore;
+  Object.assign(boss, { x, y, facing: Math.PI / 2 });
+  world.players.forEach((p, i) => {
+    Object.assign(p, { x: x + (i - (world.players.length - 1) / 2) * gap, y: row, vx: 0, vy: 0, facing: -Math.PI / 2 });
+    if (!['dead', 'heal'].includes(p.state)) Object.assign(p, { state: 'move', stateTicks: 0 }); // a drink is paid for, so he may finish it
+  });
+}

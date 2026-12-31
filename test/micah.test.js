@@ -1,11 +1,13 @@
 // Mi-Cuh's four fights.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CONFIG, toTicks } from '../public/src/config.js';
+import { CONFIG, TICK, toTicks } from '../public/src/config.js';
+import { IN_FIGHT, SCENES } from '../public/src/scenes.js';
 import { SCRIPTS } from '../public/src/scripts.js';
 import { diff, pack, patch } from '../public/src/net/delta.js';
 import { distance } from '../public/src/sim/geometry.js';
-import { createWorld, step } from '../public/src/sim/world.js';
+import { lightSpark, throwShot } from '../public/src/sim/micah/hazards.js';
+import { createWorld, removePlayer, step } from '../public/src/sim/world.js';
 import { seededBot } from './kj-setup.js';
 import { MI_ATTACKS, isTidy, stageMi } from './micah-setup.js';
 import { fight, setup } from './setup.js';
@@ -209,6 +211,166 @@ test('recital: at zero he gets up, cannot be hurt until he bows, and then one hi
   s.until(() => s.b.state === 'bow', () => { Object.assign(s.p, { x: s.b.x, y: Math.min(arena.bottom - 6, s.b.y + 24) }); return { press: ['light'] }; }, 60 * 40);
   assert.equal(s.b.hp, hp);
   s.until(() => s.world.outcome === 'win', () => { Object.assign(s.p, { x: s.b.x, y: Math.min(arena.bottom - 6, s.b.y + 24) }); return { press: ['heavy'], hold: { heavy: s.p.stateTicks < 60 } }; }, 240);
+});
+
+// The team at the moment he falls, a hit away from the encore
+const encoreFor = (ids) => {
+  const world = createWorld(ids, { boss: true, seed: 5, coop: ids.length > 1, fight: 'recital' });
+  const seen = [];
+  const run = (ticks, inputs = () => ({})) => {
+    for (let i = 0; i < ticks; i++) { step(world, inputs(world)); seen.push(...world.events); }
+  };
+  world.boss.hp = 0;
+  run(1);
+  return { world, b: world.boss, run, seen, count: (type) => seen.filter((e) => e.type === type).length };
+};
+const skipBy = (...ids) => () => Object.fromEntries(ids.map((id) => [id, { press: ['bow'] }]));
+
+test('recital: the encore scene lasts exactly as long as he takes to get up', () => {
+  const { name, state } = IN_FIGHT.recitalEncore;
+  assert.deepEqual([name, state], ['miEncore', 'wake']);
+  assert.equal(SCENES[name].seconds, M.encore.time);
+});
+
+test('recital: during the encore scene nobody can act, be hurt or lose style', () => {
+  const s = setup({ fight: 'recital', x: 100, y: 200 });
+  const { world, p, b } = s;
+  throwShot(world, 'sequin', { x: 100, y: 180 }, Math.PI / 2);
+  lightSpark(world, { x: 60, y: 200 }, 0).length = 100;
+  world.mi.roses.push({ id: 99, bomb: true, from: M.box, to: { x: 100, y: 200 }, time: 1, done: [] });
+  world.rings.push({ kind: 'ring', x: 240, y: 120, radius: 10, thickness: 10, done: [] });
+  world.mi.roseIn = 0.5;
+  Object.assign(p, { style: 60, styleHold: 0.05 });
+  b.hp = 0;
+  s.run(1);
+  assert.equal(b.state, 'wake');
+  assert.ok(isTidy(world));
+  const now = () => [p.x, p.y, p.hp, p.state, p.heals, p.style, b.x, b.y, b.hp, b.state];
+  const before = now();
+  const keys = ['light', 'heavy', 'parry', 'roll', 'heal', 'item'];
+  s.run(toTicks(M.encore.time) - 3, (w) => ({ press: [keys[w.tick % 6]], move: { x: 1, y: 0 }, hold: { heavy: true } }));
+  assert.deepEqual(now(), before);
+  assert.ok(Math.abs(b.time - world.tick * TICK) < 0.05, 'boss.time is the clock of the scene');
+  s.run(5);
+  assert.deepEqual([s.count('recitalEncore'), s.count('encoreOver'), s.count('hurt'), b.state], [1, 1, 0, 'stalk']);
+  const over = s.seen.find((e) => e.type === 'encoreOver');
+  assert.deepEqual([over.skipped, over.x, over.y], [false, M.encore.x, M.encore.y]);
+});
+
+test('recital: whatever brings him down, the encore comes exactly once', () => {
+  const ways = {
+    sword: (s) => { s.b.hp = 1; s.p.y = 144; return { press: ['light'] }; },
+    rush: (s) => { Object.assign(s.b, { hp: 1 }); Object.assign(s.world, { slowTicks: 60 }); Object.assign(s.p, { y: 150, rush: 3 }); return { press: ['light'] }; },
+    shot: (s) => {
+      s.b.hp = 1;
+      const shot = throwShot(s.world, 'bale', { x: 240, y: 135 }, 0);
+      Object.assign(shot, { state: 'reflected', by: 'p1' });
+      return {};
+    },
+  };
+  for (const [name, prepare] of Object.entries(ways)) {
+    const s = setup({ fight: 'recital' });
+    const press = prepare(s);
+    s.until(() => s.b.state === 'wake', press, 120);
+    assert.deepEqual([s.world.slowTicks, s.p.rush, s.world.outcome], [0, 0, null], name);
+    s.world.cheats.invincible = true;
+    s.until(() => s.b.state === 'bow', {}, 60 * 40);
+    s.b.hp = 0;
+    s.until(() => s.world.outcome, {}, 60);
+    assert.deepEqual([s.world.outcome, s.count('recitalEncore'), s.count('encoreOver'), s.count('victory')], ['win', 1, 1, 1], name);
+  }
+});
+
+test('recital: one to four players, once all who still stand have asked, face him with room and time to breathe', () => {
+  for (const n of [1, 2, 3, 4]) {
+    const ids = ['a', 'b', 'c', 'd'].slice(0, n);
+    const s = encoreFor(ids);
+    for (const id of ids.slice(0, -1)) { s.run(2, skipBy(id)); assert.equal(s.b.state, 'wake'); }
+    s.run(1, skipBy(ids.at(-1)));
+    assert.equal(s.seen.find((e) => e.type === 'encoreOver').skipped, true);
+    for (const p of s.world.players) {
+      assert.ok(distance(p, s.b) > 80 && p.x > arena.left + 10 && p.x < arena.right - 10 && p.y < arena.bottom - 10);
+      for (const q of s.world.players) assert.ok(p === q || distance(p, q) >= 30);
+    }
+    s.run(toTicks(M.encore.breath) - 2);
+    assert.equal(s.b.state, 'stalk');
+    s.run(10);
+    assert.deepEqual([s.b.state, s.b.attack?.name], ['attack', M.encore.dance[0]]);
+  }
+});
+
+test('recital: the fallen have no vote, and can be picked up again when the scene is over', () => {
+  const s = encoreFor(['a', 'b', 'c']);
+  Object.assign(s.world.players[1], { state: 'dead', hp: 0, x: 440, y: 80 });
+  s.run(1, skipBy('a', 'c'));
+  assert.deepEqual([s.count('encoreOver'), s.world.players[1].state], [1, 'dead']);
+  s.world.cheats.invincible = true;
+  s.world.players[0].x += 20;
+  s.run(toTicks(CONFIG.coop.revive.duration) + 3, (w) => ({ a: { press: w.players[0].state === 'move' ? ['bow'] : [] } }));
+  assert.equal(s.count('revived'), 1);
+});
+
+test('recital: whoever leaves during the encore scene holds nobody up', () => {
+  const s = encoreFor(['a', 'b', 'c']);
+  s.run(3, skipBy('a', 'b'));
+  assert.equal(s.b.state, 'wake');
+  removePlayer(s.world, 'c');
+  s.run(1);
+  assert.deepEqual([s.b.state, s.count('encoreOver')], ['stalk', 1]);
+  assert.ok(Math.abs(s.b.hp - M.encore.health * s.world.toughness) < 1e-6);
+
+  // Only a fallen one is left
+  const t = encoreFor(['a', 'b']);
+  Object.assign(t.world.players[1], { state: 'dead', hp: 0 });
+  removePlayer(t.world, 'a');
+  t.run(5);
+  assert.deepEqual([t.world.outcome, t.count('victory')], ['lose', 0]);
+});
+
+test('recital: the first dance after the scene can be survived without a scratch', () => {
+  let hurt = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = setup({ fight: 'recital', seed, x: 30 + seed * 20, y: 70 + seed * 8 });
+    const bot = seededBot(seed, { pacifist: true });
+    s.b.hp = 0;
+    s.until(() => s.b.encore?.length === M.encore.dance.length - 1 && s.b.state === 'recover', (w) => bot(w));
+    hurt += s.count('hurt');
+  }
+  assert.ok(hurt <= 1, `${hurt} hits in 20 encores`);
+});
+
+test('recital: nobody dares, so he dances on, and there is no second encore', () => {
+  const s = setup({ fight: 'recital' });
+  s.world.cheats.invincible = true;
+  s.b.hp = 0;
+  s.until(() => s.b.state === 'bow', {}, 60 * 40);
+  s.until(() => s.b.state === 'stalk');
+  assert.deepEqual([s.b.encore, s.b.criticalReady], [null, false]);
+  s.until(() => s.b.state === 'attack');
+  s.b.hp = 0;
+  s.run(2);
+  assert.deepEqual([s.world.outcome, s.count('recitalEncore')], ['win', 1]);
+});
+
+test('recital: a new try after dying in the encore starts from the top', () => {
+  const s = setup({ fight: 'recital' });
+  s.b.hp = 0;
+  s.until(() => s.world.outcome === 'lose', {}, 60 * 120);
+  assert.equal(s.count('recitalEncore'), 1);
+  assert.deepEqual(M.encore.dance, ['tap', 'glide', 'phrase', 'beam']);
+  const again = createWorld(['p1'], { boss: true, seed: 3, fight: 'recital' });
+  assert.deepEqual([again.boss.danced, again.boss.encore, again.boss.hp, again.boss.skips], [false, null, again.boss.maxHp, []]);
+});
+
+test('all fights: if everybody falls together, he wins, and neither collapses nor starts a scene afterwards', () => {
+  for (const name of Object.keys(CONFIG.fights)) {
+    const s = setup({ fight: name });
+    s.b.hp = 0;
+    Object.assign(s.p, { state: 'dead', hp: 0 });
+    s.run(120);
+    assert.equal(s.world.outcome, 'lose', name);
+    assert.deepEqual(s.seen.map((e) => e.type).filter((t) => ['victory', 'recitalEncore', 'santa', 'mom', 'backflip', 'argue', 'enraged'].includes(t)), [], name);
+  }
 });
 
 test('recital: some roses heal and some explode', () => {
