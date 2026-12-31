@@ -714,7 +714,7 @@ export const CONFIG = {
       couple: { fetch: ['micah/hard'], both: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], coupleCrash: ['micah/hurt_4', 'micah/hurt_5'], goodBoy: ['micah/seeme'], scold: ['micah/sorry'], staggered: ['micah/pant'], victory: ['micah/scream'] },
       recital: { phrase: ['micah/count'], glide: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], tap: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], pirouette: ['micah/turn'], beam: ['micah/shine'], hurt: ['micah/offbeat'], dizzy: ['micah/pant'], staggered: ['micah/pant'], victory: ['micah/hurt_4'] },
     },
-    louder: { micah: 1.9 }, // whose voice is turned up, by the folder of the recording
+    louder: { micah: 1.55 }, // whose voice is turned up, by the folder of the recording
     // Seconds each line lasts
     clips: {
       'mom/shower': 9.1, 'chud/supps': 3.68, 'chud/soap': 3.95, 'chud/sorry': 5.6,
@@ -750,7 +750,7 @@ export const CONFIG = {
   // from `start` to the end of the first part, then the others, then the first again.
   // A new song needs a new file name: browsers keep the old file for an hour.
   music: {
-    volume: 1.15, underVoice: 0.85, underLoudVoice: 0.6, ragedRate: 1.05,
+    volume: 1.15, underVoice: 0.85, underLoudVoice: 0.48, ragedRate: 1.05,
     chud: { file: 'brazilian-phonk.mp3', start: 58.88, loop: [[59.5385, 78], [7.8462, 37.3846]], beat: 0.46154 },
     alpha: { file: 'gym-gr0za.mp3', start: 0, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
     wolf: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
