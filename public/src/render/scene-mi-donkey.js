@@ -25,7 +25,7 @@ const headArt = (L, snout) => keep(`donkey-head/${snout}/${JSON.stringify(L)}`, 
 const jawArt = (L) => keep(`donkey-jaw/${JSON.stringify(L)}`, () => sculpt(Math.round(70 * L.s), Math.round(40 * L.s), { scale: L.s, tint: L.tint, rim: L.rim, sun: L.sun }, ({ part }) => part(blob([[-20, -14], [20, -14], [19, 4], [8, 13], [-8, 13], [-19, 4]]), MUZZLE, { deep: 5, shine: 2 })));
 
 /**
- * His head with the eyes at (x, y). open 0-3; chew: seconds, or 0; ears { turn: how far back 0-1.4, grow };
+ * His head with the eyes at (x, y). open 0-3; chew: seconds, or 0; ears { turn: how far back 0-1.4, twitch, grow: one number or [left, right] };
  * lids, look, brow { up, angry } as for people; snout 1 to 0.35; hay: a straw to chew on; hair: false for a mane drawn by someone else
  */
 export function drawDonkeyFace(ctx, x, y, { s = 1, open = 0, chew = 0, ears = {}, lids = 0.9, look = [0, 0], brow = {}, snout = 1, hay, hair = true, big = 1.35, wink, dizzy, tears = 0, clock = 0, grin, tint, rim, sun }) {
@@ -33,7 +33,7 @@ export function drawDonkeyFace(ctx, x, y, { s = 1, open = 0, chew = 0, ears = {}
   const L = { s, tint, rim, sun };
   const draw = (shape, color, dx = 0) => fillShape(ctx, shape, tone(color), x + dx, y, s);
   const { turn = 0, grow = 1, twitch = 0 } = ears;
-  for (const k of [-1, 1]) drawEar(ctx, x + k * 21 * s, y - 28 * s, s, { turn: k * (0.2 + turn) + (k > 0 ? twitch : 0), grow, look: { tint, rim, sun } });
+  for (const k of [-1, 1]) drawEar(ctx, x + k * 21 * s, y - 28 * s, s, { turn: k * (0.2 + turn) + (k > 0 ? twitch : 0), grow: Array.isArray(grow) ? grow[k > 0 ? 1 : 0] : grow, look: { tint, rim, sun } });
   const my = 14 + 38 * snout;
   const side = chew ? Math.sin(chew * 9) * 5 * s : 0;
   const drop = (open * 4.6 + (chew ? 2 + Math.cos(chew * 18) * 2 : 0) + (grin ? 3 : 0)) * (0.5 + snout * 0.5);
