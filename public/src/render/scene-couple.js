@@ -9,7 +9,7 @@ import { drawBigKnight } from './scene-knight.js';
 import { kickAt, mouthAt } from './scene-lips.js';
 import { drawBigMi } from './scene-mi-body.js';
 import { drawEar, loneHair } from './scene-mi-face.js';
-import { drawBigHer, drawHerFace, purse } from './scene-mi-girlfriend.js';
+import { drawBigHer, purse } from './scene-mi-girlfriend.js';
 import { drawBigLeash, drawBoard } from './scene-mi-props.js';
 import { park } from './scene-wheel.js';
 
@@ -242,7 +242,7 @@ function leash(ctx, t, S, line, cues) {
   if (since < 0.3) { // the smallest, worst sound in the world
     gradient(ctx, ['#3a0f22', '#8f1a33', '#d8344f'], 24, 216);
     impact(ctx, 240, 140, t, '#ffd36b', 120);
-    drawBigMi(ctx, 240, -302 , { form: 'couple', s: 3, legs: false });
+    ctx.save(); ctx.scale(2, 2); drawBigMi(ctx, 120, -151, { form: 'couple', s: 1.5, legs: false }); ctx.restore(); // half the size, for speed
     bigText(ctx, 'Click', 240, 46, { scale: 11, zoom: slam(since, 0.1), colors: ['#ffffff', '#ffd36b'], drop: '#5f1226' });
     return { shift: shake(since, 9, 0.3) };
   }
@@ -306,9 +306,9 @@ function card(ctx, t, kick) {
     who() {
       const p = overshoot(t / 0.28); const q = overshoot((t - 0.08) / 0.3);
       const rim = { color: '#fff0c8', width: 2, side: [-1, -0.5] };
-      drawBigMi(ctx, 74 - (1 - p) * 220, 124 - kick * 4, { form: 'couple', s: 0.8, legs: false, rim, pose: { left: [[-82, 116], [-60, 58]], right: [[70, 146], [30, 164]], fist: ['point', 'fist'], turn: [0.5, 0] }, head: [-3, 0], face: { mood: 'smirk', lids: 0.7, look: [-0.5, 0], brow: { angry: 0.9, up: 1 } } });
-      drawBigLeash(ctx, [100, 232], [150, 226], { sag: 18, t });
-      drawBigHer(ctx, 182 + (1 - q) * 100, 108 + (1 - q) * 180 - kick * 4, { s: 0.84, legs: false, rim: { color: '#fff0c8', width: 2, side: [1, -0.5] }, pose: { left: [[-60, 140], [20, 146]], right: [[64, 142], [-14, 162]] }, head: [3, 0], face: { lids: 0.62, look: [0.3, 0], brow: { angry: 1.5 }, swing: kick * 0.1 } });
+      drawBigMi(ctx, 68 - (1 - p) * 220, 124 - kick * 4, { form: 'couple', s: 0.8, legs: false, rim, pose: { left: [[-82, 116], [-60, 58]], right: [[70, 146], [30, 164]], fist: ['point', 'fist'], turn: [0.5, 0] }, head: [-3, 0], face: { mood: 'smirk', lids: 0.7, look: [-0.5, 0], brow: { angry: 0.9, up: 1 } } });
+      drawBigLeash(ctx, [94, 232], [142, 226], { sag: 18, t });
+      drawBigHer(ctx, 174 + (1 - q) * 100, 108 + (1 - q) * 180 - kick * 4, { s: 0.84, legs: false, rim: { color: '#fff0c8', width: 2, side: [1, -0.5] }, pose: { left: [[-60, 140], [20, 146]], right: [[64, 142], [-14, 162]] }, head: [3, 0], face: { lids: 0.62, look: [0.3, 0], brow: { angry: 1.5 }, swing: kick * 0.1 } });
     },
   });
 }

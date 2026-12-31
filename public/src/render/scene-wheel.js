@@ -1,7 +1,7 @@
 // The Donkey to the Onewheeler. Evolution took four million years. He does it in three seconds, for a trick.
 
 import { OUTLINE, makeCanvas } from './pixels.js';
-import { backdrop, bigText, burst, caption, drawText, flash, glow, gradient, impact, motes, rays, rect, shade, shake, shockwave, slam, tremor, twinkle, vignette } from './scene-fx.js';
+import { backdrop, bigText, burst, caption, drawText, flash, glow, gradient, motes, rays, rect, shake, shockwave, slam, tremor, twinkle, vignette } from './scene-fx.js';
 import { W, blob, chance, during, ease, easeIn, fillShape, keep, mix, mixNumber, oval, overshoot, poly, sculpt, silhouette, smooth, stamp, tube } from './scene-kit.js';
 import { hand } from './scene-body.js';
 import { nameCard } from './scene-kj-card.js';

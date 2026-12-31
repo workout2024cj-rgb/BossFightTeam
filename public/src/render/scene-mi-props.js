@@ -1,8 +1,9 @@
 // What Mi-Cuh's cutscenes are full of: one wheel, one leash, one pigeon, a lot of roses.
 
 import { OUTLINE, rect } from './pixels.js';
-import { blob, chance, fillShape, keep, oval, poly, sculpt, tube } from './scene-kit.js';
+import { blob, chance, fillShape, keep, oval, poly, sculpt, stamp, tube } from './scene-kit.js';
 import { STRAP } from './scene-mi-body.js';
+import { loneHair } from './scene-mi-face.js';
 
 const RUBBER = ['#14151c', '#2a2c36', '#4c5060'];
 const STEEL = ['#5b6072', '#9aa1b6', '#e6eaf5'];
@@ -62,4 +63,12 @@ export function roseRain(ctx, t, { count = 26, speed = 70, stems = true, from = 
     const y = ((chance(i, 3) * 340 + t * speed * (1.3 + chance(i, 4) * 0.6)) % 340) - 40;
     ctx.save(); ctx.translate(Math.round(from + chance(i, 5) * (to - from)), Math.round(y)); ctx.rotate(Math.round((t * 3 + i) * 2) / 2); ctx.drawImage(bigRose(), -22, -30); ctx.restore();
   }
+}
+
+// The pigeon that found a nest. (x, y) is what it stands on, `lift` how far the hair still is above it.
+export function wigPigeon(ctx, x, y, s = 1, { lift = 0, blink, look = {} } = {}) {
+  stamp(ctx, pigeon(look), x, y - 27 * s, { scale: s });
+  const hair = loneHair(0.44 * s, look);
+  ctx.drawImage(hair, Math.round(x + 12 * s - hair.width / 2), Math.round(y - 68 * s - lift));
+  if (lift < 8) for (const k of [-1, 1]) { const [ex, ey] = [x + (13 + k * 5) * s, y - 38 * s]; if (blink) rect(ctx, ex - 2 * s, ey, 4 * s, 1, '#ffffff'); else { fillShape(ctx, oval(0, 0, 3, 3), '#ffffff', ex, ey, s); fillShape(ctx, oval(0.6, 0, 1.3, 1.5), OUTLINE, ex, ey, s); } }
 }
