@@ -9,7 +9,7 @@ import { kickAt, mouthAt } from './scene-lips.js';
 import { drawBigMi } from './scene-mi-body.js';
 import { SKIN } from './scene-mi-face.js';
 import { roseRain } from './scene-mi-props.js';
-import { PASSE, glint, herBox, spotlight, theater } from './scene-mi-stage.js';
+import { BOW, PASSE, glint, herBox, spotlight, theater } from './scene-mi-stage.js';
 
 const STAR = { color: '#ffffff', width: 2, side: [1, -0.6] };
 const swooner = () => keep('mi-swooner', () => { const { canvas, ctx } = makeCanvas(230, 210); drawBigMi(ctx, 115, 60, { form: 'recital', s: 0.34, rim: STAR, pose: { ...PASSE, left: [[-70, 20], [0, -34]] }, face: { mood: 'gasp', lids: 0.05, brow: { up: 5, angry: -1 } } }); return canvas; });

@@ -3,13 +3,12 @@
 
 import { OUTLINE } from './pixels.js';
 import { eye } from './scene-face.js';
-import { blob, fillShape, flip, keep, mix, oval, poly, sculpt, tube } from './scene-kit.js';
+import { blob, fillShape, keep, mix, oval, poly, sculpt, tube } from './scene-kit.js';
 import { FUR, HAIR, drawEar, loneHair, ringlet, spirals, tearsOf } from './scene-mi-face.js';
 
 export const MUZZLE = ['#a79ea6', '#ddd5da', '#f6f1f3'];
 export const HOOF = ['#241f28', '#443c49', '#75697b'];
 export const CHAIN = ['#7f8aa3', '#c9cfdd', '#ffffff'];
-const both = (shape) => [shape, flip(shape)];
 
 // `snout` 1 is all donkey, 0.35 is nearly somebody
 const headArt = (L, snout) => keep(`donkey-head/${snout}/${JSON.stringify(L)}`, () => sculpt(Math.round(100 * L.s), Math.round(150 * L.s), { origin: [50 * L.s, 56 * L.s], scale: L.s, tint: L.tint, rim: L.rim, sun: L.sun }, ({ part, patch }) => {

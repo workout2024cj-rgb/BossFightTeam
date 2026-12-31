@@ -14,7 +14,6 @@ import { drawBigLeash, drawBoard } from './scene-mi-props.js';
 import { park } from './scene-wheel.js';
 
 const NIGHT = ['#1a1238', 0.3];
-const RED_RIM = { color: '#ff8a7a', width: 2, side: [1, -0.4] };
 const LAMP = { color: '#ffd9a0', width: 2, side: [-1, -0.5] };
 
 // --- What is left of him ---
@@ -236,7 +235,6 @@ export function lampPost(ctx, x, foot, t, high = 180) {
   glow(ctx, x, foot - high - 12, 110, '#ffd28a', 0.8 + Math.sin(t * 9) * 0.03);
 }
 
-const HOLD = { left: [[-70, 130], [-34, 176]], right: [[70, 130], [34, 176]] };
 function leash(ctx, t, S, line, cues) {
   const since = t - S.leash;
   if (since < 0.3) { // the smallest, worst sound in the world
