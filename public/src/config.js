@@ -736,14 +736,13 @@ export const CONFIG = {
     alpha: { file: 'gym-gr0za.mp3', start: 0, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
     wolf: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
     bestie: { file: 'bouncy.mp3', start: 10.468, loop: [[11.268, 49.668], [68.868, 120.068]], beat: 0.4 },
-    // KJ's songs play from their first second, then only their loud parts go round
+    // KJ's and Mi-Cuh's songs play from their first second, then only their loud parts go round
     lord: { file: 'tavern-phonk.mp3', start: 0, loop: [[32.977, 61.713], [76.081, 90.449], [97.633, 104.817]], beat: 0.449 },
     juggler: { file: 'carnivel-de-ferro.mp3', start: 0, loop: [[21.464, 46.272], [63.992, 92.344]], beat: 0.443 },
-    // Mi-Cuh borrows songs from the others until he has his own
-    donkey: { file: 'tavern-phonk.mp3', start: 32.977, loop: [[32.977, 61.713], [76.081, 90.449], [97.633, 104.817]], beat: 0.449 },
-    wheel: { file: 'phonk-aura.mp3', start: 48.505, loop: [[48.505, 86.22]], beat: 0.33674 },
-    couple: { file: 'brazilian-phonk.mp3', start: 58.88, loop: [[59.5385, 78], [7.8462, 37.3846]], beat: 0.46154 },
-    recital: { file: 'gym-gr0za.mp3', start: 8, loop: [[8, 123.2]], beat: 0.4, beatAt: 8.04 },
+    donkey: { file: 'bate-pate-do-churrasco.mp3', start: 0, loop: [[15.094, 26.086], [29.75, 40.742], [44.406, 51.734], [73.718, 84.71], [88.374, 95.702]], beat: 0.458, beatAt: 15.114 },
+    wheel: { file: 'pista-de-asfalto.mp3', start: 0, loop: [[14.12, 41.549], [55.263, 68.977]], beat: 0.428571, beatAt: 14.14 },
+    couple: { file: 'tango-da-noiva.mp3', start: 0, loop: [[18.564, 43.932], [51.18, 65.676], [80.172, 98.292], [107.352, 114.6]], beat: 0.453, beatAt: 18.584 },
+    recital: { file: 'rising-motif.mp3', start: 0, loop: [[14.773, 24.373], [27.573, 33.973], [46.773, 53.173]], beat: 0.4, beatAt: 14.793 },
     seal: { file: 'boss-fight-cleared.mp3', start: 0, loop: [[54.14, 61.58], [69.02, 76.46], [85.76, 93.2], [109.94, 128.54], [132.26, 139.7]], beat: 0.465 },
   },
 
