@@ -735,7 +735,7 @@ export const CONFIG = {
       'micah/strap': 2.74, 'micah/showered': 1.59, 'micah/tuesday': 2.35, 'micah/hard': 2.32, 'micah/seeme': 2.17, 'micah/didgood': 1.04, 'micah/sorry': 2.38,
       'micah/tangled': 3.84, 'micah/hither': 1.44, 'micah/treat': 0.97, 'micah/hair': 2.35, 'micah/needit': 2.48, 'micah/years': 3.71, 'micah/watch': 3.19,
       'micah/tutu': 2.19, 'micah/count': 1.57, 'micah/turn': 2.64, 'micah/shine': 1.75, 'micah/offbeat': 2.25, 'micah/encore': 2.25, 'micah/photo': 2.04,
-      'micah/goodboy': 1.67, 'micah/her_here': 1.93, 'micah/hee_long': 1.49, 'micah/haw': 0.63, 'micah/hee_1': 0.47, 'micah/hee_2': 0.50, 'micah/heehaw': 1.65,
+      'micah/goodboy': 1.67, 'micah/her_here': 1.93, 'micah/haw': 0.63, 'micah/hee_1': 0.47, 'micah/hee_2': 0.50, 'micah/heehaw': 1.65,
       'micah/grunt_1': 0.39, 'micah/grunt_2': 0.37, 'micah/grunt_3': 0.50, 'micah/grunt_4': 0.34, 'micah/grunt_5': 0.37, 'micah/hurt_1': 0.37, 'micah/hurt_2': 0.34,
       'micah/hurt_3': 0.44, 'micah/hurt_4': 0.57, 'micah/hurt_5': 0.50, 'micah/scream': 2.56, 'micah/snort': 0.81, 'micah/laugh': 1.59, 'micah/giggle': 2.17,
       'micah/pant': 3.76,
