@@ -8,7 +8,7 @@ const VOICE_DIR = new URL('../../assets/voice/', import.meta.url);
 const SFX_DIR = new URL('../../assets/sfx/', import.meta.url);
 const MUSIC_DIR = new URL('../../assets/music/', import.meta.url);
 const CHUD = CONFIG.christian;
-const STORY_CLIPS = new Set([...CHUD.grunts, ...Object.values(CHUD.attacks).flatMap((lists) => Object.values(lists).flat()), ...Object.keys(CHUD.clips)]);
+const STORY_CLIPS = new Set([...CHUD.grunts, ...CHUD.micahGrunts, ...[CHUD.attacks, CHUD.shouts].flatMap((book) => Object.values(book)).flatMap((lists) => Object.values(lists).flat()), ...Object.keys(CHUD.clips)]);
 const STORY_FILES = [...STORY_CLIPS].map((clip) => `${clip}.mp3`);
 const SFX_FILES = effectFiles(Object.keys(CONFIG.fights)).map((name) => `${name}.mp3`);
 const LONG = 2.5; // seconds: effects this long end with their scene
@@ -26,6 +26,7 @@ export function createAudio(settings) {
   let master;
   let band; // volume of the music alone
   let voicePlaying = null;
+  let saying = false; // it is a line of a conversation, not a shout
   const clips = {};
   const effects = {};
   const longEffects = new Set(); // still playing
@@ -132,14 +133,23 @@ export function createAudio(settings) {
   }
 
   // One line at a time: a new one is skipped while another is still playing.
-  function speak(attack) {
-    if (voicePlaying) return;
-    const options = CHUD.attacks[fightName]?.[attack];
+  // Except for what must be heard: the HAW is a warning, and his last words are his last.
+  function speak(attack, talking) {
+    if (attack === 'victory') stopVoice();
+    if ((attack === 'hee' || attack === 'haw') && !saying) stopVoice();
+    if (voicePlaying || talking) return;
+    const options = (CHUD.attacks[fightName] ?? CHUD.shouts[fightName])?.[attack];
     if (options) playClip(`${pickOne(options)}.mp3`, 1.3);
   }
 
-  function playClip(file, volume) {
+  function stopVoice() {
+    voicePlaying?.stop();
+    voicePlaying = null;
+  }
+
+  function playClip(file, volume, line = false) {
     if (!clips[file]) return;
+    saying = line;
     const source = ac.createBufferSource();
     source.buffer = clips[file];
     const gain = ac.createGain();
@@ -150,22 +160,24 @@ export function createAudio(settings) {
     voicePlaying = source;
   }
 
-  // Christian grunts when he is hit, if he isn't talking.
+  // He grunts when he is hit, if he isn't talking.
   function grunt(e) {
-    if (voicePlaying || !CHUD.attacks[fightName]) return;
-    if (Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) playClip(`${pickOne(CHUD.grunts)}.mp3`, 1.2);
+    const grunts = CHUD.attacks[fightName] ? CHUD.grunts : CHUD.shouts[fightName] && !e.girlfriend ? CHUD.micahGrunts : null;
+    if (voicePlaying || !grunts) return;
+    if (Math.random() < (e.heavy ? 1 : CHUD.hitGruntChance)) playClip(`${pickOne(grunts)}.mp3`, 1.2);
   }
 
   return {
     unlock,
     applyVolume,
-    play(events) {
+    // `talking`: a conversation is going on
+    play(events, talking = false) {
       if (!ac || settings.volume === 0) return;
       const played = new Set(); // nine sandbags landing at once are one sound, not nine
       for (const event of events) {
         if (played.has(event.type)) continue;
         EFFECTS[event.type]?.(event, fightName, event.type === 'parry' ? parryStreak() : 0).forEach(playLayer);
-        if (event.type === 'attack') speak(event.name);
+        speak(event.type === 'attack' ? event.name : event.type, talking);
         if (event.type === 'bossHit') grunt(event);
         played.add(event.type);
       }
@@ -178,8 +190,8 @@ export function createAudio(settings) {
     // One line of a conversation or cutscene. It ends any grunt that is still going.
     say(line) {
       if (!ac || !line.clip) return;
-      this.stopVoice();
-      playClip(`${line.clip}.mp3`, 1.6);
+      stopVoice();
+      playClip(`${line.clip}.mp3`, 1.6, true);
     },
     updateMusic({ talking, muffled, enraged, slow, rank }) {
       slowed = slow;
@@ -203,9 +215,6 @@ export function createAudio(settings) {
       tracks[wantedTrack?.name]?.stop();
       wantedTrack = null;
     },
-    stopVoice() {
-      voicePlaying?.stop();
-      voicePlaying = null;
-    },
+    stopVoice,
   };
 }

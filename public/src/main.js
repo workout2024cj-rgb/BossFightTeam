@@ -355,7 +355,7 @@ function tick() {
   const line = conversation?.step(world);
   if (mode === 'fight') stepSanta();
   renderer.afterStep(world, conversation?.busy);
-  audio.play(world.events);
+  audio.play(world.events, conversation?.busy);
   feel.handle(world.events, { me: session?.me ?? LOCAL_ID, online: inOnlineGame() });
   if (line) audio.say(line);
   if (world.events.some((e) => e.type === 'mom')) audio.stopTrack(); // even the music is scared of her

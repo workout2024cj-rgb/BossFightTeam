@@ -5,11 +5,11 @@ const { clips } = CONFIG.christian;
 export const secondsOf = (line) => line.seconds ?? clips[line.clip];
 export const mom = (clip, text) => ({ who: 'mom', clip, text });
 export const boss = (clip, text) => ({ who: 'boss', clip, text });
-// KJ Lark hasn't recorded his lines yet, so they are only written, for as long as they would take to say
+export const micah = (clip, text) => ({ who: 'micah', clip: `micah/${clip}`, text });
+// These haven't been recorded yet, so they are only written, for as long as they would take to say
 const unspoken = (who) => (text, seconds = 0.8 + text.length * 0.05) => ({ who, text, seconds });
 export const kj = unspoken('kj');
 export const santa = unspoken('santa');
-export const micah = unspoken('micah');
 export const girlfriend = unspoken('girlfriend');
 // Nobody says anything, and it is awkward
 export const silence = (seconds) => ({ seconds });

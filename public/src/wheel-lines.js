@@ -4,20 +4,20 @@ import { hit, micah } from './script-parts.js';
 const is = (type, name) => (e) => e.type === type && (!name || e.name === name);
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: is('death'), lines: [micah("Should've bought a Onewheel.")] },
-  { id: 'nosedive', urgent: true, interrupts: true, within: 1, when: is('nosedive'), lines: [micah("I'm good! I meant to do that!")] },
-  { id: 'low', urgent: true, within: 1.5, when: is('lowBattery'), lines: [micah('Low battery? No, no, no, not now!')] },
-  { id: 'backflip', urgent: true, interrupts: true, within: 1, when: is('backflip'), lines: [micah("Everybody back up. I'm doing a backflip.")] },
-  { id: 'helmet', urgent: true, within: 1.5, when: is('critical'), lines: [micah("I should've worn a helmet.")] },
-  { id: 'wheel', within: 8, when: hit, lines: [micah("It's not a skateboard. It's a Onewheel.")] },
-  { id: 'saw', within: 4, when: is('hurt'), lines: [micah('Did you see that? Nobody ever sees it.')] },
+  { id: 'death', urgent: true, within: 9, when: is('death'), lines: [micah('bought', "Should've bought a Onewheel.")] },
+  { id: 'nosedive', urgent: true, interrupts: true, within: 1, when: is('nosedive'), lines: [micah('meant', "I'm good! I meant to do that!")] },
+  { id: 'low', urgent: true, within: 1.5, when: is('lowBattery'), lines: [micah('battery', 'Low battery? No, no, no, no, no!')] },
+  { id: 'backflip', urgent: true, interrupts: true, within: 1, when: is('backflip'), lines: [micah('backflip', "Everybody back up. I'm doing a backflip.")] },
+  { id: 'helmet', urgent: true, within: 1.5, when: is('critical'), lines: [micah('helmet', "I should've worn a helmet.")] },
+  { id: 'wheel', within: 8, when: hit, lines: [micah('onewheel', "It's not a skateboard. It's a Onewheel.")] },
+  { id: 'saw', within: 4, when: is('hurt'), lines: [micah('nobody', 'Did you see that? Nobody ever sees it.')] },
 ];
 
 export const LINES = {
-  attack: { kickflip: ['Kickflip!', 'On your left!'], grind: ['Grind!', 'Mind the sparks!'], ollie: ['Up, up...', 'Look up!'] },
-  charged: ['Back to full, baby!', 'Try and keep up!'], ollieLand: ['Stuck it.', 'Clean.'],
-  parry: ['Hey! Watch the wheel!', 'My trick!'], counter: ['No skitching!'], hurt: ['On your left!', 'Ten points.'], critical: ['MY BOARD!'], staggered: ['The ground is moving...'],
-  airhorn: ['Is that a cop?!'], itemUsed: ['No snacks on the ramp!'], highFive: ['Low five! I am going too fast!'], healed: ['Energy drink? Same.'], divaMode: ['SEND IT!'], bowPaid: ['Respect the wheel.'], ovation: ['Sponsor me!'], victory: ['Oh no. Is that...'],
+  attack: { kickflip: ['Kickflip!'], grind: ['Grind!'], ollie: ['Up, up...', 'Look up!'] },
+  charged: ['Try and keep up!'], ollieLand: ['Stuck it.', 'Clean.'],
+  parry: ['Hey! Watch the wheel!', 'My trick!'], counter: ['No skitching!'], hurt: ['On your left!'], critical: ['MY BOARD!'], staggered: ['The ground is moving...'],
+  airhorn: ['Is that a cop?!'], itemUsed: ['No snacks on the ramp!'], highFive: ['Low five! I am going too fast!'], healed: ['Energy drink? Same.'], divaMode: ['SEND IT!'], bowPaid: ['Respect the wheel.'], ovation: ['Sponsor me!'], victory: ["Oh no. My girlfriend's here."],
 };
 export const CHAT = {
   idle: ['its a onewheel', 'do a kickflip', 'wheres his helmet', 'mom said no', 'sunset is nice tho', 'he tells everyone about it', 'float life'],

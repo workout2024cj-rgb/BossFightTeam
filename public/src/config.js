@@ -699,12 +699,20 @@ export const CONFIG = {
   christian: {
     grunts: ['chud/grunt_1', 'chud/grunt_3', 'chud/grunt_5', 'chud/grunt_6', 'chud/grunt_7', 'chud/grunt_9'],
     hitGruntChance: 0.35,
+    micahGrunts: ['micah/hurt_1', 'micah/hurt_2', 'micah/hurt_3', 'micah/hurt_4', 'micah/hurt_5'],
     // Shouted with the wind-up, one of the list at random. Repeats make one likelier.
     attacks: {
       chud: { mic: ['chud/ratioed', 'chud/grunt_8', 'chud/grunt_8'], note: ['chud/hydration'], entrance: ['chud/chair'], lag: ['chud/lag', 'chud/grunt_8'], cans: ['chud/hydration', 'chud/grunt_4'] },
       alpha: { mic: ['chud/grunt_8', 'chud/grunt_4'], entrance: ['alpha/spot'], sandbags: ['chud/cry_1'], protein: ['alpha/protein'], slam: ['alpha/legday', 'chud/cry_1'], flex: ['alpha/stayhard', 'chud/grunt_8'] },
       wolf: { mic: ['wolf/growl'], note: ['wolf/howl'], entrance: ['wolf/growl'], pounce: ['wolf/tear', 'wolf/growl'], dig: ['wolf/growl', 'chud/grunt_4'], moon: ['wolf/howl'] },
       bestie: { mic: ['maid/order', 'maid/grunt_2', 'maid/grunt_5'], note: ['maid/coffee'], entrance: ['maid/table'], photo: ['bestie/photo'], fans: ['maid/omelette', 'maid/omelette', 'maid/grunt_1'], tea: ['maid/grunt_3', 'maid/grunt_4', 'maid/grunt_5'] },
+    },
+    // Mi-Cuh's, by attack or by anything else that happens in the fight
+    shouts: {
+      donkey: { backkick: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], stampede: ['micah/snort'], bales: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], hee: ['micah/hee_1', 'micah/hee_2'], haw: ['micah/haw'], blocked: ['micah/snort'], kickedAway: ['micah/hurt_4'], hurt: ['micah/giggle', 'micah/laugh'], staggered: ['micah/pant'], divaMode: ['micah/heehaw'], victory: ['micah/legs'] },
+      wheel: { kickflip: ['micah/kickflip'], grind: ['micah/grind'], ollie: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], charged: ['micah/keepup'], hurt: ['micah/left'], staggered: ['micah/pant'], enraged: ['micah/laugh'], victory: ['micah/her_here'] },
+      couple: { fetch: ['micah/hard'], both: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], coupleCrash: ['micah/hurt_4', 'micah/hurt_5'], goodBoy: ['micah/seeme'], scold: ['micah/sorry'], staggered: ['micah/pant'], victory: ['micah/scream'] },
+      recital: { phrase: ['micah/count'], glide: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], tap: ['micah/grunt_1', 'micah/grunt_2', 'micah/grunt_3', 'micah/grunt_4', 'micah/grunt_5'], pirouette: ['micah/turn'], beam: ['micah/shine'], hurt: ['micah/offbeat'], dizzy: ['micah/pant'], staggered: ['micah/pant'], victory: ['micah/goodboy'] },
     },
     // Seconds each line lasts
     clips: {
@@ -721,6 +729,16 @@ export const CONFIG = {
       'bestie/loveyou': 1.80, 'bestie/photo': 1.88, 'bestie/slay': 1.62,
       'maid/welcome': 2.82, 'maid/outfit': 1.88, 'maid/college': 1.62, 'maid/mopped': 1.28, 'maid/refills': 1.54, 'maid/dessert': 1.70, 'maid/tip': 1.57,
       'maid/clock': 2.09, 'maid/paid': 1.65, 'maid/wall': 1.31, 'maid/closed': 1.70, 'maid/star': 1.49, 'maid/fight': 1.88, 'maid/bill': 2.35,
+      'micah/donkey': 2.69, 'micah/micuh': 2.51, 'micah/nope': 1.93, 'micah/carrot': 1.96, 'micah/behind': 3.03, 'micah/stuck': 2.74, 'micah/bite': 2.30,
+      'micah/lost': 2.01, 'micah/legs': 2.43, 'micah/onewheel': 2.25, 'micah/kickflip': 0.94, 'micah/grind': 0.89, 'micah/keepup': 1.04, 'micah/left': 1.59,
+      'micah/nobody': 2.87, 'micah/battery': 4.52, 'micah/meant': 1.93, 'micah/backflip': 2.46, 'micah/helmet': 1.96, 'micah/bought': 1.83, 'micah/babe': 2.46,
+      'micah/strap': 2.74, 'micah/showered': 1.59, 'micah/tuesday': 2.35, 'micah/hard': 2.32, 'micah/seeme': 2.17, 'micah/didgood': 1.04, 'micah/sorry': 2.38,
+      'micah/tangled': 3.84, 'micah/hither': 1.44, 'micah/treat': 0.97, 'micah/hair': 2.35, 'micah/needit': 2.48, 'micah/years': 3.71, 'micah/watch': 3.19,
+      'micah/tutu': 2.19, 'micah/count': 1.57, 'micah/turn': 2.64, 'micah/shine': 1.75, 'micah/offbeat': 2.25, 'micah/encore': 2.25, 'micah/photo': 2.04,
+      'micah/goodboy': 1.67, 'micah/her_here': 1.93, 'micah/hee_long': 1.49, 'micah/haw': 0.63, 'micah/hee_1': 0.47, 'micah/hee_2': 0.50, 'micah/heehaw': 1.65,
+      'micah/grunt_1': 0.39, 'micah/grunt_2': 0.37, 'micah/grunt_3': 0.50, 'micah/grunt_4': 0.34, 'micah/grunt_5': 0.37, 'micah/hurt_1': 0.37, 'micah/hurt_2': 0.34,
+      'micah/hurt_3': 0.44, 'micah/hurt_4': 0.57, 'micah/hurt_5': 0.50, 'micah/scream': 2.56, 'micah/snort': 0.81, 'micah/laugh': 1.59, 'micah/giggle': 2.17,
+      'micah/pant': 3.76,
     },
     talk: { pause: 0.25, gap: 3 }, // between two lines, and between two conversations
     beaten: 3.1, // seconds in the room before the next scene

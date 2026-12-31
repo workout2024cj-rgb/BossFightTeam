@@ -49,7 +49,7 @@ deploy ends them.
 
 ## Voice clips
 
-They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. KJ Lark's lines are only written until he records them (`kj()` in `script-parts.js`). `CONFIG.music` has one song per stage, with loop points in seconds.
+They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. The lines of KJ Lark and of Mi-Cuh's girlfriend are only written until they record them (`unspoken` in `script-parts.js`). `CONFIG.music` has one song per stage, with loop points in seconds.
 
 ## Debug mode
 

@@ -1,26 +1,27 @@
 // Mi-Cuh and his girlfriend. She is mad at him. HERS are her speech bubbles, the rest is his.
+// When she throws, praises or scolds him, she has the bubble and he answers out loud.
 import { girlfriend, hit, micah } from './script-parts.js';
 
 const is = (type, name) => (e) => e.type === type && (!name || e.name === name);
 
 export const CONVERSATIONS = [
   { id: 'death', urgent: true, within: 9, when: is('death'), lines: [girlfriend('Good boy. Now go take a bath.')] },
-  { id: 'tangled', urgent: true, interrupts: true, within: 1, when: is('tangled'), lines: [girlfriend("You're wrapping it around the pole. Again."), micah("We're tangled. Babe, go left. No, YOUR left.")] },
+  { id: 'tangled', urgent: true, interrupts: true, within: 1, when: is('tangled'), lines: [girlfriend("You're wrapping it around the pole. Again."), micah('tangled', "We're tangled, babe. Go left. No, YOUR left!")] },
   { id: 'argue', urgent: true, interrupts: true, within: 1, when: is('argue'), lines: [girlfriend("You forgot our anniversary, didn't you?"), girlfriend('Name one thing I said today. One.')] },
   { id: 'interrupted', urgent: true, interrupts: true, within: 1, when: is('interrupted'), lines: [girlfriend("Excuse me, we're in the middle of something.")] },
-  { id: 'good', urgent: true, within: 1, when: is('goodBoy'), lines: [girlfriend("Who's a good boy? You are!"), micah('She said I did good!')] },
-  { id: 'treat', within: 3, when: is('goodBoy'), lines: [micah('Do I get a treat?'), girlfriend('Aww, you did it! You still stink, though.')] },
+  { id: 'good', urgent: true, within: 1, when: is('goodBoy'), lines: [girlfriend("Who's a good boy? You are!"), micah('didgood', 'She said I did good!')] },
+  { id: 'treat', within: 3, when: is('goodBoy'), lines: [micah('treat', 'Do I get a treat?'), girlfriend('Aww, you did it! You still stink, though.')] },
   { id: 'purse', urgent: true, within: 0.8, when: is('attack', 'both'), lines: [girlfriend('Hold my purse.')] },
-  { id: 'jealous', urgent: true, within: 1.5, when: (e) => e.type === 'jealous' && e.who === 'him', lines: [micah("Hey! Don't hit her!")] },
-  { id: 'smell', within: 9, when: hit, lines: [girlfriend('Ew. Why do you smell like a donkey?'), micah('I showered yesterday!'), girlfriend('It was not Tuesday, Micah.')] },
-  { id: 'leash', within: 9, when: is('attack', 'leash'), lines: [micah("It's not a leash. It's a safety strap.")] },
+  { id: 'jealous', urgent: true, within: 1.5, when: (e) => e.type === 'jealous' && e.who === 'him', lines: [micah('hither', "Hey! Don't hit her!")] },
+  { id: 'smell', within: 9, when: hit, lines: [micah('babe', 'Hey, babe. You look... mad.'), girlfriend('Ew. Why do you smell like a donkey?'), micah('showered', 'I showered yesterday!'), girlfriend('When was that, Micah?'), micah('tuesday', 'Okay. It was Tuesday.')] },
+  { id: 'leash', within: 9, when: is('attack', 'leash'), lines: [micah('strap', "It's not a leash. It's a safety strap.")] },
   { id: 'normal', within: 9, when: is('enraged'), lines: [girlfriend('I told my mom you were normal.')] },
 ];
 
 export const LINES = {
-  attack: { fetch: ['Wait, wait, not that hard!', 'Oh no oh no!'], both: ['Teamwork!', 'Together, babe!'] },
-  scold: ['Sorry, babe. Sorry. Sorry.', 'I will do better!'], goodBoy: ['Did you see me? Did I do good?'], coupleCrash: ['Sorry, babe!'],
-  parry: ['Babe, they hit me!', 'Ow!'], counter: ['Not in the tux!'], critical: ['MY BACKPACK!'], staggered: ['Babe? Which one are you?'], victory: ['We are leaving, babe?'], bowPaid: ['So polite!'], itemUsed: ['Is there a dessert menu?'], highFive: ['We should do that, babe.'],
+  attack: { both: ['Teamwork!', 'Together, babe!'] },
+  coupleCrash: ['Sorry, babe!'],
+  parry: ['Babe, they hit me!', 'Ow!'], counter: ['Not in the tux!'], critical: ['MY BACKPACK!'], staggered: ['Babe? Which one are you?'], victory: ['Noooooo!'], bowPaid: ['So polite!'], itemUsed: ['Is there a dessert menu?'], highFive: ['We should do that, babe.'],
 };
 export const HERS = {
   attack: { fetch: ['Fetch!', 'Go get it!'], leash: ['Come back here!', 'Sit!'], shoes: ['Hold still!', 'These were on SALE!'], both: ['Micah, NOW!'] },

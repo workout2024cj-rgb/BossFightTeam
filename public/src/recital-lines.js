@@ -4,27 +4,25 @@ import { girlfriend, hit, micah } from './script-parts.js';
 const is = (type, name) => (e) => e.type === type && (!name || e.name === name);
 
 export const CONVERSATIONS = [
-  { id: 'death', urgent: true, within: 9, when: is('death'), lines: [micah('Please, no flash photography.')] },
-  { id: 'encore', urgent: true, interrupts: true, within: 1, when: is('recitalEncore'), lines: [micah("I'm not done. ENCORE!")] },
-  { id: 'count', urgent: true, within: 0.6, when: is('attack', 'phrase'), lines: [micah('Five, six, seven, eight!')] },
-  { id: 'turn', urgent: true, within: 0.8, when: is('attack', 'pirouette'), lines: [micah('And turn, and turn, and turn!')] },
-  { id: 'shine', urgent: true, within: 0.8, when: is('attack', 'beam'), lines: [micah('Behold! The shine!')] },
+  { id: 'death', urgent: true, within: 9, when: is('death'), lines: [micah('photo', 'Please, no flash photography.')] },
+  { id: 'encore', urgent: true, interrupts: true, within: 1, when: is('recitalEncore'), lines: [micah('encore', "I'm not done. ENCORE!")] },
+  { id: 'watch', urgent: true, within: 0.6, when: is('attack', 'phrase'), lines: [micah('watch', "Watch closely. I'll only show you once.")] },
   { id: 'bow', urgent: true, interrupts: true, within: 1, when: is('takesABow'), lines: [girlfriend("TEN! That's my good boy!")] },
-  { id: 'tutu', urgent: true, within: 2, when: is('critical'), lines: [micah('Do not touch the tutu.')] },
-  { id: 'bald', within: 9, when: hit, lines: [girlfriend("Oh my gosh. He's bald."), micah("You know what? I don't need it.")] },
-  { id: 'years', within: 12, when: is('hurt'), lines: [micah('I have trained eleven years for this recital.')] },
+  { id: 'tutu', urgent: true, within: 2, when: is('critical'), lines: [micah('tutu', 'Do not touch the tutu.')] },
+  { id: 'bald', within: 9, when: hit, lines: [girlfriend("Oh my gosh. He's bald."), micah('hair', "My hair! Where'd it go?!"), micah('needit', "You know what? I don't need it.")] },
+  { id: 'years', within: 12, when: is('hurt'), lines: [micah('years', "I've trained eleven years for this recital.")] },
   { id: 'mine', within: 12, when: is('enraged'), lines: [girlfriend("That's my boyfriend. Unfortunately.")] },
   { id: 'kinda', within: 12, when: (e, w) => hit(e) && w.boss.hp < w.boss.maxHp * 0.3, lines: [girlfriend("Wait. He's kind of good?")] },
 ];
 
 export const LINES = {
-  attack: { phrase: ['Watch closely.', 'Follow me!', 'And one, and two!'], glide: ['Grand jete!', 'Make way for art!'], tap: ['Tap tap... TAP!', 'Listen to the shoes!'], beam: ['Let there be light!'] },
+  attack: { phrase: ['Five, six, seven, eight!'], glide: ['Grand jete!', 'Make way for art!'], tap: ['Tap tap... TAP!', 'Listen to the shoes!'], beam: ['Behold! The shine!'], pirouette: ['And turn, and turn, and turn!'] },
   blinded: ['MY EYES!', 'Too shiny!'], dizzy: ['How many of you are there?'],
-  parry: ['Do not improvise!', 'That was not in the steps!'], counter: ['No partner work!'], hurt: ["You're off the beat!", 'Two left feet!'], critical: ['THE TUTU!'], staggered: ['Is the stage spinning?'],
-  airhorn: ['We have an ORCHESTRA.'], itemUsed: ['No eating in the theater!'], highFive: ['Hands softer. Like a swan.'], healed: ['Hydration. Good form.'], divaMode: ['I AM the swan!'], bowPaid: ['Lower. Chin up.'], ovation: ['Is that for ME?'],
+  parry: ['Do not improvise!', 'That was not in the steps!'], counter: ['No partner work!'], hurt: ["You're off the beat!"], critical: ['THE TUTU!'], staggered: ['Is the stage spinning?'],
+  airhorn: ['We have an ORCHESTRA.'], itemUsed: ['No eating in the theater!'], highFive: ['Hands softer. Like a swan.'], healed: ['Hydration. Good form.'], divaMode: ['I AM the swan!'], bowPaid: ['Lower. Chin up.'], ovation: ['Is that for ME?'], victory: ['Babe... was I a good boy?'],
 };
 export const HERS = {
-  score: ['Point your toes!', "I'm giving that a two.", 'Shoulders, Micah!'], gfRose: ['Catch!', 'This one is for you!'], roseBoom: ['Oops.'], blinded: ['Wear a hat!'], parry: ['Boo!'], hurt: ['Good boy!'],
+  score: ['Point your toes!', "I'm giving that a two.", 'Shoulders, Micah!'], gfRose: ['Catch!', 'This one is for you!'], roseBoom: ['Oops.'], blinded: ['Wear a hat!'], parry: ['Boo!'],
 };
 export const CHAT = {
   idle: ['his head is so shiny', 'eleven years', 'is that a real tutu', 'cultured', 'shhh', 'who let him cook', 'row 3 is blind'],
