@@ -148,12 +148,13 @@ export function createRoom(code) {
       announce();
       checkSkips();
     },
-    // After a wipe the whole team goes back to the start, without the opening scene.
+    // After a wipe the whole team goes back to the start, or against Mi-Cuh to the start of this stage, without a scene.
     again() {
       if (show.phase === 'lost' && time > CONFIG.screens.deathDelay) {
         stats.attempts++;
+        if (CONFIG.fights[show.fight].mi) return startFight(show.fight); // four in a row is a lot
         stats.time = 0;
-        startFight(CONFIG.fights[show.fight].mi ? show.fight : storyOf(show.fight)[0]); // four in a row is a lot
+        startFight(storyOf(show.fight)[0]);
       } else if (show.phase === 'won' && time > CONFIG.screens.victoryDelay) go('lobby', { fight: story[0] });
     },
     i(member, { k, i }) {
@@ -214,7 +215,8 @@ export function createRoom(code) {
         if (member.lostAt && Date.now() - member.lostAt > N.comeBack * 1000) remove(member);
       }
       if (!members.size) return;
-      if (show.phase === 'scene' && time > SCENES[show.scene].seconds) finishScene();
+      // With everyone's connection lost, the next fight would have no players: wait for someone to come back.
+      if (show.phase === 'scene' && time > SCENES[show.scene].seconds && online().length) finishScene();
       else if (show.phase === 'beaten' && time > C.beaten) {
         const stages = storyOf(show.fight);
         const next = stages[stages.indexOf(show.fight) + 1];

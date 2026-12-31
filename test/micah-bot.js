@@ -33,6 +33,7 @@ function offLine(p, lane, sparks) {
 export function playMicah(world, p, kit) {
   const { input, go, act, reacts, once, wayOut, sidestep, pacifist, holdHeavy } = kit;
   const { boss: b, mi } = world;
+  if (b.state === 'wake') return act('bow');
   const a = b.attack;
   const { gf } = mi;
   const gap = distance(p, b);
@@ -150,7 +151,7 @@ export function playMicah(world, p, kit) {
     .filter((r) => r.life - r.time > distance(p, r) / 92).sort((r, s) => distance(p, r) - distance(p, s))[0];
   if (treat && quiet && b.state !== 'attack' && !down && p.state === 'move') { go(angleTo(p, treat)); return input; }
 
-  if (b.air || b.state === 'wake' || b.encore?.length) { if (gap < 60) go(wayOut(p, [{ kind: 'circle', x: b.x, y: b.y, radius: 60 }], b)?.angle ?? 0); return input; }
+  if (b.air || b.encore?.length) { if (gap < 60) go(wayOut(p, [{ kind: 'circle', x: b.x, y: b.y, radius: 60 }], b)?.angle ?? 0); return input; }
   // The one who is about to get jealous, or simply the nearer one
   const her = gf && !b.criticalReady && (mi.ignored.her > mi.ignored.him + 60 || distance(p, gf) < gap - 20 && mi.ignored.him < 120);
   const prey = her ? gf : b;
