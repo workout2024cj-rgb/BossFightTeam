@@ -6,7 +6,7 @@ import { drawText, textWidth } from './font.js';
 import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 import { keep } from './scene-kit.js';
 
-const { width, height } = CONFIG.screen;
+const { width } = CONFIG.screen;
 export const { left: LEFT, top: TOP, right: RIGHT, bottom: BOTTOM } = CONFIG.arena;
 export const GOLD = ['#ffffff', '#fff6d0', '#ffe08a', '#ffc23d'];
 
@@ -89,9 +89,9 @@ export const moveIcon = (move) => keep(`cam/move/${move}`, () => {
   for (const [grow, color] of [[1, OUTLINE], [0, INKS[move] ?? '#ffffff']]) rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rect(ctx, x + 1 - grow, y + 1 - grow, 1 + grow * 2, 1 + grow * 2, color); }));
   return canvas;
 });
-// Not any more
+// Not any more. One stroke, so you can still see what it was
 export function crossOut(ctx, x, y, size) {
-  for (const [grow, color] of [[1, OUTLINE], [0, '#ff3048']]) for (let i = 0; i < size; i++) { rect(ctx, x + i - grow, y + i - grow, 2 + grow * 2, 1 + grow * 2, color); rect(ctx, x + size - 1 - i - grow, y + i - grow, 2 + grow * 2, 1 + grow * 2, color); }
+  for (const [grow, color] of [[1, OUTLINE], [0, '#ff3048']]) for (let i = -1; i <= size; i++) rect(ctx, x + i - grow, y + size - 1 - i - grow, 2 + grow * 2, 1 + grow * 2, color);
 }
 
 // Parry or dodge, as a tile to remember. `state`: hidden | dim | lit | done
@@ -133,4 +133,3 @@ export const soft = (ctx, x, y, r, color, alpha) => {
   ctx.drawImage(art, Math.round(x - r), Math.round(y - r));
   ctx.globalAlpha = 1;
 };
-export const screenSize = { width, height };

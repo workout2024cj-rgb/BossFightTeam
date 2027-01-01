@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { isInvincible, isParrying } from '../sim/combat.js';
+import { dangers, shadows, wallParts } from '../sim/cameron/shapes.js';
 import { swingShape } from '../sim/player.js';
 import { drawText } from './font.js';
 import { rect } from './pixels.js';
@@ -37,6 +38,8 @@ export function drawDebug(ctx, world, player, fps) {
   circle(ctx, boss.x, boss.y, CONFIG.boss.hurtRadius, '#8fe08a');
   for (const cat of world.cats) circle(ctx, cat.x, cat.y, CONFIG.cat.hurtRadius, '#8fe08a');
 
+  if (world.cam) drawCam(ctx, world);
+
   const attacks = { ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks, ...CONFIG.cam.attacks };
   const names = Object.values(CONFIG.boss.attacks).map((a) => a.label);
   const forced = cheats.nextAttack && attacks[cheats.nextAttack].label;
@@ -53,6 +56,31 @@ export function drawDebug(ctx, world, player, fps) {
     '9 drop him to 40%',
     `next: ${forced ?? 'random'}`,
   ]);
+}
+
+function shape(ctx, s, color) {
+  if (s.kind === 'circle') return circle(ctx, s.x, s.y, s.radius, color);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  if (s.kind === 'box') ctx.rect(s.x - s.halfWidth, s.y - s.halfHeight, s.halfWidth * 2, s.halfHeight * 2);
+  else if (s.kind === 'arc') { ctx.moveTo(s.x, s.y); ctx.arc(s.x, s.y, s.range, s.angle - s.halfAngle, s.angle + s.halfAngle); ctx.closePath(); } else {
+    ctx.arc(s.x, s.y, s.halfWidth, s.angle + Math.PI / 2, s.angle + Math.PI * 1.5);
+    ctx.arc(s.x + Math.cos(s.angle) * s.length, s.y + Math.sin(s.angle) * s.length, s.halfWidth, s.angle - Math.PI / 2, s.angle + Math.PI / 2);
+    ctx.closePath();
+  }
+  ctx.stroke();
+}
+
+// Everything of Cameron's that can touch you: white when it does
+function drawCam(ctx, world) {
+  const { cam, boss } = world;
+  for (const d of dangers(world)) shape(ctx, d.shape, d.left > 0 ? d.color : '#ffffff');
+  for (const s of cam.shots) circle(ctx, s.x, s.y, s.radius, s.state === 'reflected' ? '#4fe3ff' : '#ff9a28');
+  for (const q of cam.slicks) circle(ctx, q.x, q.y, q.radius, '#c9935a');
+  for (const w of cam.walls) for (const part of wallParts(w)) shape(ctx, part, '#ff4f5e');
+  if (boss.attack?.name === 'fullflex') for (const s of shadows(world)) shape(ctx, s, '#4fe3ff');
+  for (const boy of cam.boys) { circle(ctx, boy.x, boy.y, CONFIG.cam.boys.hurtRadius, '#8fe08a'); drawText(ctx, `${boy.state} ${Math.round(boy.hp)}`, boy.x, boy.y + 14, '#ffffff', { align: 'center' }); }
+  if (cam.abs) shape(ctx, { kind: 'arc', x: boss.x, y: boss.y, range: 26, angle: boss.facing, halfAngle: cam.abs === 'all' ? Math.PI : CONFIG.cam.abs.guard }, cam.guardBroken > 0 ? '#555566' : '#ffd36b');
 }
 
 function panel(ctx, x, y, w, lines) {

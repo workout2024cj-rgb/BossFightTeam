@@ -2,7 +2,8 @@
 // What lasts longer than a spark is remembered in cam-fx.js and painted by cam-projectiles.js.
 
 import { CONFIG } from '../config.js';
-import { BOTTOM, GOLD, LEFT, RIGHT, TOP, forget, now, remember, stepMoments } from './cam-fx.js';
+import { shadows } from '../sim/cameron/shapes.js';
+import { BOTTOM, GOLD, LEFT, RIGHT, TOP, forget, momentOf, now, remember, stepMoments } from './cam-fx.js';
 
 const S = CONFIG.shake;
 const UP = -Math.PI / 2;
@@ -146,11 +147,11 @@ export function createCamHandlers(tools, smoke) {
     flexCount(e) { remember('count', e, 0.75, { text: String(e.left ?? ''), metal: 'gold', big: true }); wave(e.x, e.y - 26, 64, '#ffd24a', 0.4); kick(S.heavy); },
     // Nothing else in the game is this bright
     fullFlex(e) {
-      remember('flex', e, 1.5);
+      remember('flex', e, 1.15);
       for (let i = 0; i < 4; i++) wave(e.x, e.y - 10, 180 + i * 100, i % 2 ? '#ffd24a' : '#ffffff', 0.5 + i * 0.14);
       streaks(e.x, e.y - 26, 60, GOLD, { speed: 620, life: 0.7 }); slab(e, 1.5);
       star(e.x, e.y - 26, 90, '#ffffff', 0.35);
-      flash(1); kick(S.critical * 2);
+      flash(0.55); kick(S.critical * 2);
     },
 
     posesStart(e) { remember('act', e, 1.7, { text: 'Group photo!', number: 0 }); cameras(14); glitter(e.x, e.y, 16); },
@@ -166,6 +167,8 @@ const roll = (share) => Math.random() < share;
 // Every tick, whatever he gives off just by being himself
 export function camTrail(effects, world, clock) {
   stepMoments(world);
+  const wave = momentOf('flex');
+  if (wave && !wave.shadows) wave.shadows = shadows(world); // where they stood when it went off
   const { boss, cam, fight } = world;
   const a = boss.attack;
   const busy = a?.phase === 'active';

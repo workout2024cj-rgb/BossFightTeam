@@ -10,6 +10,14 @@ const C = CONFIG.camera;
 const TURN = Math.PI * 2;
 const BACK = { zoom: 0.85, y: 108 }; // steps back while he is up on the wall, so that he stays clear of his own health bar
 
+// Attacks of Cameron's that fill the room: all of it has to be in the picture
+const WIDE = ['left', 'hottake', 'comments', 'aura', 'flexline', 'fullflex', 'photo'];
+const CAM_HITS = {
+  absBlock: { punch: 0.02, tilt: 0.008, shove: -5 }, guardBreak: { punch: 0.12, tilt: 0.03, shove: 0 }, boyCrash: { punch: 0.13, tilt: 0.03, shove: 0 }, boyLaunched: { punch: 0.05, tilt: 0.014, shove: 4 },
+  cancelStamp: { punch: 0.05, tilt: 0.014, shove: 0 }, heCancelled: { punch: 0.08, tilt: 0.02, shove: 0 }, halfBoom: { punch: 0.04, tilt: 0.014, shove: 0 }, deadliftSlam: { punch: 0.04, tilt: 0.008, shove: 0 },
+  eightPack: { punch: 0.03, tilt: 0.006, shove: 0 }, fullFlex: { punch: 0.17, tilt: 0.025, shove: 0 }, actOver: { punch: 0.16, tilt: 0.03, shove: 0 }, actStart: { punch: 0.14, tilt: 0.02, shove: 0 }, poseGo: { punch: 0.035, tilt: 0.006, shove: 0 },
+};
+
 export function createCamera() {
   let x, y, zoom, trauma, punch, tilt, shove, clock, view;
 
@@ -36,8 +44,10 @@ export function createCamera() {
     if (me.state === 'dead') return { x: me.x, y: me.y, zoom: world.players.length > 1 ? 1 : C.zoom.death };
     if (me.state === 'rush' || me.state === 'counter') return { ...mid(0.5), zoom: C.zoom.rush };
     if (slowed) return { ...mid(0.4), zoom: C.zoom.slow };
+    if (world.cam && boss.state === 'ascend') return { x: boss.x, y: boss.y - 24, zoom: C.zoom.kneel };
+    if (world.cam && boss.state === 'attack' && WIDE.includes(boss.attack?.name)) return { x: width / 2, y: height / 2, zoom: 1 };
     const gap = Math.hypot(me.x - boss.x, me.y - boss.y);
-    if (boss.state === 'kneel' && gap < 90) return { ...mid(0.6), zoom: me.state === 'charge' ? C.zoom.execute : C.zoom.kneel };
+    if (['kneel', ...(world.cam ? ['bow'] : [])].includes(boss.state) && gap < 90) return { ...mid(0.6), zoom: me.state === 'charge' ? C.zoom.execute : C.zoom.kneel };
     // Far apart, everything has to be in the picture.
     return { ...mid(0.45), zoom: 1 + (C.zoom.close - 1) * clamp((C.far - gap) / (C.far - C.near), 0, 1) };
   }
@@ -47,7 +57,7 @@ export function createCamera() {
     kick(amount) { trauma = Math.max(trauma, amount); },
 
     handle(event, localId) {
-      const hit = C.hits[event.type === 'bossHit' ? event.kind : event.type];
+      const hit = C.hits[event.type === 'bossHit' ? event.kind : event.type] ?? CAM_HITS[event.type];
       if (!hit || event.player !== undefined && event.player !== localId) return;
       punch = Math.max(punch, hit.punch);
       tilt = (Math.random() < 0.5 ? -1 : 1) * hit.tilt;

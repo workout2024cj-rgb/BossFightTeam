@@ -1,16 +1,15 @@
 // What flies, lies and glows in Cameron's fights.
 
-import { CONFIG } from '../config.js';
+import { auraBeams, flexLanes, shadows, wallParts } from '../sim/cameron/shapes.js';
 import { paintBack } from './cam-ambience.js';
 import { BOTTOM, LEFT, RIGHT, TOP, beam, bigArrow, crossOut, drawMetal, edged, glowing, momentOf, moveIcon, now, soft } from './cam-fx.js';
 import { drawText, textWidth } from './font.js';
 import { drawCannonball } from './kj-props.js';
-import { OUTLINE, disc, drawTwinkle, limb, makeCanvas, rect } from './pixels.js';
+import { OUTLINE, disc, makeCanvas, rect } from './pixels.js';
 import { drawShadow } from './player-view.js';
 import { chance, clamp01, ease, easeIn, keep, mix } from './scene-kit.js';
 
 const TURN = Math.PI * 2;
-const C = CONFIG.cam.attacks;
 const BACK = '#8ff0ff'; // the colour of anything on its way back to him
 const PARRY = '#ff9a28';
 const ABS = 26; // pixels above his feet
@@ -36,8 +35,8 @@ const signArt = (i, edge) => keep(`cam/sign/${i}/${edge}`, () => {
 function drawSign(ctx, s, clock) {
   const back = s.state === 'reflected';
   const art = signArt(s.id % SLOGANS.length, back ? BACK : PARRY);
-  const spin = Math.cos(clock * (back ? 20 : 11) + s.id);
-  const w = Math.max(5, Math.round(art.width * Math.abs(spin)));
+  const spin = Math.sqrt(Math.abs(Math.cos(clock * (back ? 18 : 8) + s.id))); // longest when it faces you
+  const w = Math.max(5, Math.round(art.width * spin));
   for (let i = 3; i >= 0; i--) {
     ctx.globalAlpha = i ? 0.34 - i * 0.08 : 1;
     ctx.save();
@@ -115,29 +114,29 @@ const takeArt = (text, ink, w, h) => keep(`cam/take/${text}/${ink}/${w}/${h}`, (
   drawText(ctx, text, w >> 1, (h - 4) >> 1, color, { align: 'center' });
   return canvas;
 });
-// The bubbles fill everything but the gap. `cells` gives the solid parts, top to bottom or left to right.
-export const wallBox = (w) => ({ x: w.x, y: w.y, w: w.w, h: w.h }); // filled in once the simulation has walls: see shapes.js
+// The bubbles fill everything but the gap.
 function drawWall(ctx, wall, parts, clock) {
   let n = wall.id * 7;
-  for (const p of parts) {
+  for (const part of parts) {
+    const p = { x: part.x - part.halfWidth, y: part.y - part.halfHeight, w: part.halfWidth * 2, h: part.halfHeight * 2 };
     const x1 = Math.max(LEFT, p.x);
     const x2 = Math.min(RIGHT, p.x + p.w);
     const y1 = Math.max(TOP, p.y);
     const y2 = Math.min(BOTTOM, p.y + p.h);
     if (x2 - x1 < 1 || y2 - y1 < 1) continue;
-    if (wall.axis === 'y') { // lies across the room
-      for (let x = p.x; x < p.x + p.w - 4;) {
-        const text = TAKES[n++ % TAKES.length];
-        const w = Math.min(textWidth(text) + 14, p.x + p.w - x);
-        const fits = textWidth(text) + 6 <= w;
-        ctx.drawImage(takeArt(fits ? text : w > 14 ? 'UM' : '!', n % 3, Math.round(w), 19), Math.round(x), Math.round(p.y + p.h / 2 - 20 + Math.sin(clock * 7 + n) * 1.5));
-        x += w;
-      }
-    } else for (let y = p.y; y < p.y + p.h - 3; y += 15) {
+    // Along a wall that stands upright they are turned on their side: no wider than what hurts
+    const upright = wall.axis === 'x';
+    const [from, to] = upright ? [p.y, p.y + p.h] : [p.x, p.x + p.w];
+    for (let at = from; at < to - 4;) {
       const text = TAKES[n++ % TAKES.length];
-      const w = Math.max(Math.round(p.w) + 6, textWidth(text) + 12);
-      const h = Math.min(18, Math.round(p.y + p.h - y) + 4);
-      if (h > 9) ctx.drawImage(takeArt(text, n % 3, w, h), Math.round(p.x + p.w / 2 - w / 2 + Math.sin(clock * 7 + n) * 1.5), Math.round(y) - 2);
+      const long = to - at;
+      const fits = textWidth(text) + 12 <= long;
+      const w = Math.round(fits ? Math.min(long, textWidth(text) + 14) : long);
+      const last = long - w < 12 ? Math.round(long) : w;
+      const art = takeArt(fits ? text : last > 20 ? 'UM' : '!', n % 3, last, 19);
+      const wobble = Math.round(Math.sin(clock * 7 + n) * 1.2);
+      if (upright) { ctx.save(); ctx.translate(Math.round(p.x + p.w / 2) + 9 + wobble, Math.round(at)); ctx.rotate(Math.PI / 2); ctx.drawImage(art, 0, 0); ctx.restore(); } else ctx.drawImage(art, Math.round(at), Math.round(p.y + p.h / 2 - 15) + wobble);
+      at += last;
     }
   }
 }
@@ -193,7 +192,7 @@ function drawStamp(ctx, boss) {
   const t = clamp01(1 - left / 0.16);
   // It hangs there, out of the light, and then it does not
   const up = a.phase === 'active' ? 0 : 128 * (1 - easeIn(t)) + Math.sin(a.time * 9) * 2;
-  const shown = a.phase === 'active' ? clamp01(1 - a.time / 0.25) : clamp01(a.time * 4);
+  const shown = a.phase === 'active' ? clamp01(1 - a.time / 0.16) : clamp01(a.time * 4);
   ctx.globalAlpha = shown * (t > 0 || a.phase === 'active' ? 1 : 0.85);
   ctx.drawImage(art, Math.round(a.x - 38), Math.round(a.y - 74 - up));
   ctx.globalAlpha = 1;
@@ -208,14 +207,13 @@ function drawTag(ctx, p, { move, left }, clock) {
   const fading = left < 1.2 && Math.floor(left * 10) % 2;
   if (fading) return;
   const [x, y] = [Math.round(p.x), Math.round(p.y - 46 + Math.sin(clock * 5) * 1.5)];
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.1); ctx.drawImage(tagArt(), -23, -6); ctx.restore();
+  ctx.drawImage(tagArt(), x - 23, y - 6);
   ctx.drawImage(moveIcon(move), x - 6, y + 4);
   crossOut(ctx, x - 5, y + 5, 11);
 }
 
 // ---- Light from his abs ----
-const beamsOf = (boss) => { const a = boss.attack; return a ? a.beams ?? null : null; };
-export function drawCamBeams(ctx, lanes, strength, clock) {
+function drawBeams(ctx, lanes, strength, clock) {
   glowing(ctx, () => {
     for (const l of lanes) {
       const [cos, sin] = [Math.cos(l.angle), Math.sin(l.angle)];
@@ -230,6 +228,22 @@ export function drawCamBeams(ctx, lanes, strength, clock) {
       }
     }
   });
+}
+
+function drawAbLight(ctx, boss, clock) {
+  const a = boss.attack;
+  if (boss.state !== 'attack' || !['aura', 'flexline'].includes(a?.name)) return;
+  const lanes = a.name === 'aura' ? auraBeams(boss) : flexLanes(boss);
+  if (a.phase === 'active') return drawBeams(ctx, lanes, a.name === 'aura' ? Math.min(1, a.time * 5) : 1.5, clock);
+  drawBeams(ctx, lanes, 0.22 * clamp01(a.time / (a.windup || 1)), clock);
+}
+// Somewhere safe, pointed out from above
+function drawHere(ctx, world, clock) {
+  for (const s of shadows(world)) {
+    const x = Math.round(Math.max(LEFT + 8, Math.min(RIGHT - 8, s.x + Math.cos(s.angle) * s.length * 0.6)));
+    const y = Math.round(Math.max(TOP + 6, Math.min(BOTTOM - 4, s.y + Math.sin(s.angle) * s.length * 0.6)) - 24 + Math.sin(clock * 9) * 3);
+    for (const [g, c] of [[1, OUTLINE], [0, '#8ff0ff']]) { rect(ctx, x - 2 - g, y - 8 - g, 5 + g * 2, 7 + g * 2, c); for (let i = 0; i < 6 + g; i++) rect(ctx, x - 5 - g + i, y - 2 + i, 11 + g * 2 - i * 2, 1, c); }
+  }
 }
 
 // ---- Called by renderer.js ----
@@ -249,6 +263,7 @@ export function drawCamFloor(ctx, world, clock) {
     const strength = [0.5, 0.75, 1.25][act - 1] ?? 0.5;
     glowing(ctx, () => soft(ctx, boss.x, boss.y - 4, act === 3 ? 58 : 40, '#c98a30', strength * (0.5 + now.nod * 0.16)));
   }
+  drawBoom(ctx, 1);
   flexFloor(ctx);
 }
 
@@ -277,10 +292,12 @@ function outline(ctx, s) { // as a path, for cutting out
 function flexFloor(ctx) {
   const m = momentOf('flex');
   if (!m) return;
-  const fade = clamp01((m.life - m.time) / 1.0);
+  const fade = clamp01((m.life - m.time) / 0.85);
+  ctx.fillStyle = `rgba(16,14,44,${(0.62 * fade).toFixed(2)})`;
+  for (const s of m.shadows ?? []) { ctx.beginPath(); outline(ctx, s); ctx.fill(); } // what hiding looks like
   waveShape(ctx, m, (r) => {
     const fill = (radius, color, alpha) => { ctx.globalAlpha = alpha * fade; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(m.x, m.y - 6, radius, 0, TURN); ctx.fill(); };
-    fill(r, '#ffb52e', 0.9); fill(r * 0.82, '#ffe08a', 0.75); fill(r * 0.55, '#ffffff', 0.7);
+    fill(r, '#ffb52e', 0.9); fill(r * 0.82, '#ffd24a', 0.7); fill(r * 0.5, '#fff6d0', 0.75 * clamp01(1.4 - m.time * 1.6));
     ctx.globalAlpha = fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(m.x, m.y - 6, r, 0, TURN); ctx.stroke();
   });
   ctx.globalAlpha = 1;
@@ -349,17 +366,17 @@ function drawCharge(ctx, { boss }, clock) {
   });
 }
 
-function drawBoom(ctx) {
+function drawBoom(ctx, share) {
   const m = momentOf('boom');
   if (!m) return;
   const [x, y, w, h] = m.box;
   const left = 1 - m.time / m.life;
-  glowing(ctx, () => { ctx.globalAlpha = 0.5 * left * left; rect(ctx, x, y, w, h, '#ff6b7c'); ctx.globalAlpha = 0.75 * left ** 4; rect(ctx, x, y, w, h, '#fff0d0'); });
+  glowing(ctx, () => { ctx.globalAlpha = 0.55 * left * left * share; rect(ctx, x, y, w, h, '#ff6b7c'); ctx.globalAlpha = 0.8 * left ** 4 * share; rect(ctx, x, y, w, h, '#fff0d0'); });
   ctx.globalAlpha = 1;
 }
 
 // Words as big as the moment. None of them while there is something to dodge, except the countdown.
-function drawWords(ctx, clock) {
+function drawWords(ctx) {
   const count = momentOf('count');
   if (count) {
     const t = count.time / count.life;
@@ -369,18 +386,6 @@ function drawWords(ctx, clock) {
   }
   const snap = momentOf('arrow');
   if (snap) { const t = snap.time / snap.life; const art = bigArrow(snap.side, true); const size = Math.round(46 * (t < 0.15 ? 1.5 - t * 3 : 1)); ctx.globalAlpha = t > 0.75 ? (1 - t) * 4 : 1; ctx.drawImage(art, Math.round(240 - size / 2 + (snap.side === 'left' ? -1 : snap.side === 'right' ? 1 : 0) * 74), Math.round(154 - size / 2 + (snap.side === 'up' ? -1 : snap.side === 'down' ? 1 : 0) * 40), size, size); ctx.globalAlpha = 1; }
-  const act = momentOf('act');
-  if (!act) return;
-  const t = act.time / act.life;
-  const pop = act.time < 0.1 ? 2.2 - act.time * 12 : 1;
-  const alpha = t > 0.85 ? (1 - t) / 0.15 : 1;
-  const y = act.number ? 88 : 72;
-  const art = act.text.length > 10 ? 3 : 4;
-  // A bar of light behind them
-  glowing(ctx, () => { const wide = ease(act.time / 0.25) * 240 * alpha; for (const [h, a] of [[30, 0.18], [18, 0.22], [2, 0.5]]) { ctx.globalAlpha = a * alpha; rect(ctx, Math.round(240 - wide), y - (h >> 1) + (h === 2 ? 15 : 0), Math.round(wide * 2), h, '#c98a30'); } ctx.globalAlpha = 1; });
-  drawMetal(ctx, act.text, 240, y, art, { grow: pop, alpha });
-  if (act.number && act.time > 0.15) drawMetal(ctx, `Act ${'I'.repeat(act.number)}`, 240, y - 19, 2, { metal: 'blue', alpha });
-  for (let i = 0; i < 6; i++) { const p = (clock * 0.9 + i / 6) % 1; if (p < 0.5) drawTwinkle(ctx, Math.round(240 + (chance(i, 7) - 0.5) * 190), Math.round(y - 8 + chance(i, 8) * 18), p < 0.15 || p > 0.35 ? 1 : 3, '#ffffff'); }
 }
 
 // Over the fighters
@@ -388,21 +393,16 @@ export function drawCamProjectiles(ctx, world, clock) {
   const { cam, boss } = world;
   drawHalo(ctx, world, clock);
   drawCharge(ctx, world, clock);
+  drawAbLight(ctx, boss, clock);
+  if (boss.attack?.name === 'fullflex' && boss.attack.phase !== 'active') drawHere(ctx, world, clock);
   for (const s of cam.shots ?? []) (s.kind === 'sign' ? drawSign : s.kind === 'plate' ? drawPlate : drawBall)(ctx, s, clock);
   for (const c of cam.cups ?? []) drawCup(ctx, c, clock);
-  for (const w of cam.walls ?? []) drawWall(ctx, w, solidParts(w), clock);
+  for (const w of cam.walls ?? []) drawWall(ctx, w, wallParts(w), clock);
   for (const c of cam.comments ?? []) drawComment(ctx, c);
   drawStamp(ctx, boss);
   for (const p of world.players) { const c = cam.cancelled?.[p.id]; if (c && c.left > 0 && p.state !== 'dead') drawTag(ctx, p, c, clock); }
   drawPillar(ctx, clock);
   flexAir(ctx, clock);
-  drawBoom(ctx);
-  drawWords(ctx, clock);
-}
-
-// A wall without its gap
-function solidParts(w) {
-  const { gap } = w;
-  if (w.axis === 'y') return [{ ...w, w: gap.from - w.x }, { ...w, x: gap.to, w: w.x + w.w - gap.to }];
-  return [{ ...w, h: gap.from - w.y }, { ...w, y: gap.to, h: w.y + w.h - gap.to }];
+  drawBoom(ctx, 0.2);
+  drawWords(ctx);
 }
