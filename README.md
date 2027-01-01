@@ -1,6 +1,6 @@
 # BossFightTeam
 
-A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Or fight KJ Lark, who has three careers: Lord Lark on his castle, the Amazing Lark in his circus, and a Navy SEAL with a shark. Or fight Mi-Cuh, the hardest of them: a donkey, a onewheeler, half of a couple and a ballerina. Dying retries the current stage, and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
+A very hard, souls-like, top-down 2D boss fight. You go down to a basement at 3:47 AM to fight Christian, who comes back four times: the Chud, the Alpha, the werewolf and your best friend, who works at a maid cafe. Or fight KJ Lark, who has three careers: Lord Lark on his castle, the Amazing Lark in his circus, and a Navy SEAL with a shark. Or fight Mi-Cuh: a donkey, a onewheeler, half of a couple and a ballerina. Or the final boss, Cameron: a liberal femboy with a stamp, then Daddy Cameron, whose last fight has three acts and brings back the other three. Dying retries the current stage (with Daddy Cameron, the act you reached), and the title screen can jump to any of them. Alone, or online with up to 4 players. Plain JavaScript and HTML5 canvas; the server's only dependency is `ws`.
 
 ```bash
 npm install
@@ -31,7 +31,8 @@ Then open http://localhost:3000. Set `PORT` to use another port. `npm test` runs
 | `docs/game-state.md` | What the simulation tells the drawing, sound and menus |
 | `docs/kj-lark.md` | The same, for what is only in KJ Lark's fights (`sim/kj/`) |
 | `docs/mi-cuh.md` | The same, for Mi-Cuh's fights (`sim/micah/`) |
-| `test/bot.js`, `test/kj-bot.js`, `test/micah-bot.js` | Bots that play whole fights, used to check the difficulty |
+| `docs/cameron.md` | The same, for Cameron's fights (`sim/cameron/`), which have no cutscenes yet |
+| `test/bot.js`, `test/kj-bot.js`, `test/micah-bot.js`, `test/cameron-bot.js` | Bots that play whole fights, used to check the difficulty |
 
 The simulation is `step(world, inputs)`, where `inputs` maps a player id to a plain JSON message.
 Nothing in `sim/` reads the keyboard, the clock or the screen.
@@ -39,7 +40,7 @@ Nothing in `sim/` reads the keyboard, the clock or the screen.
 ## Playing online
 
 One player makes a game and shares its 4 letter code or invite link. The host starts it. Scenes are skipped when
-everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from that boss's first stage (Mi-Cuh's from the one they reached).
+everyone votes to. A fallen player can be revived with E; when all are down, the team starts again from that boss's first stage (Mi-Cuh's and Cameron's from the one they reached).
 Numbers are in `CONFIG.coop`.
 
 The server runs the simulation and decides everything. Each browser runs the same simulation slightly ahead of the
@@ -49,7 +50,7 @@ deploy ends them.
 
 ## Voice clips
 
-They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. The lines of KJ Lark and of Mi-Cuh's girlfriend are only written until they record them (`unspoken` in `script-parts.js`). `CONFIG.music` has one song per stage, with loop points in seconds.
+They live in `public/assets/voice/`. `CONFIG.christian` in `config.js` says which clip goes with which attack, and how long each one lasts. The knight never says a word. The lines of KJ Lark, of Mi-Cuh's girlfriend and of Cameron's fights are only written until they record them (`unspoken` in `script-parts.js`). `CONFIG.music` has one song per stage, with loop points in seconds.
 
 ## Debug mode
 
