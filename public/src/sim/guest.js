@@ -1,6 +1,7 @@
-// The rules of a guest: KJ Lark and Mi-Cuh, shared by all their fights. What only one fight does is in its own
-// file, in kj/ or micah/. Each has `enter`, `phase` (is it time for something new?), `weights` (which attacks he
-// can choose now), `attacks` and `states` of its own, and may have `after`, which can change how an attack ends.
+// The rules of a guest: KJ Lark, Mi-Cuh and Cameron, shared by all their fights. What only one fight does is in its own
+// file, in kj/, micah/ or cameron/. Each has `enter`, `phase` (is it time for something new?), `weights` (which attacks he
+// can choose now), `attacks` and `states` of its own, and may have `after`, which can change how an attack ends,
+// and `before`, which can end one early.
 
 import { CONFIG, TICK } from '../config.js';
 import { bossSpeed } from './boss.js';
@@ -20,6 +21,7 @@ import { wheel } from './micah/wheel.js';
 import { noMess } from './micah/hazards.js';
 import { daddy } from './cameron/daddy.js';
 import { liberal } from './cameron/liberal.js';
+import { calmBoys } from './cameron/boys.js';
 import { noProps } from './cameron/hazards.js';
 
 const K = CONFIG.kj;
@@ -29,11 +31,12 @@ const formOf = (world) => FORMS()[world.fight];
 const rulesOf = (world) => (world.mi ? CONFIG.mi : world.cam ? CONFIG.cam : K);
 
 // These run in real time, however angry he is.
-const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount', 'slide', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake'];
+const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount', 'slide', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake', 'ascend'];
 
 const nothingAbout = () => ({ minions: [], shots: [], cannons: [], grenades: [], shark: null, keys: [] });
 
-export function enterGuest(world) {
+// `act`: where to begin, for a fight in acts
+export function enterGuest(world, act) {
   if (CONFIG.fights[world.fight].mi) {
     world.mi = { ...noMess(), carrot: null, gf: null, posts: [] };
     Object.assign(world.boss, { perched: false, air: 0, encore: null });
@@ -41,9 +44,9 @@ export function enterGuest(world) {
     return;
   }
   if (CONFIG.fights[world.fight].cam) {
-    world.cam = { act: 1, ...noProps(), cancelled: {}, boys: [], guardBroken: 0, poses: null };
+    world.cam = { act: 1, ...noProps(), cancelled: {}, fizzle: false, boys: [], guardBroken: 0, abs: null, poses: null };
     Object.assign(world.boss, { perched: false, air: 0, encore: null });
-    formOf(world).enter?.(world, world.boss);
+    formOf(world).enter?.(world, world.boss, act);
     return;
   }
   world.kj = {
@@ -64,7 +67,8 @@ export function clearGuest(world) {
     return;
   }
   if (world.cam) {
-    Object.assign(world.cam, noProps());
+    Object.assign(world.cam, noProps(), { poses: null });
+    calmBoys(world);
     return;
   }
   const { shark, minions } = world.kj;
@@ -144,7 +148,7 @@ const STATES = {
     a.time += dt;
     boss.facing = a.angle ?? angleTo(boss, target);
     const form = formOf(world);
-    let end = form.attacks[a.name].step(world, boss, target, dt);
+    let end = form.before?.(world, boss) ?? form.attacks[a.name].step(world, boss, target, dt);
     if (!end) return;
     if (boss.state !== 'attack') return; // it became something bigger
     end = form.after?.(world, boss, end) ?? end;

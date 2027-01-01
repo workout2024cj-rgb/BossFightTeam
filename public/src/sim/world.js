@@ -17,7 +17,7 @@ import { stepSlow } from './rush.js';
 import { distance, keepInArena } from './geometry.js';
 import { between, random } from './random.js';
 
-export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.story[0], coop = false } = {}) {
+export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.story[0], coop = false, act = 1 } = {}) {
   const { left, top, right, bottom } = CONFIG.arena;
   const middle = (left + right) / 2;
   const world = {
@@ -48,7 +48,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
-  if (boss && isGuest(fight)) enterGuest(world);
+  if (boss && isGuest(fight)) enterGuest(world, Math.min(3, Math.max(1, Math.round(act) || 1))); // `act`: only Daddy Cameron has more than one
   world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
@@ -138,7 +138,7 @@ export function removePlayer(world, id) {
 // Players can't stand inside him, but they can roll through him.
 function separate({ boss, players }) {
   if (boss.state === 'dead' || boss.under || boss.perched || boss.air > 0) return;
-  if (boss.attack?.phase === 'active' && ['entrance', 'pounce', 'ride', 'tackle', 'stampede', 'kickflip', 'grind', 'glide', 'fetch', 'phrase', 'leash'].includes(boss.attack.name)) return;
+  if (boss.attack?.phase === 'active' && ['entrance', 'pounce', 'ride', 'tackle', 'stampede', 'kickflip', 'grind', 'glide', 'fetch', 'phrase', 'leash', 'charge'].includes(boss.attack.name)) return;
   const reach = CONFIG.boss.bodyRadius + CONFIG.player.bodyRadius;
   for (const p of players) {
     const gap = distance(p, boss);

@@ -1,6 +1,7 @@
 // What bullet time, big hits and the music do to the picture.
 
 import { CONFIG } from '../config.js';
+import { now } from './cam-fx.js';
 import { makeCanvas, rect } from './pixels.js';
 
 const { width, height } = CONFIG.screen;
@@ -29,7 +30,10 @@ export function drawEdges(ctx, color, reach, alpha) {
 }
 
 // The room lights up with the kick drum.
-export const drawBeatLight = (ctx, fight, nod) => drawEdges(ctx, GLOW[fight], 34, Math.min(0.3, nod * 0.11));
+export function drawBeatLight(ctx, fight, nod) {
+  now.nod = Math.min(1.6, nod); // Cameron's rooms breathe with it
+  drawEdges(ctx, GLOW[fight], 34, Math.min(0.3, nod * 0.11));
+}
 
 // The colour drains out of the room, but not out of whoever is fighting in it.
 export function drainRoom(ctx, amount) {
