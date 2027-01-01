@@ -19,7 +19,10 @@ export function createBubbles(fight) {
   const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66, donkey: 74, wheel: 66, couple: 66, recital: 68, liberal: 66, daddy: 76 }[fight] ?? 56; // his height, and a little air
   const script = SCRIPTS[fight].LINES;
   const hers = SCRIPTS[fight].HERS ?? {}; // what his girlfriend says about it
+  const others = SCRIPTS[fight].OTHERS ?? {}; // what each of Cameron's boys says, when it happens to him
   let bubble = null; // { rows, length, time, life, urgent }
+
+  let cheerIn = 6; // seconds until whoever is resting shouts something
 
   function say(text, urgent, her = false) {
     if (bubble?.urgent && !urgent && bubble.time < 1.2) return;
@@ -31,6 +34,8 @@ export function createBubbles(fight) {
     // While someone is talking out loud, nothing written competes with it.
     handle(event, talking) {
       if (talking) return;
+      const his = others[event.boy]?.[event.type];
+      if (his && Math.random() < 0.6) return say(pick(his), false, event.boy);
       const type = event.type === 'bossHit' && event.critical ? 'critical' : event.type;
       const from = (book) => (type === 'attack' ? book.attack?.[event.name] : book[type]);
       const her = from(hers) && (!from(script) || Math.random() < 0.6);
@@ -42,16 +47,22 @@ export function createBubbles(fight) {
     step(world) {
       if (!world.boss) return;
       if (bubble && (bubble.time += TICK) > bubble.life) bubble = null;
+      const fan = world.cam?.boys.find((boy) => boy.state === 'cheer');
+      if (fan && !bubble && (cheerIn -= TICK) < 0) {
+        cheerIn = 7;
+        say(pick(others[fan.id].cheer), false, fan.id);
+      }
     },
 
-    // `spot` is where he stands in the picture
-    draw(ctx, boss, his, herSpot) {
+    // `his` is where he stands in the picture, `herSpot` where she does, and `spotOf` finds the boys
+    draw(ctx, boss, his, herSpot, spotOf) {
       if (!bubble) return;
-      const spot = bubble.her && herSpot || his;
+      const friend = typeof bubble.her === 'string' && spotOf?.(bubble.her);
+      const spot = friend || bubble.her && herSpot || his;
       const w = Math.max(...bubble.rows.map((row) => textWidth(row))) + 8;
       const h = bubble.rows.length * LINE_HEIGHT + 5;
       let x = Math.round(spot.x - w / 2);
-      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : boss.stilts ? 84 : boss.attack?.name === 'ride' ? 100 : above) - h);
+      let y = Math.round(spot.y - (boss.state === 'dead' ? 60 : boss.stilts ? 84 : boss.attack?.name === 'ride' ? 100 : friend ? 46 : above) - h);
       const beside = y < HUD_BOTTOM;
       if (beside) {
         y = Math.max(HUD_BOTTOM, Math.round(spot.y - 50));

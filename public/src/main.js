@@ -42,8 +42,8 @@ let session = null; // the online game, see net/session.js
 let story = CONFIG.story; // whose stages the title screen shows
 let screenId = null; // the last screen the server put us on
 
-function newWorld() {
-  return createWorld([LOCAL_ID], { boss: true, fight, seed: Math.floor(Math.random() * 2 ** 31) });
+function newWorld(act = 1) {
+  return createWorld([LOCAL_ID], { boss: true, fight, act, seed: Math.floor(Math.random() * 2 ** 31) });
 }
 
 const form = createLobbyForm();
@@ -145,12 +145,16 @@ function startStory(stage = story[0]) {
   else startFight();
 }
 
-function startFight(musicPlaying = false) {
+// Where the song comes in: at its first second, or with Cameron's later acts at a drop
+const songFrom = (act = 1) => (act > 1 && CONFIG.music[fight].acts?.[act - 1]) || CONFIG.music[fight].start;
+
+// `act`: Cameron's last fight has three, and a retry starts at the one you reached
+function startFight(musicPlaying = false, act = 1) {
   if (inOnlineGame()) return; // the server says when
   conversation = createConversation(SCRIPTS[fight].CONVERSATIONS);
-  if (!musicPlaying) audio.playTrack(fight, CONFIG.music[fight].start);
+  if (!musicPlaying) audio.playTrack(fight, songFrom(act));
   const { invincible } = world.cheats;
-  world = newWorld();
+  world = newWorld(act);
   world.cheats.invincible = invincible;
   enterFight();
 }
@@ -222,9 +226,9 @@ function followServer(room) {
       const playing = from?.into === room.fight && modeTime >= from.music;
       if (fight !== room.fight) choose(room.fight);
       if (!playing) audio.stopTrack();
-      if (!playing) audio.playTrack(fight, CONFIG.music[fight].start);
-      conversation = createConversation(SCRIPTS[fight].CONVERSATIONS);
       world = session.world;
+      if (!playing) audio.playTrack(fight, songFrom(world.cam?.act));
+      conversation = createConversation(SCRIPTS[fight].CONVERSATIONS);
       enterFight();
       break;
     }
@@ -260,7 +264,7 @@ const ACTIONS = {
     if (inOnlineGame()) return session.send({ t: 'again' });
     if (mode === 'won') return startStory(storyOf(fight)[0]);
     stats.attempts++;
-    startFight();
+    startFight(false, world.cam?.act);
   },
   title() {
     session?.leave();
@@ -363,6 +367,8 @@ function tick() {
   const resumed = world.events.find((e) => e.type === 'momOver');
   if (resumed?.skipped) audio.stopVoice();
   if (resumed) audio.playTrack(fight, CONFIG.music[fight].start);
+  const act = world.events.find((e) => e.type === 'actStart')?.act;
+  if (act > 1 && world.tick > 1) audio.playTrack(fight, songFrom(act));
   if (mode === 'fight' && world.outcome && !inOnlineGame()) {
     if (world.outcome === 'win') stats.time += world.tick * TICK; // all stages together
     stats.bossHealth = world.boss.hp / world.boss.maxHp;
@@ -373,6 +379,7 @@ function tick() {
 // The song goes quiet in the pause menu and after a fight.
 function isMuffled() {
   if (scene || mode === 'title') return false;
+  if (world.boss.state === 'ascend') return true; // between two acts, until the drop
   return mode !== 'fight' && !(mode === 'paused' && inOnlineGame());
 }
 
