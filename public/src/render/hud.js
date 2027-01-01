@@ -115,7 +115,10 @@ export function createHud(localId, fight) {
         bubbles.hush();
         drawSubtitle(ctx, line);
       }
-      if (world.boss) bubbles.draw(ctx, world.boss, camera.toScreen(world.boss.x, world.boss.y), fight === 'recital' ? { x: 84, y: 54 } : world.mi?.gf && camera.toScreen(world.mi.gf.x, world.mi.gf.y));
+      if (world.boss) bubbles.draw(ctx, world.boss, camera.toScreen(world.boss.x, world.boss.y), fight === 'recital' ? { x: 84, y: 54 } : world.mi?.gf && camera.toScreen(world.mi.gf.x, world.mi.gf.y), (id) => {
+        const boy = world.cam?.boys.find((one) => one.id === id);
+        return boy && camera.toScreen(boy.x, boy.y);
+      });
       drawBanner(ctx);
     },
   };

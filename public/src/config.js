@@ -372,6 +372,14 @@ export const CONFIG = {
       staggered: { scale: 0.35, hold: 0.14, ease: 0.3 },
       parry: { scale: 0.45, hold: 0.05, ease: 0.12 },
       victory: { scale: 0.14, hold: 1.1, ease: 0.7, deep: true },
+      // Cameron
+      absBlock: { scale: 0.3, hold: 0.05, ease: 0.1 },
+      guardBreak: { scale: 0.15, hold: 0.16, ease: 0.3 },
+      boyCrash: { scale: 0.15, hold: 0.16, ease: 0.3 },
+      fullFlex: { scale: 0.12, hold: 0.25, ease: 0.45, deep: true },
+      actOver: { scale: 0.14, hold: 0.7, ease: 0.6, deep: true },
+      actStart: { scale: 0.3, hold: 0.15, ease: 0.3 },
+      finalBow: { scale: 0.15, hold: 0.5, ease: 0.5, deep: true },
     },
     impacts: { critical: 0.09, rushFinish: 0.09, victory: 0.13 },
     holds: { parry: 0.06, critical: 0.1, rushFinish: 0.1, heavy: 0.05 }, // online
