@@ -6,7 +6,7 @@ const is = (type, key) => (e) => e.type === type && (!key || Object.values(e).in
 // Written until they are recorded. The numbers are in the files the four of them were given.
 export const CONVERSATIONS = [
   { id: 'death', urgent: true, within: 9, when: is('death'), lines: [cameron('Come back when you can bench me.')] },
-  { id: 'home', within: 12, when: (e, w) => w.tick > 50, lines: [cameron('So you beat my boys.'), cameron('Daddy Cameron is home.')] },
+  { id: 'home', within: 12, when: (e, w) => w.tick > 50 && w.cam?.act === 1, lines: [cameron('So you beat my boys.'), cameron('Daddy Cameron is home.')] },
   { id: 'abs', within: 2, when: is('absBlock'), lines: [cameron('Go ahead. Hit the abs. I will wait.')] },
   { id: 'boys', urgent: true, interrupts: true, within: 2, when: is('actStart', 2), lines: [cameron('Boys. Assemble.'), christian('The boss called. I am back.'), kj('This time it IS part of the plan!'), micahToo('I brought the wheel!')] },
   { id: 'final', urgent: true, interrupts: true, within: 2, when: is('actStart', 3), lines: [cameron('Enough. Final set.')] },
