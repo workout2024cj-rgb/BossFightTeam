@@ -124,8 +124,9 @@ function poseOf(boy, { boss, cam, clock, walk, mood, told }) {
 
 /** `s`: { boss, cam, clock, walk, mood, told } */
 export function drawBoy(ctx, boy, s) {
-  const { id, state, time = 0 } = boy;
+  const { id, time = 0 } = boy;
   const { clock } = s;
+  const state = boy.state === 'launched' && s.boss?.state === 'dead' ? 'down' : boy.state; // time stops when the legend falls, so they land first
   const whole = (pose) => (art) => body(art, id, pose, clock);
   if (state === 'down') {
     const d = side(boy.angle);

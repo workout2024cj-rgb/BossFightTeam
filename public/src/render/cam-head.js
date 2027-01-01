@@ -8,6 +8,7 @@ export const SKIN = ['#b97a5c', '#dc9f7c', '#f3c4a0', '#ffe2c6']; // deep, shade
 export const BROWN = ['#2a1a16', '#452b20', '#6b4530', '#94664a', '#c2906a'];
 export const BLUE = ['#15246b', '#1f4fc4', '#2f86f5', '#6cc0ff', '#c9efff'];
 export const GOLD = ['#a86a14', '#e0a024', '#ffd24a', '#fff2b0', '#ffffff'];
+const LIT = ['#8a4a14', '#c9821e', '#f2b63a', '#ffe07a', '#ffffff']; // his hair in the last act
 const BROW = '#33201a';
 const IRIS = '#6f93b0';
 const LIP = '#b8605c';
@@ -62,12 +63,12 @@ const BACK = [
 ];
 // Act 3: gravity has stopped applying to it. [foot x, y, tip x, y, width], from the back to the front
 const SPIKES = [[-8, 7, -14, 1, 3], [8, 7, 15, 2, 3], [-8, 3, -16, -5, 4], [8, 3, 16, -4, 4], [-6, 0, -12, -13, 4.5], [6, 0, 13, -12, 4.5], [3, -1, 8, -17, 4.5], [-3, -1, -5, -18, 4.5], [0, 1, 2, -13, 4]];
-function spikes(ctx, x, y, tones) {
-  const tip = ([ax, ay, bx, by], t) => [x + ax + (bx - ax) * t, y + ay + (by - ay) * t];
-  for (const k of SPIKES) capsule(ctx, ...tip(k, 0), ...tip(k, 1), k[4] + 1, 1, OUTLINE);
+function spikes(ctx, x, y, tones, big = 1) {
+  const tip = ([ax, ay, bx, by], t) => [x + (ax + (bx - ax) * t) * big, y + (ay + (by - ay) * t) * big];
+  for (const k of SPIKES) capsule(ctx, ...tip(k, 0), ...tip(k, 1), k[4] * big + 1, 1, OUTLINE);
   SPIKES.forEach((k, i) => {
-    capsule(ctx, ...tip(k, 0), ...tip(k, 1), k[4], 0.3, tones[1]);
-    capsule(ctx, tip(k, 0.1)[0] - 1, tip(k, 0.1)[1], tip(k, 0.9)[0] - 0.4, tip(k, 0.9)[1], k[4] - 1.6, 0.3, tones[2]);
+    capsule(ctx, ...tip(k, 0), ...tip(k, 1), k[4] * big, 0.3, tones[1]);
+    capsule(ctx, tip(k, 0.1)[0] - 1, tip(k, 0.1)[1], tip(k, 0.9)[0] - 0.4, tip(k, 0.9)[1], k[4] * big - 1.6, 0.3, tones[2]);
     capsule(ctx, tip(k, 0.3)[0] - 1.4, tip(k, 0.3)[1], tip(k, 0.85)[0] - 0.4, tip(k, 0.85)[1], 0.7, 0.3, tones[i % 2 ? 4 : 3]);
   });
 }
@@ -112,7 +113,7 @@ function face(ctx, x, y, mood, look, lit) {
 const toned = (tones) => ({ o: OUTLINE, 0: tones[0], 1: tones[1], 2: tones[2], 3: tones[3], 4: tones[4], s: SKIN[2], d: SKIN[1], l: SKIN[3] });
 
 function paintHead(ctx, x, y, { form, back, look, mood, hair, lit }) {
-  const tones = form === 'liberal' ? BLUE : hair === 'up' && lit ? ['#8a4a14', '#c9821e', '#f2b63a', '#ffe07a', '#ffffff'] : BROWN;
+  const tones = form === 'liberal' ? BLUE : hair === 'up' && lit ? LIT : BROWN;
   if (hair === 'up') spikes(ctx, x, y, tones);
   if (hair === 'up' && !back) { face(ctx, x, y, mood, look, lit); swept(ctx, x, y, tones); return; }
   const shape = back ? BACK : HAIR;
@@ -180,22 +181,25 @@ function curtains(ctx, c, y, tones, liberal) {
   if (liberal) { rect(ctx, c + 9, y + 10, 5, 4, OUTLINE); rect(ctx, c + 9, y + 10, 4, 3, '#ffd24a'); rect(ctx, c + 9, y + 10, 2, 1, '#ffffff'); }
 }
 
-export function drawCamPortrait(ctx, x, y, mood, form) {
+/** In the temple his portrait keeps up with the acts: laurels, a headband, and then gold. `bare` leaves out the picture frame. */
+export function drawCamPortrait(ctx, x, y, mood, form, act = 1, bare = false) {
   const liberal = form === 'liberal';
   const look = MOODS[mood] ?? 'smug';
-  const art = keep(`cam-portrait/${form}/${look}`, () => { const made = makeCanvas(40, 40); made.ctx.translate(2, 2); paintPortrait(made.ctx, liberal, look); return made.canvas; });
+  const art = keep(`cam-portrait/${form}/${look}/${liberal ? 1 : act}/${bare}`, () => { const made = makeCanvas(40, 40); made.ctx.translate(2, 2); paintPortrait(made.ctx, liberal, look, liberal ? 1 : act, bare); return made.canvas; });
   ctx.drawImage(art, x - 2, y - 2);
 }
 
-function paintPortrait(ctx, liberal, mood) {
+function paintPortrait(ctx, liberal, mood, act, bare) {
+  const final = act >= 3;
   const [border, back, lit, rim] = STAGE[liberal ? 'liberal' : 'daddy'];
-  rect(ctx, -2, -2, 40, 40, OUTLINE); rect(ctx, -1, -1, 38, 38, border); rect(ctx, 0, 0, 36, 36, back);
+  if (!bare) { rect(ctx, -2, -2, 40, 40, OUTLINE); rect(ctx, -1, -1, 38, 38, border); rect(ctx, 0, 0, 36, 36, back); }
   ctx.beginPath(); ctx.rect(0, 0, 36, 36); ctx.clip();
   const [c, top] = [18, 3];
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; for (let d = 14; d < 28; d++) rect(ctx, Math.round(c + Math.cos(a) * d), Math.round(17 + Math.sin(a) * d), 2, 2, lit); }
-  const tones = liberal ? BLUE : BROWN;
+  for (let i = 0; i < 12 && !bare; i++) { const a = (i / 12) * Math.PI * 2; for (let d = 14; d < 28; d++) rect(ctx, Math.round(c + Math.cos(a) * d), Math.round(17 + Math.sin(a) * d), 2, 2, lit); }
+  const tones = liberal ? BLUE : final ? LIT : BROWN;
+  if (final) spikes(ctx, c, 10, LIT, 1.25);
   // Hair behind the neck, the neck, and what he wears
-  rect(ctx, c - 13, 22, 26, 11, OUTLINE); rect(ctx, c - 12, 22, 24, 10, tones[0]);
+  if (!final) { rect(ctx, c - 13, 22, 26, 11, OUTLINE); rect(ctx, c - 12, 22, 24, 10, tones[0]); }
   rect(ctx, c - 5, 27, 10, 8, SKIN[1]); rect(ctx, c - 5, 30, 10, 1, SKIN[0]); rect(ctx, c - 4, 32, 4, 3, SKIN[2]);
   if (liberal) {
     rect(ctx, c - 15, 32, 30, 5, OUTLINE); rect(ctx, c - 14, 33, 28, 4, '#ffb3da'); rect(ctx, c - 14, 33, 6, 1, '#ffd3ea'); rect(ctx, c + 8, 33, 6, 4, '#e58fc0');
@@ -220,6 +224,7 @@ function paintPortrait(ctx, liberal, mood) {
     if (mood === 'dizzy') { for (let i = 0; i < 4; i++) { rect(ctx, ex + i, 16 + i, 1, 1, OUTLINE); rect(ctx, ex + 3 - i, 16 + i, 1, 1, OUTLINE); } continue; }
     if (mood === 'happy') { rect(ctx, ex, 18, 1, 2, OUTLINE); rect(ctx, ex + 1, 17, 3, 1, OUTLINE); rect(ctx, ex + 4, 18, 1, 2, OUTLINE); rect(ctx, ex + 1, 19, 3, 1, SKIN[1]); continue; }
     if (sad) { rect(ctx, ex, 17, 5, 1, OUTLINE); rect(ctx, ex, 16, 1, 1, OUTLINE); rect(ctx, ex + 4, 16, 1, 1, OUTLINE); rect(ctx, ex + 1, 18, 3, 9, '#5fb8f0'); rect(ctx, ex + 1, 18, 1, 9, '#c8f0ff'); continue; }
+    if (final) { rect(ctx, ex, 16, 5, 1, OUTLINE); rect(ctx, ex - 1, 17, 7, 3, '#ffd24a'); rect(ctx, ex, 17, 5, 3, '#fff2b0'); rect(ctx, ex + 1, 17, 3, 2, '#ffffff'); rect(ctx, ex + 1, 20, 3, 1, '#e0a024'); continue; }
     rect(ctx, ex, 16, 5, 1, OUTLINE); rect(ctx, s < 0 ? ex - 1 : ex + 5, 17, 1, 1, OUTLINE);
     rect(ctx, ex, 17, 5, 3, '#ffffff'); rect(ctx, ex + 1, 17, 3, 3, '#7f9db8'); rect(ctx, ex + 1, 19, 3, 1, '#a9c6da'); rect(ctx, ex + 2, 17, 1, 2, '#22303e'); rect(ctx, ex + 1, 17, 1, 1, '#ffffff');
     if (mood === 'smug') rect(ctx, ex, 17, 5, 1, SKIN[1]), rect(ctx, ex + 2, 18, 1, 1, '#22303e'); // lids at half past unimpressed
@@ -229,10 +234,15 @@ function paintPortrait(ctx, liberal, mood) {
   if (mad) { rect(ctx, c - 5, 24, 10, 5, OUTLINE); rect(ctx, c - 4, 24, 8, 4, MOUTH); rect(ctx, c - 4, 24, 8, 1, TEETH); rect(ctx, c - 2, 26, 5, 2, '#e07f86'); } else if (mood === 'happy') { rect(ctx, c - 6, 23, 1, 1, LIP); rect(ctx, c + 5, 23, 1, 1, LIP); rect(ctx, c - 5, 24, 10, 2, TEETH); rect(ctx, c - 5, 24, 10, 1, '#ffffff'); rect(ctx, c - 4, 26, 8, 1, LIP); } else if (mood === 'dizzy') { rect(ctx, c - 2, 24, 4, 3, OUTLINE); rect(ctx, c - 1, 25, 2, 1, '#e07f86'); } else if (sad) { rect(ctx, c - 4, 24, 8, 3, OUTLINE); rect(ctx, c - 3, 25, 6, 2, MOUTH); rect(ctx, c - 5, 26, 1, 1, OUTLINE); rect(ctx, c + 4, 26, 1, 1, OUTLINE); } else { // he knows
     rect(ctx, c - 4, 25, 7, 1, '#8f4547'); rect(ctx, c + 3, 24, 2, 1, '#8f4547'); rect(ctx, c + 5, 23, 1, 1, '#8f4547'); rect(ctx, c - 2, 26, 4, 1, '#d98a80'); rect(ctx, c + 6, 22, 1, 2, SKIN[0]);
   }
+  if (final) {
+    for (const s of [-1, 1]) for (const [d, row, w, tone] of [[0, 4, 11, 2], [0, 5, 11, 2], [0, 6, 11, 1], [1, 7, 10, 1], [3, 8, 8, 1], [5, 9, 6, 1], [7, 10, 4, 1], [8, 11, 3, 0], [9, 12, 2, 1], [9, 13, 2, 1], [9, 14, 2, 1], [10, 15, 1, 1], [10, 16, 1, 0], [2, 5, 4, 3], [5, 7, 3, 3], [7, 9, 2, 3]]) rect(ctx, s < 0 ? c - d - w : c + d, row, w, 1, tones[tone]);
+    if (!bare) rect(ctx, 0, 35, 36, 1, rim);
+    return;
+  }
   curtains(ctx, c, top - 2, tones, liberal);
-  if (!liberal) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { // the laurels he rests on
+  if (act === 2) { rect(ctx, c - 15, 6, 30, 6, OUTLINE); rect(ctx, c - 14, 7, 28, 4, GOLD[1]); rect(ctx, c - 14, 7, 26, 1, GOLD[3]); rect(ctx, c - 14, 8, 19, 2, GOLD[2]); rect(ctx, c - 2, 7, 5, 4, '#ffffff'); rect(ctx, c - 1, 8, 3, 1, GOLD[0]); rect(ctx, c - 1, 8, 1, 2, GOLD[0]); rect(ctx, c - 1, 10, 3, 1, GOLD[0]); } else if (!liberal) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { // the laurels he rests on
     const [lx, ly] = [c + s * (4 + i * 2) - (s < 0 ? 2 : 0), [1, 1, 2, 4, 6, 9][i]];
     rect(ctx, lx - 1, ly - 2, 5, 4, OUTLINE); rect(ctx, lx, ly - 1, 3, 2, i % 2 ? '#3f7a34' : '#5fa844'); rect(ctx, lx + (s < 0 ? 0 : 1), ly - 1, 2, 1, '#a6e070');
   }
-  rect(ctx, 0, 35, 36, 1, rim);
+  if (!bare) rect(ctx, 0, 35, 36, 1, rim);
 }

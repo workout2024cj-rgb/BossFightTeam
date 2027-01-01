@@ -17,7 +17,7 @@ const put = (ctx, art, x, y, turn = 0) => {
 // Oat milk, extra ice, seven dollars
 export function drawIcedCoffee(ctx, x, y, turn = 0) {
   put(ctx, made('coffee', 20, 30, (art) => {
-    rect(art, 1, -13, 3, 9, OUTLINE); rect(art, 2, -12, 1, 8, '#ff7ac0');
+    rect(art, 1, -13, 3, 9, OUTLINE); rect(art, 2, -12, 1, 8, '#5fc08a');
     for (let i = 0; i < 13; i++) { const half = 5 - Math.floor(i / 5); rect(art, -half - 1, -6 + i, half * 2 + 2, 2, OUTLINE); }
     for (let i = 0; i < 12; i++) { const half = 5 - Math.floor(i / 5); rect(art, -half, -5 + i, half * 2, 1, i < 2 ? '#fff4e2' : i < 4 ? '#e8c49a' : i < 7 ? '#c08a58' : '#8a5632'); rect(art, -half, -5 + i, 1, 1, '#ffffff'); rect(art, half - 1, -5 + i, 1, 1, '#6a3e26'); }
     rect(art, -3, -3, 3, 2, '#ffffff'); rect(art, 1, -2, 2, 2, '#f0e0d0'); rect(art, -2, 0, 2, 2, '#d8b088');
@@ -41,9 +41,9 @@ export function drawSign(ctx, x, y, i = 0, turn = 0) {
 // The stamp. It has ended careers. (x, y) is its grip.
 export function drawStamp(ctx, x, y, turn = 0) {
   put(ctx, made('stamp', 48, 44, (art) => {
-    rect(art, -15, -9, 31, 15, OUTLINE); rect(art, -13, -11, 27, 3, OUTLINE); rect(art, -14, -8, 29, 13, '#2f6fd0'); rect(art, -12, -10, 25, 3, '#6cb0ff'); rect(art, -14, -8, 2, 12, '#6cb0ff'); rect(art, 12, -8, 3, 13, '#1f4a9a');
+    rect(art, -15, -9, 31, 15, OUTLINE); rect(art, -13, -11, 27, 3, OUTLINE); rect(art, -14, -8, 29, 13, '#a86a40'); rect(art, -12, -10, 25, 3, '#dcae74'); rect(art, -14, -8, 2, 12, '#dcae74'); rect(art, 12, -8, 3, 13, '#7a4a2c');
     rect(art, -9, -4, 19, 7, OUTLINE); art.clearRect(-8, -3, 17, 5); // room for two hands
-    rect(art, -20, 4, 41, 15, OUTLINE); rect(art, -19, 5, 39, 7, '#2f6fd0'); rect(art, -19, 5, 39, 2, '#6cb0ff'); rect(art, -19, 10, 39, 2, '#1f4a9a'); rect(art, -11, 6, 23, 4, '#fff4f0'); drawText(art, 'CANCEL', 1, 5, '#e5263c', { align: 'center' });
+    rect(art, -20, 4, 41, 15, OUTLINE); rect(art, -19, 5, 39, 7, '#a86a40'); rect(art, -19, 5, 39, 2, '#dcae74'); rect(art, -19, 10, 39, 2, '#7a4a2c'); rect(art, -11, 6, 23, 4, '#fff4f0'); drawText(art, 'CANCEL', 1, 5, '#e5263c', { align: 'center' });
     rect(art, -18, 12, 37, 6, '#e5263c'); rect(art, -18, 12, 37, 1, '#ff7a86'); rect(art, -18, 16, 37, 2, '#a01628');
   }), x, y, turn);
 }

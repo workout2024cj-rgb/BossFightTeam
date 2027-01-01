@@ -478,6 +478,7 @@ export function createRenderer(canvas, localId) {
       } else if (['title', 'online', 'lobby'].includes(ui.mode)) {
         screen.drawImage(rooms[fight], 0, 0);
         drawAmbience(screen, fight, performance.now() / 1000);
+        if (fronts[fight]) screen.drawImage(fronts[fight], 0, 0);
       } else {
         const me = world.players.find((p) => p.id === localId);
         const strength = ui.settings.shake / 10;
