@@ -154,6 +154,14 @@ const CRUNCH = { left: [6, -33], right: [-6, -32], lift: 3, pump: 1, head: [0, 3
 export const WIDE = { left: [-34, -50], right: [34, -50], pump: 1, lift: 5, feet: [[-15, 0], [15, 0]], face: 'stern' };
 export const TALL = { left: [-5, -84], right: [6, -76], lift: -3, feet: [[-1, 0], [8, -13]], reach: true, face: 'calm', look: -1 };
 
+// Which pose the whole group holds right now, and for how long
+export function shownPose({ boss, cam, mood, told }) {
+  if (boss.attack?.name !== 'photo') return null;
+  const now = cam?.poses?.steps?.[cam.poses.index];
+  if (boss.attack.phase === 'show') return now ? { step: now, since: mood.shown } : null;
+  return mood.struck < 0.32 || boss.attack.phase === 'active' ? { step: told?.step ?? now, since: mood.struck } : null;
+}
+
 const DADDY = {
   // One hand. The other has a day off.
   reps({ boss, clock }) {
@@ -235,11 +243,9 @@ const DADDY = {
     return { ...CRUNCH, glow: true, face: 'stern', lift: 6 + hit, pump: 2, shake: wave(clock, 70) * 1.4, front: (ctx) => { light(ctx); shine(ctx, 0.9, clock); } };
   },
   photo({ boss, cam, clock, mood, told }) {
-    const { phase } = boss.attack;
-    const now = cam?.poses?.steps?.[cam.poses.index];
-    const shown = phase === 'show' ? now : mood.struck < 0.32 || phase === 'active' ? told?.step ?? now : null;
-    if (shown) { const pose = shown === 'parry' ? WIDE : TALL; return { ...pose, lift: pose.lift + ((phase === 'show' ? mood.shown : mood.struck) < 0.08 ? -2 : 0), front: glory(clock, 0.7) }; }
-    const p = phase === 'windup' ? due(boss.attack) : 0;
+    const shown = shownPose({ boss, cam, mood, told });
+    if (shown) { const pose = shown.step === 'parry' ? WIDE : TALL; return { ...pose, lift: pose.lift + (shown.since < 0.08 ? -2 : 0), front: glory(clock, 0.7) }; }
+    const p = boss.attack.phase === 'windup' ? due(boss.attack) : 0;
     return { face: 'smug', lift: p * 5, left: [-12 - p * 4, -23 - p * 5], right: [12 + p * 4, -23 - p * 5], feet: [[-8, 0], [8, 0]], look: p ? 0 : Math.round(wave(clock, 3)) };
   },
 };
