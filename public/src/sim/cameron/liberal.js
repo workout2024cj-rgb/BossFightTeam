@@ -18,6 +18,7 @@ const { arena } = CONFIG;
 
 export const liberal = {
   enter(world, boss) { boss.wait = 1.6; },
+  drain: 7, // he shakes off a stagger quicker than most
   phase(world, boss) { enrage(world, boss, C.enragedBelow); return false; },
 
   weights(world, boss, target) {

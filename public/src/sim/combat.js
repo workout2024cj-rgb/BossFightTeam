@@ -46,7 +46,7 @@ export const extraPer = (fight, what) => CONFIG.fights[fight][`${what}PerExtra`]
 
 // One player's hit must not stop time for the others.
 export function freeze(world, seconds) {
-  if (world.coop) return;
+  if (world.coop || world.cam?.poses) return; // nor does the group photo wait, it is on the beat
   world.freezeTicks = Math.max(world.freezeTicks, toTicks(seconds));
 }
 

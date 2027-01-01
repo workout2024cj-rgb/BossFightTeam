@@ -70,9 +70,11 @@ export function playCameron(world, p, kit) {
     if (until < 0.12 && once(threatOf(d), `roll ${d.id}`)) return act('roll');
     return input;
   }
+  // Right next to the barbell there is no time to see the ring coming
+  if (a?.name === 'deadlift' && gap < 42 && a.windup - a.time < 0.05 && reacts(a, `slam${a.index}`) && once(a, `slam${a.index}`)) { go(angleTo(p, b)); return act('roll'); }
   for (const ring of world.rings) {
     const until = (distance(p, ring) - ring.radius) / RING_SPEED;
-    if (until > 0 && until < 0.1 && reacts(ring) && once(ring, 'roll')) { go(sidestep(p, ring, 0)); return act('roll'); }
+    if (until > 0 && until < 0.1 && reacts(ring) && once(ring, 'roll')) { go(sidestep(p, ring, gap > 60 ? 0.9 : Math.PI / 2)); return act('roll'); } // not straight at the next one
   }
 
   // FULL FLEX: into the nearest shadow

@@ -450,11 +450,11 @@ export const CONFIG = {
       weights: { close: { phrase: 5, beam: 3, pirouette: 2.5, glide: 1.5, tap: 1.5 }, far: { phrase: 5, beam: 3, pirouette: 2.5, glide: 2, tap: 1.5 } },
     },
     liberal: {
-      name: 'Liberal Femboy Cameron', cam: true, maxHp: 2100, healthPerExtra: 0.75, damagePerExtra: 0.15,
-      weights: { close: { twirl: 5, cancel: 2.5, left: 2, comments: 3, latte: 1 }, far: { signs: 4, cancel: 2, latte: 2.5, hottake: 2.5, left: 2, megaphone: 2.5, comments: 3 } }, // the comments are off until he is angry
+      name: 'Liberal Femboy Cameron', cam: true, maxHp: 3400, speed: 1.14, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { twirl: 5, cancel: 2.5, left: 2, comments: 3, latte: 1.5, signs: 2, hottake: 2, megaphone: 2 }, far: { twirl: 1, signs: 4, cancel: 2, latte: 2.5, hottake: 2.5, left: 2, megaphone: 2.5, comments: 3 } }, // the comments are off until he is angry
     },
     daddy: {
-      name: 'Daddy Cameron', cam: true, maxHp: 1500, healthPerExtra: 0.75, damagePerExtra: 0.15, // for his first act. Each act has its own in CONFIG.cam.acts
+      name: 'Daddy Cameron', cam: true, maxHp: 2700, healthPerExtra: 0.75, damagePerExtra: 0.15, // for his first act. Each act has its own in CONFIG.cam.acts
       weights: { close: { reps: 5, deadlift: 2, aura: 2, plates: 1 }, far: { plates: 4, charge: 3, flexline: 2, spotme: 2, fullflex: 2 } },
     },
   },
@@ -466,9 +466,9 @@ export const CONFIG = {
 
   // Cameron. See docs/cameron.md
   cam: {
-    pause: [0.25, 0.6],
+    pause: [0.1, 0.3],
     freshness: { perAttack: 0.4, max: 1.6 },
-    enragedBelow: 0.4,
+    enragedBelow: 0.5,
 
     // The coffee shop
     cancelled: { time: 7, grace: 0.35 }, // seconds without that move, and a press this soon after the stamp is forgiven
@@ -477,69 +477,69 @@ export const CONFIG = {
 
     // The temple. Three acts, three health bars
     acts: [
-      { maxHp: 1500, abs: 'front', turn: 2.1, weights: { close: { reps: 5, deadlift: 2.5, aura: 2, plates: 1 }, far: { plates: 4, charge: 3, deadlift: 2, aura: 2 } } },
-      { maxHp: 1400, abs: 'all', turn: 9, weights: { close: { reps: 4, deadlift: 2.5, flexline: 2.5, spotme: 2 }, far: { plates: 2.5, charge: 2.5, deadlift: 2, flexline: 2.5, spotme: 3.5 } } },
-      { maxHp: 1500, abs: 'front', turn: 2.6, weights: { close: { reps: 4, flexline: 2.5, aura: 2, spotme: 2, fullflex: 2.5, deadlift: 1.5 }, far: { plates: 2, charge: 2.5, flexline: 2.5, aura: 1.5, spotme: 3, fullflex: 3, deadlift: 1.5 } } },
+      { maxHp: 2700, speed: 1.05, abs: 'front', turn: 2.1, weights: { close: { reps: 5, deadlift: 2.5, aura: 2, plates: 2, charge: 1.5 }, far: { plates: 4, charge: 3, deadlift: 2, aura: 2 } } },
+      { maxHp: 3000, speed: 1.06, abs: 'all', turn: 9, join: ['flexline'], weights: { close: { reps: 5, deadlift: 1, flexline: 2.5, spotme: 3, plates: 1.5, charge: 1.5 }, far: { plates: 2.5, charge: 2.5, deadlift: 1, flexline: 2.5, spotme: 3.5 } } },
+      { maxHp: 2700, speed: 1.1, abs: 'front', turn: 2.6, join: ['aura', 'flexline'], weights: { close: { reps: 4, flexline: 2.5, aura: 2, spotme: 2.5, fullflex: 4, deadlift: 1, charge: 1.5, plates: 1 }, far: { plates: 2, charge: 2.5, flexline: 2.5, aura: 1.5, spotme: 3, fullflex: 3, deadlift: 0.7 } } },
     ],
     ascend: { time: 3.2, heal: 35, revive: 60 }, // between two acts. `heal`: a little health back
     abs: { guard: 1.2, broken: 3.8 }, // half of the angle they cover from the front, and seconds they stay open after a plate
-    crash: { stun: 2.7, damage: 60, stagger: 18, broken: 3.6 }, // when a boy flies into him
+    crash: { stun: 2.1, damage: 50, stagger: 12, broken: 3.6 }, // when a boy flies into him
 
     // Christian, KJ and Mi-Cuh, his gym buddies
     boys: {
       hp: 75, hurtRadius: 11, speed: 74, runSpeed: 185, down: 9, arrive: 1.4,
       rotate: 15, // seconds until someone else has a rest
-      every: [1.5, 2.6], everyFinal: [1.9, 3.2], // seconds between two of their attacks, in act 2 and 3
+      every: [0.7, 1.3], everyFinal: [0.8, 1.5], // seconds between two of their attacks, in act 2 and 3
       apart: 0.45, // two hits never land closer together than this
       rest: 1.1, keep: 84, // how far from their victim they hang about
       launch: { speed: 430, drag: 0.955, time: 0.85, assist: 0.75, reach: 26 }, // `assist`: a launch this close to Cameron's direction goes straight to him
       spots: [{ x: 70, y: 84 }, { x: 410, y: 84 }, { x: 240, y: 78 }], // where they cheer
     },
     boyAttacks: {
-      mic: { label: 'Swing', color: 'orange', windup: 0.95, lock: 0.16, active: 0.09, range: 54, halfAngle: 1.05, step: 128, damage: 17, stagger: 8 },
+      mic: { label: 'Swing', color: 'orange', windup: 0.95, lock: 0.16, active: 0.09, range: 54, halfAngle: 1.05, step: 128, damage: 24, stagger: 4 },
       cannon: { label: 'Cannonball', color: 'orange', windup: 0.9, lock: 0.2 },
-      ride: { label: 'Onewheel', color: 'red', windup: 0.95, lock: 0.3, speed: 350, length: 260, halfWidth: 12, damage: 19 },
+      ride: { label: 'Onewheel', color: 'red', windup: 0.95, lock: 0.3, speed: 350, length: 260, halfWidth: 12, damage: 27 },
     },
 
     // Everything that flies. `hit...` is what it does to him when it is sent back.
     shots: {
-      sign: { radius: 8, speed: 225, back: 250, damage: 16, hover: 0.22, past: 34, turn: 3.2, life: 5, stagger: 6, hitDamage: 34, hitStagger: 14 },
-      plate: { radius: 9, speed: 235, damage: 19, life: 5, bounces: 1, stagger: 6, hitDamage: 26, hitStagger: 10 },
-      ball: { radius: 7, speed: 215, damage: 15, life: 4, bounces: 0, stagger: 4, hitDamage: 24, hitStagger: 8 },
+      sign: { radius: 8, speed: 230, back: 255, damage: 26, hover: 0.22, past: 34, life: 5, stagger: 3, hitDamage: 34, hitStagger: 8 },
+      plate: { radius: 9, speed: 235, damage: 24, life: 5, bounces: 1, stagger: 3, hitDamage: 26, hitStagger: 8 },
+      ball: { radius: 7, speed: 215, damage: 23, life: 4, bounces: 0, stagger: 4, hitDamage: 24, hitStagger: 8 },
     },
     reflectSpeed: 360,
 
     // At zero health everybody gets together for one picture.
-    photo: { poses: [5, 4, 3], sliver: 0.06, gather: 1.1, ready: 0.87, show: 0.435, go: 0.87, active: 0.08, damage: 15, bow: 5, again: 0.8 },
+    photo: { poses: [5, 4, 3], sliver: 0.06, gather: 1.1, ready: 0.87, show: 0.435, go: 0.87, active: 0.08, damage: 20, bow: 5, again: 0.8 },
 
     attacks: {
       // Liberal Femboy Cameron
       twirl: {
         label: 'Twirl', color: 'orange',
-        windup: 0.58, nextWindup: 0.42, heldWindup: 0.86, heldChance: 0.5, hits: 2, enragedHits: 3,
-        active: 0.08, radius: 50, damage: 21, stagger: 22, lock: 0.12, stepSpeed: 98, startRange: 66, punish: 0.85,
+        windup: 0.58, nextWindup: 0.44, heldWindup: 0.82, heldChance: 0.5, hits: 3, enragedHits: 4,
+        active: 0.08, radius: 50, damage: 31, stagger: 7, lock: 0.12, stepSpeed: 100, startRange: 66, punish: 0.75,
       },
-      signs: { label: 'Protest Signs', color: 'orange', windup: 0.7, count: 3, enragedCount: 4, every: 0.46, lock: 0.16, punish: 1, wait: 0.7 },
-      cancel: { label: 'Cancelled', color: 'orange', windup: 1.15, nextWindup: 0.85, follow: 165, lock: 0.34, active: 0.08, radius: 31, damage: 14, stagger: 26, stamps: 1, enragedStamps: 2, punish: 1.05 },
-      latte: { label: 'Iced Latte', color: 'red', windup: 0.65, count: 5, enragedCount: 7, every: 0.34, air: 0.98, radius: 26, damage: 18, lead: 0.45, punish: 1 },
-      hottake: { label: 'Hot Take', color: 'red', windup: 0.7, count: 3, enragedCount: 4, every: 1.15, warning: 0.95, speed: 118, width: 15, gap: 42, shift: [26, 62], damage: 20, punish: 0.9 },
-      left: { label: 'Far Left', color: 'red', windup: 0.45, show: 0.48, arrows: 3, enragedArrows: 4, ready: 0.5, step: 0.92, enragedStep: 0.86, flash: 0.28, active: 0.1, damage: 25, punish: 1.3 },
-      megaphone: { label: 'Megaphone', color: 'red', count: 3, beat: 0.434, lock: 0.42, turnSpeed: 1.9, active: 0.75, enragedActive: 1.5, sweep: 0.62, range: 235, halfAngle: 0.44, push: 250, damage: 21, punish: 1.15 },
-      comments: { label: 'Group Chat', color: 'red', windup: 0.8, waves: 6, every: 0.74, perWave: 11, fuse: 1.02, radius: 20, gap: 16, damage: 17, punish: 1.3 },
+      signs: { label: 'Protest Signs', color: 'orange', windup: 0.7, count: 4, enragedCount: 5, every: 0.42, lock: 0.16, punish: 0.8, wait: 0.7 },
+      cancel: { label: 'Cancelled', color: 'orange', windup: 1.15, nextWindup: 0.85, follow: 165, lock: 0.34, active: 0.08, radius: 31, damage: 30, stagger: 12, stamps: 2, enragedStamps: 3, punish: 0.9 },
+      latte: { label: 'Iced Latte', color: 'red', windup: 0.65, count: 6, enragedCount: 8, every: 0.34, air: 0.98, radius: 28, damage: 26, lead: 0.45, punish: 0.85 },
+      hottake: { label: 'Hot Take', color: 'red', windup: 0.7, count: 4, enragedCount: 5, every: 1.05, warning: 0.9, speed: 124, width: 15, gap: 42, shift: [28, 68], damage: 31, punish: 0.7 },
+      left: { label: 'Far Left', color: 'red', windup: 0.45, show: 0.48, arrows: 4, enragedArrows: 5, ready: 0.45, step: 0.88, enragedStep: 0.82, flash: 0.28, active: 0.1, damage: 34, punish: 1 },
+      megaphone: { label: 'Megaphone', color: 'red', count: 3, beat: 0.434, lock: 0.42, turnSpeed: 1.9, active: 0.75, enragedActive: 1.5, sweep: 0.62, range: 235, halfAngle: 0.44, push: 250, damage: 30, punish: 0.9 },
+      comments: { label: 'Group Chat', color: 'red', windup: 0.8, waves: 6, every: 0.74, perWave: 11, fuse: 1.02, radius: 20, gap: 15, damage: 28, punish: 1 },
 
       // Daddy Cameron
       reps: {
         label: 'One More Rep', color: 'orange',
-        windup: 0.56, nextWindup: 0.37, lateWindup: [0.62, 0.95], hits: 3, moreHits: 4, moreChance: 0.5,
-        active: 0.08, range: 62, halfAngle: 1.0, damage: 19, stagger: 15, lastStagger: 30, lock: 0.13, turnSpeed: 6.5, stepSpeed: 92, startRange: 72, punish: 1.05,
+        windup: 0.56, nextWindup: 0.42, lateWindup: [0.62, 0.95], hits: 3, moreHits: 4, moreChance: 0.5,
+        active: 0.08, range: 62, halfAngle: 1.0, damage: 26, stagger: 8, lastStagger: 18, lock: 0.13, turnSpeed: 6.5, stepSpeed: 92, startRange: 72, punish: 1.05,
       },
-      plates: { label: 'Weight Plates', color: 'orange', windup: 0.72, count: 3, enragedCount: 4, every: 0.52, lock: 0.17, punish: 1.05 },
-      deadlift: { label: 'Deadlift', color: 'red', windup: 0.95, slams: 2, enragedSlams: 3, every: 0.72, gaps: [0.46, 0.98], punish: 1.1 },
-      charge: { label: 'Shoulder Day', color: 'red', windup: 0.88, nextWindup: 0.6, lock: 0.3, speed: 385, halfWidth: 15, damage: 27, runs: 1, enragedRuns: 2, stun: 2, bump: 0.35 },
-      aura: { label: 'The Aura', color: 'red', windup: 1.1, time: 4.6, arms: 3, enragedArms: 4, spin: 0.72, ramp: 0.4, length: 420, halfWidth: 6, turns: 1, enragedTurns: 2, warn: 0.5, damage: 19, punish: 1.3 },
-      flexline: { label: 'Eight Pack', color: 'red', windup: 1.0, nextWindup: 0.66, halves: 2, enragedHalves: 3, active: 0.12, length: 460, halfWidth: 11, damage: 23, punish: 1.1 },
-      spotme: { label: 'Spot Me', color: 'orange', windup: 0.9, lock: 0.2, speed: 345, halfWidth: 12, damage: 21, stagger: 14, punish: 1 },
-      fullflex: { label: 'Full Flex', color: 'red', gather: 0.7, count: 3, beat: 0.8, active: 0.5, damage: 46, ring: 54, shadow: { length: 64, halfWidth: 14 }, punish: 1.9 },
+      plates: { label: 'Weight Plates', color: 'orange', windup: 0.72, count: 4, enragedCount: 5, every: 0.48, lock: 0.17, punish: 1.05 },
+      deadlift: { label: 'Deadlift', color: 'red', windup: 0.95, slams: 2, enragedSlams: 3, every: 0.72, gaps: [0.66, 1.1], punish: 1.1 },
+      charge: { label: 'Shoulder Day', color: 'red', windup: 0.88, nextWindup: 0.6, lock: 0.3, speed: 385, halfWidth: 15, damage: 33, runs: 2, enragedRuns: 3, stun: 2, bump: 0.35 },
+      aura: { label: 'The Aura', color: 'red', windup: 1.1, time: 4.6, arms: 3, enragedArms: 4, spin: 0.72, ramp: 0.4, length: 420, halfWidth: 6, turns: 1, enragedTurns: 2, warn: 0.5, damage: 27, punish: 1.3 },
+      flexline: { label: 'Eight Pack', color: 'red', windup: 1.0, nextWindup: 0.66, halves: 3, enragedHalves: 4, active: 0.12, length: 460, halfWidth: 11, damage: 29, punish: 1.1 },
+      spotme: { label: 'Spot Me', color: 'orange', windup: 0.9, lock: 0.2, speed: 345, halfWidth: 12, damage: 25, stagger: 8, punish: 1 },
+      fullflex: { label: 'Full Flex', color: 'red', gather: 0.7, count: 3, beat: 0.8, active: 0.5, damage: 55, ring: 54, shadow: { length: 64, halfWidth: 14 }, punish: 1.9 },
       photo: { label: 'Group Photo', color: 'orange' },
     },
   },

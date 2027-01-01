@@ -48,9 +48,10 @@ export function createRoom(code) {
   }
 
   // Everyone who is here now plays. Whoever comes later watches until the next fight.
-  function startFight(fight) {
+  // `act`: where Daddy Cameron begins, after a wipe
+  function startFight(fight, act = 1) {
     const players = online();
-    world = createWorld(players.map((m) => m.id), { boss: true, fight, coop: true, seed: randomBytes(4).readInt32LE() });
+    world = createWorld(players.map((m) => m.id), { boss: true, fight, act, coop: true, seed: randomBytes(4).readInt32LE() });
     world.players.forEach((p, i) => { p.slot = players[i].slot; });
     for (const member of members.values()) Object.assign(member, { queue: new Map(), late: [], last: NOTHING, newest: null });
     events = [];
@@ -148,11 +149,13 @@ export function createRoom(code) {
       announce();
       checkSkips();
     },
-    // After a wipe the whole team goes back to the start, or against Mi-Cuh to the start of this stage, without a scene.
+    // After a wipe the whole team goes back to the start, or against Mi-Cuh and Cameron to the start of this stage, without a scene.
+    // Daddy Cameron goes on at the act they reached. The browsers read it from `world.cam.act`.
     again() {
       if (show.phase === 'lost' && time > CONFIG.screens.deathDelay) {
         stats.attempts++;
         if (CONFIG.fights[show.fight].mi) return startFight(show.fight); // four in a row is a lot
+        if (CONFIG.fights[show.fight].cam) return startFight(show.fight, world.cam.act);
         stats.time = 0;
         startFight(storyOf(show.fight)[0]);
       } else if (show.phase === 'won' && time > CONFIG.screens.victoryDelay) go('lobby', { fight: story[0] });

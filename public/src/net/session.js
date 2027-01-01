@@ -16,7 +16,8 @@ const SAME_EVENT = 20; // ticks. A predicted event and the server's are one if t
 const STILL = { move: { x: 0, y: 0 }, aim: null, press: [], hold: { heavy: false } };
 // Too important to show on a guess
 const CERTAIN = new Set(['victory', 'enraged', 'staggered', 'divaMode', 'death', 'revived', 'ovation', 'callsMom', 'mom', 'momLeaves', 'momOver',
-  'santa', 'santaOver', 'lordFalls', 'timber', 'stiltsOn', 'encore', 'strike', 'recitalEncore', 'encoreOver', 'takesABow']);
+  'santa', 'santaOver', 'lordFalls', 'timber', 'stiltsOn', 'encore', 'strike', 'recitalEncore', 'encoreOver', 'takesABow',
+  'actOver', 'actStart', 'fullFlex', 'flexCount', 'posesStart', 'pose', 'poseGo', 'finalBow', 'cancelled', 'heCancelled', 'fizzle', 'guardBreak', 'boyCrash', 'boyDown', 'boyUp', 'boySwap']);
 
 export function createSession({ connect, now = () => performance.now(), onRoom, onEnd }) {
   let socket = null;
