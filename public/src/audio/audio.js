@@ -32,7 +32,7 @@ export function createAudio(settings) {
   const effects = {};
   const longEffects = new Set(); // still playing
   const tracks = {}; // songs by the name of their stage
-  let wantedTrack = null; // { name, from, asked } while a song should be playing
+  let wantedTrack = null; // { name, from, asked, inStep } while a song should be playing
   let fightName = CONFIG.story[0];
   let slowed = false; // bullet time: effects play lower and slower
   let parries = { count: 0, at: 0 };
@@ -89,7 +89,7 @@ export function createAudio(settings) {
     try {
       const url = new URL(CONFIG.music[name].file, MUSIC_DIR);
       tracks[name] = createTrack(ac, band, await ac.decodeAudioData(await downloads.get(url.href)), { ...CONFIG.music, ...CONFIG.music[name] });
-      if (wantedTrack?.name === name) tracks[name].play(wantedTrack.from + ac.currentTime - wantedTrack.asked);
+      if (wantedTrack?.name === name) tracks[name].play(wantedTrack.from + (wantedTrack.inStep ? ac.currentTime - wantedTrack.asked : 0));
     } catch (error) {
       console.warn(`The music for ${name} is unavailable:`, error.message);
     }
@@ -207,11 +207,12 @@ export function createAudio(settings) {
       if (!ac || ac.state !== 'running') return silent;
       return tracks[wantedTrack?.name]?.pulse(ac.outputLatency || ac.baseLatency || 0) ?? silent;
     },
-    // `from` is the second of the song to start at.
-    playTrack(name, from) {
+    // `from` is the second of the song to start at. If it is still loading it starts there a little later,
+    // or, `inStep` with a cutscene, where it would have been by then.
+    playTrack(name, from, inStep = false) {
       if (!ac) return;
       this.stopTrack();
-      wantedTrack = { name, from, asked: ac.currentTime };
+      wantedTrack = { name, from, asked: ac.currentTime, inStep };
       tracks[name]?.play(from);
     },
     stopTrack() {

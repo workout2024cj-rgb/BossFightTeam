@@ -93,7 +93,7 @@ function stepScene(time = modeTime) {
   while (scene.next < scene.cues.length && time >= scene.cues[scene.next].at) {
     const cue = scene.cues[scene.next++];
     if (cue.sound) audio.play([{ type: cue.sound }]);
-    if (cue.track) audio.playTrack(cue.track, CONFIG.music[cue.track].start - (cue.early ?? 0));
+    if (cue.track) audio.playTrack(cue.track, CONFIG.music[cue.track].start - (cue.early ?? 0), true);
     if (cue.say) {
       scene.line = { ...cue.say, at: cue.at };
       audio.say(cue.say);
