@@ -19,6 +19,7 @@ export function remember(kind, e, life, more) {
 }
 export const momentOf = (kind) => now.moments.find((m) => m.kind === kind);
 export function stepMoments(world) {
+  now.angle = world.boss.attack?.angle ?? Math.PI / 2;
   Object.assign(now, { act: world.cam.act ?? 1, x: world.boss.x, y: world.boss.y });
   for (const m of now.moments) m.time += TICK;
   now.moments = now.moments.filter((m) => m.time < m.life);

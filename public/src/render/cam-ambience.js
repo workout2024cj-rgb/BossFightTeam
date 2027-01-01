@@ -112,7 +112,7 @@ function rays(ctx, t) {
     for (let i = 0; i < 6; i++) {
       const x = 30 + i * 84 + Math.sin(t * 0.17 + i * 1.9) * 26;
       const breathe = 0.5 + 0.5 * Math.sin(t * 0.5 + i * 2.2);
-      beam(ctx, x + 46, -64, x - 40, height, 9, 24 + (i % 3) * 7, color, (0.05 + breathe * 0.08) * (1 + (now.act - 1) * 0.25) + now.nod * 0.035);
+      beam(ctx, x + 46, -64, x - 40, height, 9, 24 + (i % 3) * 7, color, (0.03 + breathe * 0.05) * (1 + (now.act - 1) * 0.25) + now.nod * 0.035);
     }
   });
 }

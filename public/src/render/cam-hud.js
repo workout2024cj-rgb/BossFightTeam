@@ -13,7 +13,7 @@ const TAGS = { christian: '#ffb52e', kj: '#ff7a80', micah: '#8fe08a' };
 const MOVES = { light: 'Light', heavy: 'Heavy', heal: 'Heal' };
 
 // Short enough for the strip under the floor, and in the letters of the pixel font
-export function camHint(fight, boss, cam, clanged) {
+export function camHint(fight, boss, cam, clanged, learned) {
   if (fight === 'liberal') {
     if (boss.attack?.name === 'left' && boss.attack.phase === 'show') return 'Remember the arrows!';
     if (boss.attack?.name === 'hottake') return 'Stand in the gap!';
@@ -22,7 +22,7 @@ export function camHint(fight, boss, cam, clanged) {
   if (boss.state === 'bow') return 'Heavy attack. End it!';
   if (cam.poses || boss.attack?.name === 'photo') return 'Remember the poses! Orange is parry, red is dodge.';
   if (boss.attack?.name === 'fullflex') return 'Hide behind one of the boys!';
-  if (cam.act === 2 && !(cam.guardBroken > 0) && boss.state !== 'ascend' && !boss.stunned) return 'Knock one of the boys into him!';
+  if (cam.act === 2 && !learned && !(cam.guardBroken > 0) && boss.state !== 'ascend' && !boss.stunned) return 'Knock one of the boys into him!';
   if (clanged) return cam.act === 2 ? 'Knock one of the boys into him!' : 'His abs block the front. Get behind him, or send a plate back!';
   return null;
 }
@@ -32,13 +32,15 @@ export function createCamBars(fight) {
   let filling = 0;
   let fresh = true;
   let act = 1;
+  let learned = false; // knocked somebody into him already, so he knows
   let lost = 0; // a pip that has just gone out
   const acts = fight === 'daddy';
 
   return {
     acts,
     get share() { return shown; },
-    handle(event) { if (event.type === 'actOver') lost = 0.9; },
+    get learned() { return learned; },
+    handle(event) { if (event.type === 'actOver') lost = 0.9; if (event.type === 'boyCrash') learned = true; },
     step(world) {
       const { boss, cam } = world;
       act = cam?.act ?? 1;
@@ -108,8 +110,13 @@ export function createCamBars(fight) {
         rect(ctx, x - 12, y, 25, 4, OUTLINE); rect(ctx, x - 11, y + 1, 23, 2, '#3a3050'); rect(ctx, x - 11, y + 1, Math.round(23 * clamp01(boy.hp / (boy.maxHp || 1))), 2, TAGS[boy.id] ?? '#ffffff');
       }
       title(ctx, clock);
-      if (cam.poses) poses(ctx, cam.poses, boss.attack, clock);
-      if (boss.attack?.name === 'left' && boss.attack.arrows) arrows(ctx, boss.attack);
+      // At the bottom, so that he and his friends stay in view. Somebody who stands behind it shines through.
+      const strip = (make) => {
+        const hidden = world.players.some((p) => { const at = camera.toScreen(p.x, p.y); return p.state !== 'dead' && Math.abs(at.x - 240) < 90 && at.y > 184; });
+        ctx.save(); ctx.globalAlpha = hidden ? 0.5 : 1; ctx.translate(0, 144); make(); ctx.restore();
+      };
+      if (cam.poses) strip(() => poses(ctx, cam.poses, boss.attack, clock));
+      if (boss.attack?.name === 'left' && boss.attack.arrows) strip(() => arrows(ctx, boss.attack));
       if (boss.state === 'bow') drawMetal(ctx, 'Finish it!', 240, 62 + Math.sin(clock * 8) * 2, 3, { metal: Math.floor(clock * 6) % 2 ? 'gold' : 'red' });
     },
   };
@@ -150,7 +157,7 @@ function title(ctx, clock) {
   const t = act.time / act.life;
   const pop = act.time < 0.1 ? 2.2 - act.time * 12 : 1;
   const alpha = t > 0.85 ? (1 - t) / 0.15 : 1;
-  const y = 196;
+  const y = act.number ? 196 : 158; // the photo has its poses down there
   const art = act.text.length > 10 ? 3 : 4;
   // A bar of light behind them
   glowing(ctx, () => { const wide = ease(act.time / 0.25) * 240 * alpha; for (const [h, a] of [[30, 0.18], [18, 0.22], [2, 0.5]]) { ctx.globalAlpha = a * alpha; rect(ctx, Math.round(240 - wide), y - (h >> 1) + (h === 2 ? 15 : 0), Math.round(wide * 2), h, '#c98a30'); } ctx.globalAlpha = 1; });

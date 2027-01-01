@@ -65,6 +65,8 @@ export function createCamHandlers(tools, smoke) {
       chunks(e.x, e.y - 4, 6, ['#dff4ff', '#bfe4f8', '#ffffff', '#5fc08a'], { speed: 130, size: 2 }); // ice, and the straw
       kick(S.light);
     },
+    // The stamp came back to him. He hears about it in the middle of a sentence.
+    fizzle(e) { cry(e, 78, 'Cancelled', '#e5263c', '#fff3e0', 1.1); star(e.x, e.y - 24, 24, '#ffffff'); wave(e.x, e.y - 20, 46, '#ff3048', 0.35); dust(e.x, e.y - 16, 16, smoke, { speed: 90, size: 7 }); burst(e.x, e.y - 24, 18, PAPER, { speed: 130, gravity: 180, life: 0.8 }); kick(S.heavy); },
     slip(e) { number(e.x, e.y - 28, 'Whoops!', '#f3e2c4'); burst(e.x, e.y, 9, COFFEE, { angle: UP, spread: 2.6, speed: 90, gravity: 260, life: 0.5 }); },
     wallStart(e) { const x = e.x < 60 ? LEFT : e.x > 420 ? RIGHT : e.x; for (let i = 0; i < 6; i++) burst(x, TOP + 16 + i * 29, 3, ['#ffffff', '#ff8a98'], { speed: 90 }); kick(S.light); },
     arrow(e) { remember('arrow', e, 0.45, { side: e.side }); kick(S.key); },
@@ -99,7 +101,6 @@ export function createCamHandlers(tools, smoke) {
       kick(S.heavy);
     },
     guardBreak(e) {
-      remember('crack', e, 0.5);
       star(e.x, e.y - 26, 52, '#ffffff', 0.22); wave(e.x, e.y - 24, 110, '#ffd24a', 0.45); wave(e.x, e.y - 24, 64, '#ffffff', 0.3);
       chunks(e.x, e.y - 22, 30, ['#ffd24a', '#fff3b8', '#ffb52e', '#ffffff'], { speed: 280, size: 2, floor: e.y + 6 });
       streaks(e.x, e.y - 24, 24, GOLD, { speed: 400, life: 0.45 });
@@ -130,6 +131,12 @@ export function createCamHandlers(tools, smoke) {
       flash(0.9); kick(S.critical * 1.6);
     },
 
+    oneMoreRep(e) { number(e.x, e.y - 76, 'One more!', '#ffb347', 2); star(e.x, e.y - 48, 16, '#ffb347'); wave(e.x, e.y - 20, 34, '#ffb347', 0.35); },
+    chargeStarts(e) { dust(e.x, e.y, 16, smoke, { speed: 130, size: 6 }); streaks(e.x, e.y - 16, 16, GOLD, { angle: (e.angle ?? 0) + Math.PI, spread: 0.9, speed: 280 }); kick(S.heavy); },
+    plateBounce(e) { star(e.x, e.y - 6, 16, '#ffffff'); streaks(e.x, e.y - 6, 9, STEEL, { speed: 210 }); wave(e.x, e.y - 4, 22, '#ffd36b', 0.22); kick(S.light); },
+
+    boySwap(e) { twinkle(e.x, e.y - 44, 7, boyColors(e)[0]); wave(e.x, e.y, 24, boyColors(e)[0], 0.35); },
+    boyAct(e) { dust(e.x, e.y, 6, smoke, { speed: 80 }); streaks(e.x, e.y - 14, 8, boyColors(e), { angle: e.angle, spread: e.name === 'mic' ? 1.8 : 0.7, speed: 220 }); kick(S.light); },
     boyAttack(e) { twinkle(e.x, e.y - 46, 6, '#ffb347'); },
     boyHit(e) { star(e.x, e.y - 18, 14, '#ffffff'); streaks(e.x, e.y - 18, 9, STEEL, { angle: e.angle, spread: e.angle === undefined ? Math.PI * 2 : 1.6, speed: 220 }); if (e.damage) number(e.x, e.y - 36, Math.round(e.damage), '#ffe9b0', e.damage > 50 ? 2 : 1); kick(S.light); },
     boyLaunched(e) { star(e.x, e.y - 16, 24, '#ffffff'); streaks(e.x, e.y - 16, 20, CYAN, { angle: e.angle, spread: 0.8, speed: 380 }); wave(e.x, e.y - 10, 36, '#8ff0ff', 0.25); dust(e.x, e.y, 10, smoke, { speed: 110 }); number(e.x, e.y - 54, 'Yeet!', '#8ff0ff', 2); kick(S.critical); },
@@ -156,8 +163,8 @@ export function createCamHandlers(tools, smoke) {
 
     posesStart(e) { remember('act', e, 1.7, { text: 'Group photo!', number: 0 }); cameras(14); glitter(e.x, e.y, 16); },
     pose(e) { star(e.x, e.y - 30, 18, e.step === 'parry' ? '#ffcf8a' : '#ff8a9c'); wave(e.x, e.y - 24, 34, e.step === 'parry' ? '#ff9a28' : '#ff3048', 0.25); cameras(5); },
-    poseGo(e) { remember('snap', e, 0.35); cameras(12); wave(e.x, e.y - 10, 90, '#ffffff', 0.3); kick(S.heavy); },
-    finalBow(e) { remember('spot', e, 9); flash(0.5); wave(e.x, e.y - 10, 120, '#ffe08a', 0.6); celebrate(50); glitter(e.x, e.y, 24); kick(S.heavy); },
+    poseGo(e) { cameras(12); wave(e.x, e.y - 10, 90, '#ffffff', 0.3); kick(S.heavy); },
+    finalBow(e) { flash(0.5); wave(e.x, e.y - 10, 120, '#ffe08a', 0.6); celebrate(50); glitter(e.x, e.y, 24); kick(S.heavy); },
     gong(e) { wave(e.x, e.y, 40, '#ffd24a', 0.3); },
   };
   return Object.fromEntries(Object.entries(H).map(([type, run]) => [type, (e) => run(at(e))]));

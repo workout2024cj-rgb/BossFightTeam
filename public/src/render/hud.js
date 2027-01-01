@@ -183,7 +183,7 @@ export function createHud(localId, fight) {
 
   // What to do while a sword can't reach him
   function hintFor({ boss, kj, mi, cam }, player) {
-    if (cam) return camHint(fight, boss, cam, hinted > 0);
+    if (cam) return camHint(fight, boss, cam, hinted > 0, his?.learned);
     if (boss.attack?.name === 'sit' && mi.carrot) return 'He blocks the front. Get behind him, or walk over the carrot!';
     if (boss.attack?.name === 'phrase' && boss.attack.phase === 'show') return 'Remember the steps. Orange is parry, red is dodge!';
     if (boss.state === 'argue') return 'They are busy. Free hits!';

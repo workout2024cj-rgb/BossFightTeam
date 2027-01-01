@@ -1,7 +1,7 @@
 // Where Cameron's attacks will hit, from the same shapes the hits use (sim/cameron/shapes.js).
 
 import { CONFIG } from '../config.js';
-import { dangers, flexLanes, roomBox, shadows, wallParts } from '../sim/cameron/shapes.js';
+import { dangers, flexLanes, roomBox, shadows, spotLane, wallParts } from '../sim/cameron/shapes.js';
 import { ORANGE, RED, tint } from './floor-paint.js';
 
 const C = CONFIG.cam;
@@ -29,6 +29,11 @@ export function paintCamMarkers(tools, world, clock) {
   // Shapes that belong together get one common outline
   const groups = new Map();
   for (const d of dangers(world)) {
+    // Until he throws him, the boy hangs over his head and does not know yet where he is going
+    if (d.name === 'spotme' && a.phase === 'windup') d.shape = spotLane({ boss, cam: { boys: [] } });
+    // What these count down from is not always the whole wind-up
+    if (d.name === 'left' && d.left > 0) d.total = Math.min(d.total, A.left.flash);
+    if (d.thrown && d.by === 'cameron' && a.phase !== 'windup') d.total = Math.min(d.total, A[d.name].every);
     const key = `${d.by}/${d.name}/${d.by === 'cameron' ? '' : d.id}`;
     if (groups.has(key)) groups.get(key).shapes.push(d.shape);
     else groups.set(key, { ...d, shapes: [d.shape] });

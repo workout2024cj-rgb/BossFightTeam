@@ -380,8 +380,9 @@ function drawWords(ctx) {
   const count = momentOf('count');
   if (count) {
     const t = count.time / count.life;
-    const x = now.x;
-    const y = now.y > 150 ? now.y - 96 : now.y + 40;
+    // Beside him, on the side he is not shouting at. The big one has all the room it wants.
+    const x = count.big ? now.x : now.x + (Math.cos(now.angle ?? 0) > 0 ? -40 : 40);
+    const y = !count.big ? now.y - 34 : now.y > 150 ? now.y - 96 : now.y + 40;
     drawMetal(ctx, count.text, x, y, count.big ? 9 : 6, { metal: count.metal, grow: t < 0.12 ? 1.6 - t * 5 : 1, alpha: t > 0.7 ? (1 - t) / 0.3 : 1 });
   }
   const snap = momentOf('arrow');

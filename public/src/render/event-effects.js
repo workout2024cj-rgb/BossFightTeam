@@ -102,7 +102,7 @@ export function createHandlers(fx, fight) {
       dust(e.x, e.y, 3, smoke, { speed: 50 });
       kick(S.key);
     },
-    ring(e) { burst(e.x, e.y - 34, 14, SPLASH[fight], { speed: 150, life: 0.4 }); dust(e.x, e.y, 10, smoke, { speed: 120 }); kick(S.heavy); },
+    ring(e) { burst(e.x, e.y - 34, 14, SPLASH[fight] ?? ['#ffffff', '#fff2b8', '#ffd36b'], { speed: 150, life: 0.4 }); dust(e.x, e.y, 10, smoke, { speed: 120 }); kick(S.heavy); },
     entranceLaunch(e) { if (e.x !== undefined) dust(e.x, e.y, 10, smoke, { speed: 90 }); },
     catSpawn(e) { burst(e.x, e.y - 4, 10, ['#eeb2a2', '#ffffff'], { speed: 70 }); dust(e.x, e.y, 4, smoke, { speed: 40 }); },
     catDeath(e) { burst(e.x, e.y - 4, 18, ['#eeb2a2', '#cf8b80', '#ffffff'], { speed: 140, size: 2 }); kick(S.light); },
