@@ -112,6 +112,8 @@ export function stepGuest(world, target) {
   boss.time += dt;
   (form.states?.[boss.state] ?? STATES[boss.state])(world, boss, target, dt);
   if (!boss.perched && !boss.air) keepInArena(boss, B.bodyRadius);
+  // Cameron is tall. Between attacks he steps away from the back wall, so that his face clears the health bar.
+  if (world.cam && ['stalk', 'approach', 'recover'].includes(boss.state) && !boss.stunned && boss.y < CONFIG.arena.top + CONFIG.cam.headroom) boss.y += CONFIG.cam.stepAway * TICK;
 }
 
 function collapse(world, boss) {

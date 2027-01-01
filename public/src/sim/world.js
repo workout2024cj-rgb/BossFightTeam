@@ -47,7 +47,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     cheats: { invincible: false, nextAttack: null },
     events: [], // what happened during the last tick, for rendering and audio
   };
-  if (boss) world.boss = createBoss(world, middle, top + 34);
+  if (boss) world.boss = createBoss(world, middle, top + (CONFIG.fights[fight].cam ? 58 : 34)); // Cameron is tall: his face must clear the health bar
   if (boss && isGuest(fight)) enterGuest(world, Math.min(3, Math.max(1, Math.round(act) || 1))); // `act`: only Daddy Cameron has more than one
   world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();

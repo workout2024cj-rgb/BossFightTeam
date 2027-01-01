@@ -107,7 +107,7 @@ export function createHud(localId, fight) {
       if (player) drawMine(ctx, player);
       else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
       if (names) drawFriends(ctx, world, names);
-      if (world.boss) drawBossBars(ctx, world.boss, world.kj);
+      if (world.boss) drawBossBars(ctx, world.boss, world);
       if (his && player) his.drawMine(ctx, world, player, critGlow);
       if (his) his.draw(ctx, world, camera, critGlow);
       if (world.kj || world.mi || world.cam) drawHint(ctx, world, player);
@@ -206,12 +206,12 @@ export function createHud(localId, fight) {
     drawText(ctx, text, x, 231, Math.floor(critGlow * 3) % 2 ? '#ffffff' : '#ffd36b', { align: 'center' });
   }
 
-  function drawBossBars(ctx, boss, kj) {
+  function drawBossBars(ctx, boss, { kj, cam }) {
     const B = CONFIG.boss;
     const diva = boss.divaTime > 0;
     const act = boss.enraged ? 2 : 1;
     const px = 114 + (ouch > 0 ? (Math.floor(ouch * 40) % 2) * 4 - 2 : 0);
-    (isGuest(fight) ? drawFace : drawChristianPortrait)(ctx, px, 4, portraitFace(boss), act, fight);
+    (isGuest(fight) ? drawFace : drawChristianPortrait)(ctx, px, 4, portraitFace(boss), cam?.act ?? act, fight);
     if (ouch > 0.1) rect(ctx, px, 4, 36, 36, 'rgba(255,255,255,0.35)');
 
     const x = 158;

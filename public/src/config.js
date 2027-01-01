@@ -474,6 +474,8 @@ export const CONFIG = {
 
   // Cameron. See docs/cameron.md
   cam: {
+    headroom: 44, // how far from the back wall he likes to be
+    stepAway: 90, // how fast he gets there
     pause: [0.1, 0.3],
     freshness: { perAttack: 0.4, max: 1.6 },
     enragedBelow: 0.5,

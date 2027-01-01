@@ -104,7 +104,7 @@ export function createCamHandlers(tools, smoke) {
       star(e.x, e.y - 26, 52, '#ffffff', 0.22); wave(e.x, e.y - 24, 110, '#ffd24a', 0.45); wave(e.x, e.y - 24, 64, '#ffffff', 0.3);
       chunks(e.x, e.y - 22, 30, ['#ffd24a', '#fff3b8', '#ffb52e', '#ffffff'], { speed: 280, size: 2, floor: e.y + 6 });
       streaks(e.x, e.y - 24, 24, GOLD, { speed: 400, life: 0.45 });
-      cry(e, 82, 'Guard broken', '#c9661a', '#fff3b8', 1.2);
+      cry(e, 86, 'Open!', '#c9661a', '#fff3b8', 0.7);
       flash(0.4); kick(S.critical * 1.2);
     },
     deadliftSlam(e) { star(e.x, e.y - 2, 36, '#ffffff'); wave(e.x, e.y, 60, '#ffd36b', 0.35); slab(e, 1.1); for (const s of [-1, 1]) burst(e.x + s * 26, e.y, 8, STEEL, { angle: UP, spread: 1.8, speed: 170, gravity: 320, life: 0.5 }); kick(S.critical); },
