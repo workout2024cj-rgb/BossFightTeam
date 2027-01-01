@@ -18,12 +18,15 @@ import { donkey } from './micah/donkey.js';
 import { recital } from './micah/recital.js';
 import { wheel } from './micah/wheel.js';
 import { noMess } from './micah/hazards.js';
+import { daddy } from './cameron/daddy.js';
+import { liberal } from './cameron/liberal.js';
+import { noProps } from './cameron/hazards.js';
 
 const K = CONFIG.kj;
 const B = CONFIG.boss;
-const FORMS = () => ({ lord, juggler, seal, donkey, wheel, couple, recital });
+const FORMS = () => ({ lord, juggler, seal, donkey, wheel, couple, recital, liberal, daddy });
 const formOf = (world) => FORMS()[world.fight];
-const rulesOf = (world) => (world.mi ? CONFIG.mi : K);
+const rulesOf = (world) => (world.mi ? CONFIG.mi : world.cam ? CONFIG.cam : K);
 
 // These run in real time, however angry he is.
 const TIMED = ['kneel', 'santa', 'fall', 'downed', 'climb', 'mount', 'slide', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake'];
@@ -33,6 +36,12 @@ const nothingAbout = () => ({ minions: [], shots: [], cannons: [], grenades: [],
 export function enterGuest(world) {
   if (CONFIG.fights[world.fight].mi) {
     world.mi = { ...noMess(), carrot: null, gf: null, posts: [] };
+    Object.assign(world.boss, { perched: false, air: 0, encore: null });
+    formOf(world).enter?.(world, world.boss);
+    return;
+  }
+  if (CONFIG.fights[world.fight].cam) {
+    world.cam = { act: 1, ...noProps(), cancelled: {}, boys: [], guardBroken: 0, poses: null };
     Object.assign(world.boss, { perched: false, air: 0, encore: null });
     formOf(world).enter?.(world, world.boss);
     return;
@@ -52,6 +61,10 @@ export function clearGuest(world) {
   clearHazards(world);
   if (world.mi) {
     Object.assign(world.mi, noMess());
+    return;
+  }
+  if (world.cam) {
+    Object.assign(world.cam, noProps());
     return;
   }
   const { shark, minions } = world.kj;

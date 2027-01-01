@@ -205,7 +205,7 @@ export function distract(world) {
 
 // An airhorn. Whatever he was up to is over, unless he is already helpless. Returns whether he heard it.
 export function startle(world, { stun, stagger }) {
-  if (world.kj || world.mi) return startleGuest(world, { stun, stagger });
+  if (world.kj || world.mi || world.cam) return startleGuest(world, { stun, stagger });
   const { boss } = world;
   if (boss.hp <= 0 || ['kneel', 'mom', 'dead'].includes(boss.state)) return false;
   addStagger(world, stagger);
@@ -218,7 +218,7 @@ export function startle(world, { stun, stagger }) {
 
 // The end of a rush: he loses his footing and his plan, unless he is helpless already.
 export function staggerBack(world, seconds) {
-  if (world.kj || world.mi) return staggerGuestBack(world, seconds);
+  if (world.kj || world.mi || world.cam) return staggerGuestBack(world, seconds);
   const { boss } = world;
   if (boss.hp <= 0 || boss.stunned || ['kneel', 'mom', 'dead', 'fetch'].includes(boss.state)) return;
   clearHazards(world);

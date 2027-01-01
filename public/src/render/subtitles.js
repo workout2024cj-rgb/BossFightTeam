@@ -9,6 +9,8 @@ const SPEAKER = {
   kj: { name: 'KJ Lark', color: '#ffb347' },
   micah: { name: 'Mi-Cuh', color: '#ffcf7a' },
   girlfriend: { name: 'Girlfriend', color: '#ff8aa4' },
+  cameron: { name: 'Cameron', color: '#ffe08a' },
+  christian: { name: 'Christian', color: '#ff8ab0' },
   santa: { name: 'Santa', color: '#ff6b76' },
 };
 

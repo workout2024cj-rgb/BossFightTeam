@@ -8,7 +8,7 @@ import { drawText, textWidth } from './font.js';
 import { rect } from './pixels.js';
 
 const COLORS = ['#ff8ab0', '#8fe08a', '#ffd36b', '#8fd8ff', '#c8a2ff', '#ff9a5c'];
-const VIEWERS = { chud: 14, alpha: 230, wolf: 1904, bestie: 52100, lord: 66, juggler: 812, seal: 7300, donkey: 3, wheel: 410, couple: 9400, recital: 88000 }; // word gets around
+const VIEWERS = { chud: 14, alpha: 230, wolf: 1904, bestie: 52100, lord: 66, juggler: 812, seal: 7300, donkey: 3, wheel: 410, couple: 9400, recital: 88000, liberal: 214000, daddy: 1000000 }; // word gets around
 const LEFT = 172;
 const ROWS = 3;
 

@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { makeCanvas, rect } from './pixels.js';
 
 const { width, height } = CONFIG.screen;
-const GLOW = { chud: '#ff2d62', alpha: '#ffb52e', wolf: '#7f9dff', bestie: '#ff7ac0', lord: '#ffb35c', juggler: '#ff5a7a', seal: '#5ad0c8', donkey: '#ffcf7a', wheel: '#ff7a5c', couple: '#ff5a8a', recital: '#ff9fd6' };
+const GLOW = { chud: '#ff2d62', alpha: '#ffb52e', wolf: '#7f9dff', bestie: '#ff7ac0', lord: '#ffb35c', juggler: '#ff5a7a', seal: '#5ad0c8', donkey: '#ffcf7a', wheel: '#ff7a5c', couple: '#ff5a8a', recital: '#ff9fd6', liberal: '#6fd0ff', daddy: '#ffd36b' };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 // A dithered glow creeping in from the edges, painted once per colour

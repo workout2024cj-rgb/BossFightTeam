@@ -11,6 +11,9 @@ const unspoken = (who) => (text, seconds = 0.8 + text.length * 0.05) => ({ who, 
 export const kj = unspoken('kj');
 export const santa = unspoken('santa');
 export const girlfriend = unspoken('girlfriend');
+export const cameron = unspoken('cameron');
+export const christian = unspoken('christian');
+export const micahToo = unspoken('micah'); // what Micah has not recorded yet
 // Nobody says anything, and it is awkward
 export const silence = (seconds) => ({ seconds });
 export const hit = (e) => e.type === 'bossHit';

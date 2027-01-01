@@ -10,5 +10,7 @@ import * as donkey from './donkey-lines.js';
 import * as wheel from './wheel-lines.js';
 import * as couple from './couple-lines.js';
 import * as recital from './recital-lines.js';
+import * as liberal from './liberal-lines.js';
+import * as daddy from './daddy-lines.js';
 
-export const SCRIPTS = { chud, alpha, wolf, bestie, lord, juggler, seal, donkey, wheel, couple, recital };
+export const SCRIPTS = { chud, alpha, wolf, bestie, lord, juggler, seal, donkey, wheel, couple, recital, liberal, daddy };

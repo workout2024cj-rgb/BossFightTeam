@@ -14,16 +14,16 @@ const RINGS = {
   lord: [['wood_crack', 1], ['thud', 1]],
   juggler: [['drum_deep', 1.1]],
   seal: [['soft', 1.1], ['thud', 0.9]],
-  donkey: [['thud', 1]], wheel: [['slam', 0.8]], couple: [['drum_deep', 1]], recital: [['wood_crack', 0.9], ['thud', 0.8]],
+  donkey: [['thud', 1]], wheel: [['slam', 0.8]], couple: [['drum_deep', 1]], recital: [['wood_crack', 0.9], ['thud', 0.8]], liberal: [['drum_deep', 1]], daddy: [['slam', 1], ['metal_hit', 0.5, 0.7]],
 };
 const LANDINGS = {
   chud: [['leather', 0.9, 0.8], ['cloth_2', 0.5, 0.8]],
   alpha: [[['plate_1', 'plate_2'], 0.9], ['soft', 0.8]],
   wolf: [['soft', 1.1]],
   bestie: [[['dishes', 'smash'], 0.7], ['splash', 0.4, 1.2]],
-  lord: [], juggler: [], seal: [], donkey: [], wheel: [], couple: [], recital: [], // nothing falls on them
+  lord: [], juggler: [], seal: [], donkey: [], wheel: [], couple: [], recital: [], liberal: [], daddy: [], // nothing falls on them
 };
-const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2', lord: 'skid', juggler: 'skid', seal: 'skid', donkey: 'skid', wheel: 'skid', couple: 'skid', recital: 'skid' };
+const LAUNCHES = { chud: 'skid', alpha: 'plate_2', wolf: 'growl', bestie: 'cloth_2', lord: 'skid', juggler: 'skid', seal: 'skid', donkey: 'skid', wheel: 'skid', couple: 'skid', recital: 'skid', liberal: 'skid', daddy: 'skid' };
 const BALLS = ['pop_1', 'pop_2'];
 const GEL = ['squish_1', 'squish_2'];
 // C major, one key each

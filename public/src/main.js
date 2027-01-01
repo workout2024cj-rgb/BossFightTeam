@@ -17,7 +17,7 @@ import { createWorld, step } from './sim/world.js';
 const LOCAL_ID = 'p1';
 const attackNames = () => {
   const { close, far } = CONFIG.fights[fight].weights;
-  return Object.keys({ ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks }).filter((name) => name in close || name in far);
+  return Object.keys({ ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks, ...CONFIG.cam.attacks }).filter((name) => name in close || name in far);
 };
 
 const canvas = document.getElementById('game');
@@ -279,7 +279,7 @@ const showStory = (stages) => () => {
   choose(story[0]);
   setMode('title');
 };
-Object.assign(ACTIONS, { 'story:christian': showStory(CONFIG.story), 'story:kj': showStory(CONFIG.kjStory), 'story:mi': showStory(CONFIG.miStory) });
+Object.assign(ACTIONS, { 'story:christian': showStory(CONFIG.story), 'story:kj': showStory(CONFIG.kjStory), 'story:mi': showStory(CONFIG.miStory), 'story:cam': showStory(CONFIG.camStory) });
 for (const stage of STAGES) {
   ACTIONS[`stage:${stage}`] = () => startStory(stage);
   ACTIONS[`go:${stage}`] = () => session.send({ t: 'start', stage });

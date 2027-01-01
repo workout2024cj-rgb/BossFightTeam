@@ -82,5 +82,5 @@ function hitHere(ctx, clock) {
   }
 }
 // Everyone but Christian
-export const isGuest = (fight) => isKj(fight) || Boolean(CONFIG.fights[fight].mi);
+export const isGuest = (fight) => isKj(fight) || Boolean(CONFIG.fights[fight].mi || CONFIG.fights[fight].cam);
 export const isKj = (fight) => Boolean(CONFIG.fights[fight].kj);

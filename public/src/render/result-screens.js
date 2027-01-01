@@ -12,10 +12,11 @@ const TEAM = ['#ff6b76', '#ffd36b', '#8fe08a', '#5cc8ff', '#ff9fcb', '#a978ff'];
 const face = makeCanvas(40, 40);
 const WORDS = {
   christian: { name: 'Christian', verdict: 'Four Christians. One knight. Zero healthy coping mechanisms.', teaser: 'See you Sunday.' },
+  cam: { name: 'Cameron', verdict: 'One knight. Eight abs. No survivors. Well, one.', teaser: 'You are the boss now.' },
   mi: { name: 'Mi-Cuh', verdict: 'A donkey, a wheel, a leash and a tutu. All in one day.', teaser: 'He still stinks.' },
   kj: { name: 'KJ Lark', verdict: 'Three careers. One knight. One very tired shark.', teaser: 'He just wanted to juggle.' },
 };
-const wordsOf = (fight) => (CONFIG.fights[fight].mi ? WORDS.mi : CONFIG.fights[fight].kj ? WORDS.kj : WORDS.christian);
+const wordsOf = (fight) => (CONFIG.fights[fight].cam ? WORDS.cam : CONFIG.fights[fight].mi ? WORDS.mi : CONFIG.fights[fight].kj ? WORDS.kj : WORDS.christian);
 const time = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 const settle = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 

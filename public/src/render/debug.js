@@ -37,7 +37,7 @@ export function drawDebug(ctx, world, player, fps) {
   circle(ctx, boss.x, boss.y, CONFIG.boss.hurtRadius, '#8fe08a');
   for (const cat of world.cats) circle(ctx, cat.x, cat.y, CONFIG.cat.hurtRadius, '#8fe08a');
 
-  const attacks = { ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks };
+  const attacks = { ...CONFIG.boss.attacks, ...CONFIG.kj.attacks, ...CONFIG.mi.attacks, ...CONFIG.cam.attacks };
   const names = Object.values(CONFIG.boss.attacks).map((a) => a.label);
   const forced = cheats.nextAttack && attacks[cheats.nextAttack].label;
   panel(ctx, 4, 4, 104, [

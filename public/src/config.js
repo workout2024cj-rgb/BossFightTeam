@@ -449,11 +449,35 @@ export const CONFIG = {
       name: 'Mi-Cuh, Prima Ballerina', mi: true, maxHp: 1700, healthPerExtra: 0.75, damagePerExtra: 0.15,
       weights: { close: { phrase: 5, beam: 3, pirouette: 2.5, glide: 1.5, tap: 1.5 }, far: { phrase: 5, beam: 3, pirouette: 2.5, glide: 2, tap: 1.5 } },
     },
+    liberal: {
+      name: 'Liberal Femboy Cameron', cam: true, maxHp: 2100, healthPerExtra: 0.75, damagePerExtra: 0.15,
+      weights: { close: { twirl: 5, cancel: 2, left: 1.5 }, far: { signs: 4, cancel: 2, latte: 2.5, hottake: 2, left: 1.5, megaphone: 2 } },
+    },
+    daddy: {
+      name: 'Daddy Cameron', cam: true, maxHp: 1700, healthPerExtra: 0.75, damagePerExtra: 0.15, // for his first act, see CONFIG.cam.acts
+      weights: { close: { reps: 5, deadlift: 2, plates: 1 }, far: { plates: 4, charge: 3, deadlift: 2, aura: 2 } },
+    },
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
   kjStory: ['lord', 'juggler', 'seal'], // KJ Lark's
 
   miStory: ['donkey', 'wheel', 'couple', 'recital'], // Mi-Cuh's
+  camStory: ['liberal', 'daddy'], // Cameron's, the last boss
+
+  // Cameron. See docs/cameron.md
+  cam: {
+    pause: [0.25, 0.6],
+    freshness: { perAttack: 0.4, max: 1.6 },
+    enragedBelow: 0.4,
+    attacks: {
+      twirl: { label: 'Twirl', color: 'orange' }, signs: { label: 'Protest Signs', color: 'orange' }, cancel: { label: 'Cancelled', color: 'orange' },
+      latte: { label: 'Iced Latte', color: 'red' }, hottake: { label: 'Hot Take', color: 'red' }, left: { label: 'Far Left', color: 'red' },
+      megaphone: { label: 'Megaphone', color: 'red' }, comments: { label: 'Group Chat', color: 'red' },
+      reps: { label: 'One More Rep', color: 'orange' }, plates: { label: 'Weight Plates', color: 'orange' }, deadlift: { label: 'Deadlift', color: 'red' },
+      charge: { label: 'Shoulder Day', color: 'red' }, aura: { label: 'The Aura', color: 'red' }, flexline: { label: 'Eight Pack', color: 'red' },
+      spotme: { label: 'Spot Me', color: 'orange' }, fullflex: { label: 'Full Flex', color: 'red' }, photo: { label: 'Group Photo', color: 'orange' },
+    },
+  },
 
   // Mi-Cuh. See docs/mi-cuh.md
   mi: {
@@ -766,6 +790,9 @@ export const CONFIG = {
     wheel: { file: 'pista-de-asfalto.mp3', start: 0, loop: [[14.12, 41.549], [55.263, 68.977]], beat: 0.428571, beatAt: 14.14 },
     couple: { file: 'tango-da-noiva.mp3', start: 0, loop: [[18.564, 43.932], [51.18, 65.676], [80.172, 98.292], [107.352, 114.6]], beat: 0.453, beatAt: 18.584 },
     recital: { file: 'rising-motif.mp3', start: 0, loop: [[14.773, 24.373], [27.573, 33.973], [46.773, 53.173]], beat: 0.4, beatAt: 14.793 },
+    liberal: { file: 'cameron-boss-fight.mp3', start: 0, loop: [[15.824, 22.768], [48.808, 59.224], [62.696, 69.64], [83.528, 90.472], [106.096, 116.512], [119.984, 126.928]], beat: 0.434 },
+    // `acts`: where his second and third act come in, in seconds of the arranged loop (see track.js): the biggest drops
+    daddy: { file: 'daddy-cameron.mp3', start: 0, loop: [[36.74, 47.18], [50.66, 61.1], [64.58, 71.54], [78.5, 85.46], [99.38, 109.82], [144.62, 155.06], [158.54, 165.5]], beat: 0.435, acts: [0, 71.54, 81.98] },
     seal: { file: 'boss-fight-cleared.mp3', start: 0, loop: [[54.14, 61.58], [69.02, 76.46], [85.76, 93.2], [109.94, 128.54], [132.26, 139.7]], beat: 0.465 },
   },
 
@@ -773,8 +800,8 @@ export const CONFIG = {
 };
 
 // The story a stage belongs to
-export const storyOf = (fight) => [CONFIG.kjStory, CONFIG.miStory].find((stages) => stages.includes(fight)) ?? CONFIG.story;
-export const STAGES = [...CONFIG.story, ...CONFIG.kjStory, ...CONFIG.miStory];
+export const storyOf = (fight) => [CONFIG.kjStory, CONFIG.miStory, CONFIG.camStory].find((stages) => stages.includes(fight)) ?? CONFIG.story;
+export const STAGES = [...CONFIG.story, ...CONFIG.kjStory, ...CONFIG.miStory, ...CONFIG.camStory];
 
 export const TICK = 1 / CONFIG.sim.tickRate;
 export const toTicks = (seconds) => Math.round(seconds * CONFIG.sim.tickRate);

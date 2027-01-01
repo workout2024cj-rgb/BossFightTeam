@@ -10,7 +10,7 @@ They may not be handed out on their own.
 | `phonk-aura.mp3` | Phonk (Phonk Aura) | MondaMusic | 542549 |
 | `bouncy.mp3` | Bouncy Trap Hip Hop | LightBeatsMusic | 650223 |
 
-KJ Lark's and Mi-Cuh's songs were made for this game by its owner, with Suno. Their tempo is evened out slightly so the game can follow the beat.
+KJ Lark's, Mi-Cuh's and Cameron's songs were made for this game by its owner, with Suno. Their tempo is evened out slightly so the game can follow the beat.
 
 | File | Song | Stage |
 |---|---|---|
@@ -21,3 +21,5 @@ KJ Lark's and Mi-Cuh's songs were made for this game by its owner, with Suno. Th
 | `pista-de-asfalto.mp3` | Pista de Asfalto | Mi-Cuh, Onewheeler |
 | `tango-da-noiva.mp3` | Tango da Noiva | Mi-Cuh & Girlfriend |
 | `rising-motif.mp3` | Rising Motif | Mi-Cuh, Prima Ballerina |
+| `cameron-boss-fight.mp3` | Cameron Boss Fight | Liberal Femboy Cameron |
+| `daddy-cameron.mp3` | Daddy Cameron | Daddy Cameron |

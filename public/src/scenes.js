@@ -1,5 +1,6 @@
 // Cutscenes as timelines: what is said and heard at which second. The pictures are in
 // render/cutscenes.js and read the same times. Everything can be skipped.
+// Cameron's stages have none yet: they start right away.
 // `into` is the stage a scene leads to, `music` the second its song has started by.
 
 import { CONFIG } from './config.js';
@@ -13,7 +14,7 @@ export const INTO = {
   donkey: 'donkeyIntro', wheel: 'toWheel', couple: 'toCouple', recital: 'toRecital',
 };
 export const ENDINGS = ['ending', 'kjEnding', 'miEnding'];
-export const endingOf = (fight) => (CONFIG.fights[fight].mi ? 'miEnding' : CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
+export const endingOf = (fight) => (CONFIG.fights[fight].cam ? null : CONFIG.fights[fight].mi ? 'miEnding' : CONFIG.fights[fight].kj ? 'kjEnding' : 'ending');
 
 // Scenes in the middle of a fight. They last as long as his `state`, and the fight keeps the time, so
 // everyone online sees the same.

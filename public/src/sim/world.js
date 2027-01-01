@@ -10,6 +10,7 @@ import { stepGels } from './kj/gel.js';
 import { stepLarkHazards } from './kj/hazards.js';
 import { enterGuest, stepGuest } from './guest.js';
 import { stepMess } from './micah/hazards.js';
+import { stepProps } from './cameron/hazards.js';
 import { highFives, stepItems } from './items.js';
 import { bufferPresses, createPlayer, stepPlayer } from './player.js';
 import { stepSlow } from './rush.js';
@@ -38,6 +39,7 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     ball: null, // the werewolf's tennis ball
     kj: null, // everything that is only in KJ Lark's fights, see guest.js and docs/kj-lark.md
     mi: null, // the same for Mi-Cuh's, see docs/mi-cuh.md
+    cam: null, // the same for Cameron's, see docs/cameron.md
     roses: [], // thrown by the crowd, picked up by players
     item: null, // { kind, x, y, time, life } on the floor
     itemIn: 0, // seconds until the next one
@@ -46,11 +48,13 @@ export function createWorld(playerIds, { boss = false, seed = 1, fight = CONFIG.
     events: [], // what happened during the last tick, for rendering and audio
   };
   if (boss) world.boss = createBoss(world, middle, top + 34);
-  if (boss && (CONFIG.fights[fight].kj || CONFIG.fights[fight].mi)) enterGuest(world);
+  if (boss && isGuest(fight)) enterGuest(world);
   world.itemIn = between(world, CONFIG.items.first);
   if (boss && CONFIG.fights[fight].ball) world.ball = createBall();
   return world;
 }
+
+const isGuest = (fight) => ['kj', 'mi', 'cam'].some((who) => CONFIG.fights[fight][who]);
 
 // Advances the world by one 60 Hz tick. `inputs` maps player id to input message.
 export function step(world, inputs) {
@@ -72,7 +76,7 @@ export function step(world, inputs) {
 
   if (!stepSlow(world)) {
     const target = chooseTarget(world);
-    if (world.kj || world.mi) stepGuest(world, target);
+    if (world.kj || world.mi || world.cam) stepGuest(world, target);
     else {
       stepBoss(world, target);
       stepCats(world, target);
@@ -80,6 +84,7 @@ export function step(world, inputs) {
     if (isScene(world.boss)) return;
     if (world.kj) stepLarkHazards(world);
     if (world.mi) stepMess(world);
+    if (world.cam) stepProps(world);
     stepHazards(world);
     stepRoses(world);
     stepBall(world);

@@ -8,8 +8,8 @@ import { drawWarrior, playerColor } from './player-view.js';
 
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
-const STORIES = [['chud', 'Fight Christian'], ['lord', 'Fight KJ Lark'], ['donkey', 'Fight Mi-Cuh']];
-const LATER = [['alpha', 'Alpha'], ['wolf', 'Werewolf'], ['bestie', 'Maid'], ['juggler', 'Juggler'], ['seal', 'SEAL'], ['wheel', 'Wheel'], ['couple', 'Couple'], ['recital', 'Recital']];
+const STORIES = [['chud', 'Fight Christian'], ['lord', 'Fight KJ Lark'], ['donkey', 'Fight Mi-Cuh'], ['liberal', 'Fight Cameron']];
+const LATER = [['alpha', 'Alpha'], ['wolf', 'Werewolf'], ['bestie', 'Maid'], ['juggler', 'Juggler'], ['seal', 'SEAL'], ['wheel', 'Wheel'], ['couple', 'Couple'], ['recital', 'Recital'], ['daddy', 'Daddy']];
 const knight = makeCanvas(72, 72);
 
 export function onlineButtons(mode, online) {
@@ -23,8 +23,8 @@ export function onlineButtons(mode, online) {
     ];
   }
   const start = !online?.isHost ? [] : [
-    ...STORIES.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 56 + i * 124, y: 186, w: 120, h: 20 })),
-    ...LATER.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 36 + i * 51 + (i > 2 ? 3 : 0) + (i > 4 ? 3 : 0), y: 212, w: 48, h: 18, quiet: true })),
+    ...STORIES.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 36 + i * 103, y: 186, w: 99, h: 20 })),
+    ...LATER.map(([stage, text], i) => ({ id: `go:${stage}`, text, x: 31 + i * 46 + (i > 2 ? 2 : 0) + (i > 4 ? 2 : 0) + (i > 7 ? 2 : 0), y: 212, w: 44, h: 18, quiet: true })),
   ];
   return [
     { id: 'copy', text: online?.form.copied ? 'Copied!' : 'Copy the invite link', x: 175, y: 68, w: 130, h: 18 },

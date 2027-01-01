@@ -10,11 +10,11 @@ import { drawStageCard, drawTitle } from './title-screen.js';
 const { width, height } = CONFIG.screen;
 const CENTER = { align: 'center' };
 
-const NAMES = { chud: 'Chud', alpha: 'Alpha', wolf: 'Werewolf', bestie: 'Maid', lord: 'Lord', juggler: 'Juggler', seal: 'SEAL', donkey: 'Donkey', wheel: 'Onewheel', couple: 'Couple', recital: 'Recital' };
+const NAMES = { chud: 'Chud', alpha: 'Alpha', wolf: 'Werewolf', bestie: 'Maid', lord: 'Lord', juggler: 'Juggler', seal: 'SEAL', donkey: 'Donkey', wheel: 'Onewheel', couple: 'Couple', recital: 'Recital', liberal: 'Open mic', daddy: 'Daddy' };
 
 // Which boss the title screen shows
-const storyTabs = (story) => [['christian', 'Christian', CONFIG.story], ['kj', 'KJ Lark', CONFIG.kjStory], ['mi', 'Mi-Cuh', CONFIG.miStory]].map(([id, text, stages], i) => ({
-  id: `story:${id}`, text, x: 251 + i * 73, y: 194, w: 70, h: 15, quiet: story !== stages,
+const storyTabs = (story) => [['christian', 'Christian', CONFIG.story], ['kj', 'KJ Lark', CONFIG.kjStory], ['mi', 'Mi-Cuh', CONFIG.miStory], ['cam', 'Cameron', CONFIG.camStory]].map(([id, text, stages], i) => ({
+  id: `story:${id}`, text, x: 251 + i * 55, y: 194, w: 52, h: 15, quiet: story !== stages,
 }));
 
 function settingRows(x, y) {
@@ -30,10 +30,11 @@ export function buttonsFor(mode, online, story = CONFIG.story) {
     case 'title': return [
       ...storyTabs(story),
       ...story.map((stage, i) => ({ id: `stage:${stage}`, stage, text: NAMES[stage], x: 251 + Math.round((4 - story.length) * 27.5) + i * 55, y: 212, w: 51, h: 51 })),
-      { id: 'stage:chud', text: 'Fight Christian', x: 14, y: 75, w: 218, h: 14 },
-      { id: 'stage:lord', text: 'Fight KJ Lark', x: 14, y: 90, w: 218, h: 14 },
-      { id: 'stage:donkey', text: 'Fight Mi-Cuh', x: 14, y: 105, w: 218, h: 14 },
-      { id: 'online', text: 'Play with friends', x: 14, y: 120, w: 218, h: 14 },
+      { id: 'stage:chud', text: 'Fight Christian', x: 14, y: 75, w: 218, h: 11 },
+      { id: 'stage:lord', text: 'Fight KJ Lark', x: 14, y: 87, w: 218, h: 11 },
+      { id: 'stage:donkey', text: 'Fight Mi-Cuh', x: 14, y: 99, w: 218, h: 11 },
+      { id: 'stage:liberal', text: 'Fight Cameron', x: 14, y: 111, w: 218, h: 11 },
+      { id: 'online', text: 'Play with friends', x: 14, y: 123, w: 218, h: 11 },
       ...settingRows(14, 230),
     ];
     case 'online':

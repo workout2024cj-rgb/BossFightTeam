@@ -87,7 +87,7 @@ test('every line and song that is used exists and has a length', () => {
     ...Object.values(SCENES).flatMap((scene) => scene.cues).filter((c) => c.say).map((c) => c.say),
   ];
   for (const line of spoken) assert.ok(secondsOf(line) > 0, `${line.text} has no length`);
-  for (const { who, clip, text } of spoken) if (text) assert.ok(clip ? ['boss', 'mom', 'micah'].includes(who) : ['kj', 'santa', 'girlfriend'].includes(who), `${text} is said by someone with a voice`);
+  for (const { who, clip, text } of spoken) if (text) assert.ok(clip ? ['boss', 'mom', 'micah'].includes(who) : ['kj', 'santa', 'girlfriend', 'cameron', 'christian', 'micah'].includes(who), `${text} is said by someone with a voice`);
   const shouts = [C.attacks, C.shouts].flatMap((book) => Object.values(book)).flatMap((stage) => Object.values(stage).flat());
   for (const clip of [...C.grunts, ...C.micahGrunts, ...shouts, ...Object.keys(C.clips)]) assert.ok(existsSync(asset(`voice/${clip}.mp3`)), clip);
   for (const stage of STAGES) assert.ok(existsSync(asset(`music/${CONFIG.music[stage].file}`)), stage);

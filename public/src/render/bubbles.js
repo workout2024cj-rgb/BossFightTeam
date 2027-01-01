@@ -16,7 +16,7 @@ const CHANCE = { parry: 0.45, hurt: 0.6, catDeath: 0.6, healed: 0.7 };
 const URGENT = new Set(['enraged', 'victory', 'death', 'staggered', 'critical']);
 
 export function createBubbles(fight) {
-  const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66, donkey: 74, wheel: 66, couple: 66, recital: 68 }[fight] ?? 56; // his height, and a little air
+  const above = { alpha: 68, wolf: 68, juggler: 66, seal: 66, donkey: 74, wheel: 66, couple: 66, recital: 68, liberal: 66, daddy: 76 }[fight] ?? 56; // his height, and a little air
   const script = SCRIPTS[fight].LINES;
   const hers = SCRIPTS[fight].HERS ?? {}; // what his girlfriend says about it
   let bubble = null; // { rows, length, time, life, urgent }

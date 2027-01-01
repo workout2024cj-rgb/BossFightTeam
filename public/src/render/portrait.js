@@ -2,6 +2,7 @@
 
 import { CONFIG } from '../config.js';
 import { drawPortraitArt } from './christian-head.js';
+import { drawCamPortrait } from './cam-head.js';
 import { drawKjPortrait } from './kj-head.js';
 import { drawMicahPortrait } from './micah-head.js';
 
@@ -11,6 +12,7 @@ const MI_FACE = { normal: 'smirk', taunting: 'happy', singing: 'shout', staggere
 
 export function drawFace(ctx, x, y, mood, act, form) {
   if (mood === 'hers') drawMicahPortrait(ctx, x, y, 'mad', 'gf');
+  else if (CONFIG.fights[form].cam) drawCamPortrait(ctx, x, y, mood, form);
   else if (CONFIG.fights[form].mi) drawMicahPortrait(ctx, x, y, MI_FACE[mood] ?? 'pout', form);
   else if (CONFIG.fights[form].kj) drawKjPortrait(ctx, x, y, KJ_FACE[mood] ?? 'grin', form);
   else drawPortraitArt(ctx, x, y, mood, act, form);
