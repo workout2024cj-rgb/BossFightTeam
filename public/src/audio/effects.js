@@ -212,6 +212,7 @@ export const EFFECTS = {
   actStart: () => [['blast', 1, 0.8], ['slam', 1, 0.7], ['trumpet', 0.6, 0.9, 0.1]],
   boyAttack: ({ boy }) => ({ christian: [['whoosh_big', 0.6, 1.2]], kj: [['cannon', 0.8, 1.2]], micah: [['skid', 0.8, 1.1], ['spray', 0.4, 0.8]] })[boy] ?? [['whoosh_2', 0.6]],
   boyAct: ({ boy }) => (boy === 'kj' ? [['cannon', 0.9]] : boy === 'micah' ? [['skid', 0.9, 1.2]] : [['whoosh_big', 0.9, 1.1]]),
+  chargeStarts: () => [['skid', 0.9, 0.8], ['whoosh_big', 1, 0.7]],
   boySwap: () => [['clang_bright', 0.3, 1.4], ['slap', 0.5, 1.2]],
   oneMoreRep: () => [['bell', 0.8, 0.7], ['breath', 0.6, 0.8]],
   plateBounce: () => [['plate_1', 0.8, 1.1], ['metal_hit', 0.3, 0.8]],
