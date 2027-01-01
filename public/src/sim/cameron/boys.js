@@ -21,7 +21,7 @@ const RADIUS = 9;
 export function callBoys(world, { arriving }) {
   const { cam } = world;
   cam.boys = Object.entries(MOVES).map(([id, move], i) => ({
-    id, move, ...G.spots[i], facing: Math.PI / 2, hp: G.hp, maxHp: G.hp, state: arriving ? 'arrive' : 'roam', time: 0,
+    id, move, ...G.spots[i], facing: Math.PI / 2, hp: G.hp, maxHp: G.hp, state: arriving ? 'arrive' : 'cheer', time: 0,
     angle: 0, left: 0, phase: null, vx: 0, vy: 0, prey: null, attacks: 0, done: [], rested: 0, fighting: false,
   }));
   if (arriving) for (const boy of cam.boys) Object.assign(boy, { from: { x: boy.x < 240 ? arena.left + 9 : boy.x > 240 ? arena.right - 9 : 240, y: arena.top + 9 } });
@@ -57,7 +57,7 @@ export function stepBoys(world) {
 function takeTurns({ cam, events }) {
   const ready = cam.boys.filter((boy) => isStanding(boy) && boy.state !== 'pose');
   const want = cam.act === 3 ? 3 : 2;
-  const fighters = ready.filter((boy) => boy.fighting);
+  const fighters = cam.boys.filter((boy) => boy.fighting && !['launched', 'down'].includes(boy.state));
   const resting = ready.filter((boy) => !boy.fighting).sort((a, b) => b.time - a.time);
   const idle = fighters.filter((boy) => boy.state === 'roam').sort((a, b) => b.rested - a.rested);
   cam.rotateIn -= TICK;
@@ -211,6 +211,7 @@ function mayAttack(world, boy, prey) {
   const pace = boy.move === 'cannon' ? C.shots.ball.speed : speed;
   const lands = windup + (pace ? distance(boy, prey) / pace : 0);
   if (boy.move === 'mic' && distance(boy, prey) > 135) return false;
+  if (boy.move === 'ride' && boss.attack?.name === 'aura') return false; // one red thing to walk out of is enough
   return calm && !clash(world, prey, lands, lands);
 }
 

@@ -4,7 +4,7 @@ What the simulation (`sim/cameron/`) tells the drawing, sound and menus, on top 
 His stages are `CONFIG.camStory`; the numbers are in `CONFIG.cam`. He uses the rules of a guest in `sim/guest.js`.
 This is the final boss, and the hardest fight in the game. Every death must still feel like your own mistake:
 orange can be parried, red must be dodged, the marker shows the exact shape (`sim/cameron/shapes.js`), and
-nothing hits without one. There are no cutscenes yet.
+nothing hits without one. There are no cutscenes yet. He gets faster (`enraged`) at half of a health bar.
 
 ## Liberal Femboy Cameron (`liberal`, a coffee shop on open mic night)
 Learn to fight with less than you are used to.
@@ -22,17 +22,20 @@ Learn to fight with less than you are used to.
 
 ## Daddy Cameron (`daddy`, a marble temple in the clouds that is also a gym)
 One fight in three acts, each with a health bar of its own (`world.cam.act` 1, 2, 3). Between acts he can't be hurt (`state: 'ascend'`), the floor is
-cleared and everyone's heals come back. Dying retries the act you reached.
+cleared, everyone's heals come back with a little health, and a fallen friend gets up. Dying retries the act you reached:
+`createWorld(ids, { boss: true, fight: 'daddy', act })` starts at act 1, 2 or 3 (read it from the last world's `cam.act`; `server/room.js` does the same online).
 
-**Act 1, The Legend.** Alone, and barely trying. His abs block every sword from the front (`abs: true`, event `absBlock`), except while he is stunned or recovering.
+**Act 1, The Legend.** Alone, and barely trying. His abs block every sword from the front (`cam.abs: 'front'`, event `absBlock`), except while he is stunned or recovering.
 Get behind him, or break his guard (`guardBroken` seconds) by sending a plate back.
 
 **Act 2, The Boys.** He calls Christian, KJ and Mi-Cuh. Two fight while one rests and cheers. Each has a move from his own fight:
-Christian `mic` (orange swing), KJ `cannon` (orange ball, can be sent back at anyone), Mi-Cuh `ride` (red dash on his Onewheel).
+Christian `mic` (orange swing), KJ `cannon` (orange ball; a parry sends it to whoever you were looking at), Mi-Cuh `ride` (red dash on his Onewheel; it can end in Cameron too).
+Two of them never strike at the same moment as each other or as him. A perfect dodge (counter, rush) cuts through his abs.
 Knock one into Cameron (a heavy hit, a parry, or a ball sent back) and he is open. His abs block from everywhere until then. Knocked out, a boy is down for a while.
 
 **Act 3, Final Form.** He glows, all of them fight, and his abs block only from the front. FULL FLEX: he counts three, two, one, and the blast fills the room except in the shadow
 behind one of the boys. At zero health comes the group photo: the whole group poses on the beat and every pose must be parried or dodged in the order shown. Survive it, and one last heavy ends it.
+Too slow: he gets up with a sliver of health and wants a shorter photo (`CONFIG.cam.attacks.photo`: 5, 4, then 3 poses). Nothing can hurt him during a photo (`boss.encore`).
 
 | Attack | Colour | Acts | What happens |
 |---|---|---|---|
@@ -66,8 +69,11 @@ behind one of the boys. At zero health comes the group photo: the whole group po
 `boyHit {boy,damage}`, `boyLaunched {boy}`, `boyCrash {boy}` (into Cameron), `boyDown {boy}`, `boyUp {boy}`, `flexCount {left}`, `fullFlex`, `posesStart`, `pose {step,index}`, `poseGo {step,index}`,
 `finalBow`, `cancelStamp`, `cancelled {player,move}`, `uncancelled {player,move}`, `heCancelled`, `camThrow {kind}`, `camReflect {kind}`, `camShotHit {kind}`, `camShotLand {kind}`, `cupLand`,
 `slip {player}`, `wallStart`, `arrow {side}`, `halfBoom {side}`, `megaphoneCount {left}`, `megaphoneShout`, `commentDrop`, `commentLand`, `deadliftSlam`, `auraOn`, `auraTurn`, `eightPack`, `boyThrown {boy}`.
+And: `noMove {player,move}` (pressed a cancelled move), `fizzle {name}` (his attack after a parried stamp), `boyAct {boy,name,angle}` (the blow itself, after `boyAttack`),
+`boySwap {boy}` (his turn to fight), `plateBounce`, `oneMoreRep`, `chargeStarts`. `camThrow` and the other shot events have `kind` `sign | plate | ball` (`camThrow` also `cup`).
 
 More fields: `world.cam.abs` is `null | 'front' | 'all'`: what his abs block at this moment (`boss.facing` is the front, half angle `CONFIG.cam.abs.guard`).
+`slicks[].on` are the ids of those sliding on it, `boyIn` and `rotateIn` seconds until the boys' next move and next swap, `photos` how many group photos there were.
 `world.cam.fizzle` is true while HE is cancelled: his next attack goes wrong (event `fizzle`).
 
 ### Fields of `world.boss.attack`, next to `name`, `phase` (`windup | active` unless noted), `time` and `windup`

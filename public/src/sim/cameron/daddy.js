@@ -23,7 +23,7 @@ export const daddy = {
   // A retry starts at the act you reached, and then the boys are already there.
   enter(world, boss, act = 1) {
     world.cam.act = act;
-    Object.assign(boss, { wait: 1.6, hp: healthOf(world, act), maxHp: healthOf(world, act) });
+    Object.assign(boss, { wait: 1.6, hp: healthOf(world, act), maxHp: healthOf(world, act), speed: C.acts[act - 1].speed });
     if (act > 1) callBoys(world, { arriving: false });
   },
 
@@ -46,9 +46,12 @@ export const daddy = {
     const forced = world.cheats.nextAttack;
     if (forced in daddy.attacks && forced !== 'photo') weights[forced] ??= 1;
     if (!pickSpotter(world)) delete weights.spotme;
-    if (!cam.boys.length || cam.boys.some((boy) => ['windup', 'act', 'thrown', 'launched'].includes(boy.state))) delete weights.fullflex;
-    for (const name of Object.keys(weights)) if (name !== forced && clash(world, target, ...spanOf(name, distance(boss, target)))) delete weights[name];
-    return weights;
+    if (!cam.boys.length || cam.boys.some((boy) => ['act', 'thrown', 'launched'].includes(boy.state))) delete weights.fullflex;
+    const fits = Object.fromEntries(Object.entries(weights).filter(([name]) => name === forced || !clash(world, target, ...spanOf(name, distance(boss, target)))));
+    // When most of it would land together with something of the boys, he waits for them, and they for him.
+    if (Object.keys(fits).length >= Object.keys(weights).length * 0.6 || forced in fits) return fits;
+    cam.boyIn = Math.max(cam.boyIn, 0.5);
+    return {};
   },
 
   states: {
@@ -303,7 +306,7 @@ function ascend(world, boss) {
   world.events.push({ type: 'actOver', act: cam.act, x: boss.x, y: boss.y });
   cam.act++;
   interrupt(world);
-  setState(boss, 'ascend', { wait: time, hp: 1, maxHp: healthOf(world, cam.act), enraged: false, stagger: 0, drama: 0, divaTime: 0, chained: false });
+  setState(boss, 'ascend', { wait: time, hp: 1, maxHp: healthOf(world, cam.act), speed: C.acts[cam.act - 1].speed, enraged: false, stagger: 0, drama: 0, divaTime: 0, chained: false });
   cam.guardBroken = 0;
   for (const p of world.players) {
     if (p.state === 'dead') {

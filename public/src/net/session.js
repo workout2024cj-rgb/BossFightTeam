@@ -16,7 +16,8 @@ const SAME_EVENT = 20; // ticks. A predicted event and the server's are one if t
 const STILL = { move: { x: 0, y: 0 }, aim: null, press: [], hold: { heavy: false } };
 // Too important to show on a guess
 const CERTAIN = new Set(['victory', 'enraged', 'staggered', 'divaMode', 'death', 'revived', 'ovation', 'callsMom', 'mom', 'momLeaves', 'momOver',
-  'santa', 'santaOver', 'lordFalls', 'timber', 'stiltsOn', 'encore', 'strike', 'recitalEncore', 'encoreOver', 'takesABow']);
+  'santa', 'santaOver', 'lordFalls', 'timber', 'stiltsOn', 'encore', 'strike', 'recitalEncore', 'encoreOver', 'takesABow',
+  'actOver', 'actStart', 'fullFlex', 'flexCount', 'posesStart', 'pose', 'poseGo', 'finalBow', 'cancelled', 'heCancelled', 'fizzle', 'guardBreak', 'boyCrash', 'boyDown', 'boyUp', 'boySwap']);
 
 export function createSession({ connect, now = () => performance.now(), onRoom, onEnd }) {
   let socket = null;
@@ -235,7 +236,7 @@ export function createSession({ connect, now = () => performance.now(), onRoom, 
     step(world, all);
   }
 
-  const keyOf = (event) => `${event.type} ${event.player ?? ''} ${event.name ?? ''}`;
+  const keyOf = (event) => `${event.type} ${event.player ?? ''} ${event.name ?? event.boy ?? event.index ?? ''}`;
   function note(event, tick) {
     shown.push({ key: keyOf(event), tick });
     return event;
@@ -245,6 +246,7 @@ export function createSession({ connect, now = () => performance.now(), onRoom, 
     ...w.players.map((p) => [p.id, { x: p.x, y: p.y }]),
     ['boss', { x: w.boss.x, y: w.boss.y }],
     ...w.cats.map((c) => [`cat${c.id}`, { x: c.x, y: c.y }]),
+    ...(w.cam?.boys ?? []).map((b) => [b.id, { x: b.x, y: b.y }]),
   ]);
 
   function display(events) {
@@ -258,6 +260,7 @@ export function createSession({ connect, now = () => performance.now(), onRoom, 
       players: world.players.map((p) => glide(p.id, p)),
       boss: glide('boss', world.boss),
       cats: world.cats.map((c) => glide(`cat${c.id}`, c)),
+      ...(world.cam ? { cam: { ...world.cam, boys: world.cam.boys.map((b) => glide(b.id, b)) } } : {}),
     };
   }
 

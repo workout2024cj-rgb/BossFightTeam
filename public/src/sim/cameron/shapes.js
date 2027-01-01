@@ -50,7 +50,7 @@ export const flexLanes = (boss, half = boss.attack.half) => Array.from({ length:
 });
 // Before the throw it starts at him, after that at the boy who is flying
 export function spotLane({ boss, cam }) {
-  const boy = cam.boys.find((b) => b.id === boss.attack.boy && b.state === 'thrown');
+  const boy = cam.boys.find((b) => b.id === boss.attack.boy && b.state === 'thrown' && b.phase === 'fly');
   return boy ? lane(boy, boy.angle, boy.left, A.spotme.halfWidth) : lane(boss, boss.attack.angle, boss.attack.left, A.spotme.halfWidth);
 }
 export const roomBox = () => box(arena.left, arena.top, arena.right, arena.bottom);

@@ -46,6 +46,7 @@ export function spanOf(name, gap) {
     case 'flexline': return [windup, windup + 1.4];
     case 'spotme': return [windup, windup + 0.7];
     case 'cancel': return [windup, windup + 0.9];
+    case 'fullflex': return [K.gather + K.count * K.beat, K.gather + K.count * K.beat + K.active];
     default: return [windup, windup + 1.5];
   }
 }

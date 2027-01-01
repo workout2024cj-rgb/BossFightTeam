@@ -80,12 +80,9 @@ function stepSlicks(world) {
   const { cam } = world;
   for (const slick of cam.slicks) {
     slick.time += TICK;
-    const on = living(world).filter((p) => distance(slick, p) < slick.radius);
-    for (const p of on) {
-      if (slick.on.includes(p.id) || Math.hypot(p.vx, p.vy) < C.slick.slipFrom) continue;
-      world.events.push({ type: 'slip', player: p.id, x: p.x, y: p.y });
-    }
-    slick.on = on.map((p) => p.id);
+    const sliding = living(world).filter((p) => distance(slick, p) < slick.radius && (slick.on.includes(p.id) || Math.hypot(p.vx, p.vy) > C.slick.slipFrom));
+    for (const p of sliding) if (!slick.on.includes(p.id)) world.events.push({ type: 'slip', player: p.id, x: p.x, y: p.y });
+    slick.on = sliding.map((p) => p.id);
   }
   cam.slicks = cam.slicks.filter((slick) => slick.time < slick.life);
 }
