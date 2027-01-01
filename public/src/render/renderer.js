@@ -30,7 +30,7 @@ import { drawBoy } from './cam-boys.js';
 import { camTrail } from './cam-effects.js';
 import { CAM_MOOD, camAir, drawCamBoss } from './cam-moves.js';
 import { drawCamBack, drawCamFloor, drawCamProjectiles } from './cam-projectiles.js';
-import { buildCoffeeShop, buildTemple } from './cam-stages.js';
+import { buildCoffeeShop, buildTemple, buildTempleFront } from './cam-stages.js';
 import { buildDateNight, buildFarm, buildSkatePark, buildTheatre } from './micah-stages.js';
 import { drawInterruption, drawMom, skipHint } from './mom.js';
 import { FALLING, drawBall } from './christian-props.js';
@@ -77,6 +77,7 @@ export function createRenderer(canvas, localId) {
   scene.ctx.translate(0, AROUND.y);
   const rooms = { chud: buildBasement(), alpha: buildGym(), wolf: buildWoods(), bestie: buildCafe(), lord: buildCastle(), juggler: buildBigTop(), seal: buildBeach(),
     donkey: buildFarm(), wheel: buildSkatePark(), couple: buildDateNight(), recital: buildTheatre(), liberal: buildCoffeeShop(), daddy: buildTemple() };
+  const fronts = { daddy: buildTempleFront() }; // what stands in front of the weather
   const cutscenes = createCutscenes();
   let fight = CONFIG.story[0];
   const markers = createMarkers();
@@ -94,6 +95,7 @@ export function createRenderer(canvas, localId) {
   let bonk = 0;
   let telegraph = 0; // time left of the coloured flash at the start of a wind-up
   let points = 0; // the last score from the box
+  let told; // what Cameron's events said: which pose, which act
   let mood; // seconds since he last threw something, was honked at, and lost
 
   function reset(name = fight, id = localId) {
@@ -109,6 +111,7 @@ export function createRenderer(canvas, localId) {
     bonk = 0;
     telegraph = 0;
     mood = Object.fromEntries(Object.values(MOOD_AT).map((name) => [name, Infinity]));
+    told = {};
     camera.reset();
     drained = 0;
   }
@@ -196,7 +199,7 @@ export function createRenderer(canvas, localId) {
     if (attack && attack.phase !== 'active' && !boss.under) glow = { orange: '#ff9a28', green: '#5fe07a' }[color] ?? '#ff3048';
     else if (boss.divaTime > 0) glow = Math.sin(clock * 14) > 0 ? '#d9a6ff' : '#8d5cff';
     const flash = bossFlash > 0 || mood.fall < 0.12 ? '#ffffff' : telegraph > 0 && Math.floor(telegraph * 30) % 2 === 0 ? glow : null;
-    if (world.cam) return wideStage(ctx, x, y - Math.round(camAir(boss)), (art) => drawCamBoss(art, fight, { boss, cam: world.cam, walk: walkCycle, clock, bonk, mood }), { glow, flash });
+    if (world.cam) return wideStage(ctx, x, y - Math.round(camAir(boss)), (art) => drawCamBoss(art, fight, { boss, cam: world.cam, walk: walkCycle, clock, bonk, mood, told }), { glow, flash });
     if (world.mi) return wideStage(ctx, x, y - Math.round(miAir(boss)), (art) => drawMiBoss(art, fight, { boss, mi: world.mi, walk: walkCycle, clock, bonk, mood }), { glow, flash });
     if (isKj(fight)) return wideStage(ctx, x, y - Math.round(airOf(boss)) - (boss.perched && !boss.piano ? 6 : 0), (art) => drawKjBoss(art, fight, { boss, kj: world.kj, walk: walkCycle, clock, bonk, mood, beat: camera.nod }), { glow, flash });
     const draw = (art) => drawChristian(art, fight, boss, walkCycle, clock, bonk, mood);
@@ -209,6 +212,8 @@ export function createRenderer(canvas, localId) {
     stage(ctx, x, y, draw, { glow, flash, glitch: lagging && !flash && Math.floor(clock * 9) % 3 === 0 ? 7 : 0 });
   }
 
+  const boyGlow = (boy) => (boy.state !== 'windup' ? null : CONFIG.cam.boyAttacks[boy.move]?.color === 'red' ? '#ff3048' : '#ff9a28');
+
   // In bullet time everything but the players takes several ticks for one step.
   const shareOf = (world, body, alpha) =>
     (world.slowTicks > 0 && !world.players.includes(body) ? ((world.slowPhase ?? 0) + alpha) / SLOW : alpha);
@@ -218,6 +223,7 @@ export function createRenderer(canvas, localId) {
     ctx.clearRect(0, -AROUND.y, width, AROUND.y);
     ctx.drawImage(rooms[fight], 0, 0);
     drawAmbience(ctx, fight, clock);
+    if (fronts[fight]) ctx.drawImage(fronts[fight], 0, 0);
     scenery.drawBack(ctx, world, clock);
     if (world.mi) drawMiBack(ctx, world, clock, mood, points);
     if (world.cam) drawCamBack(ctx, world, clock, mood);
@@ -263,7 +269,7 @@ export function createRenderer(canvas, localId) {
         stage(ctx, x, y, (art) => drawGirlfriend(art, body, { boss: world.boss, clock, mood, walk: view.walkCycle, jealous: world.mi.jealous > 0 }), { glow: hers, flash: herFlash > 0 ? '#ffffff' : null });
       } else if (id.startsWith('boy-')) {
         drawShadow(ctx, x, y, 11);
-        wideStage(ctx, x, y, (art) => drawBoy(art, body, { boss: world.boss, cam: world.cam, clock, walk: view.walkCycle, mood }), {});
+        wideStage(ctx, x, y, (art) => drawBoy(art, body, { boss: world.boss, cam: world.cam, clock, walk: view.walkCycle, mood, told }), { glow: boyGlow(body) });
       } else if (id.startsWith('post')) {
         drawShadow(ctx, x, y + 1, 8);
         drawPost(ctx, x, y, body.bent, clock);
@@ -323,7 +329,7 @@ export function createRenderer(canvas, localId) {
   function drawImpactFrame(ctx, world, impact) {
     drawImpact(ctx, impact, () => {
       const { boss } = world;
-      stage(ctx, Math.round(boss.x), Math.round(boss.y), (art) => (world.cam ? drawCamBoss(art, fight, { boss, cam: world.cam, walk: 0, clock, bonk: 0, mood }) : world.mi ? drawMiBoss(art, fight, { boss, mi: world.mi, walk: 0, clock, bonk: 0, mood }) : isKj(fight) ? drawKjBoss(art, fight, { boss, kj: world.kj, walk: 0, clock, bonk: 0, mood }) : drawChristian(art, fight, boss, 0, clock, 0, mood)), { flash: '#ffffff' });
+      stage(ctx, Math.round(boss.x), Math.round(boss.y), (art) => (world.cam ? drawCamBoss(art, fight, { boss, cam: world.cam, walk: 0, clock, bonk: 0, mood, told }) : world.mi ? drawMiBoss(art, fight, { boss, mi: world.mi, walk: 0, clock, bonk: 0, mood }) : isKj(fight) ? drawKjBoss(art, fight, { boss, kj: world.kj, walk: 0, clock, bonk: 0, mood }) : drawChristian(art, fight, boss, 0, clock, 0, mood)), { flash: '#ffffff' });
       for (const p of world.players) if (p.state !== 'dead') stage(ctx, Math.round(p.x), Math.round(p.y), (art) => drawWarrior(art, 0, 0, p, 0, clock), { flash: '#ff2d62', glow: '#0b0712' });
     });
   }
@@ -431,6 +437,8 @@ export function createRenderer(canvas, localId) {
         if (event.type === 'attack') telegraph = 0.25;
         const timer = MOOD_AT[event.type];
         if (timer) mood[timer] = 0;
+        if (event.type === 'poseGo') told.step = event.step;
+        if (event.type === 'actOver') told.over = event.act;
       }
       effects.step();
       hud.step(world);
@@ -470,6 +478,7 @@ export function createRenderer(canvas, localId) {
       } else if (['title', 'online', 'lobby'].includes(ui.mode)) {
         screen.drawImage(rooms[fight], 0, 0);
         drawAmbience(screen, fight, performance.now() / 1000);
+        if (fronts[fight]) screen.drawImage(fronts[fight], 0, 0);
       } else {
         const me = world.players.find((p) => p.id === localId);
         const strength = ui.settings.shake / 10;

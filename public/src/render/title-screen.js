@@ -35,7 +35,7 @@ export function drawTitle(ctx, t, story) {
     rect(ctx, Math.round(359 + Math.cos(a) * 91), Math.round(100 + Math.sin(a) * 91), 2, 2, i % 4 ? glow : light);
   }
   portrait.ctx.clearRect(0, 0, 36, 36);
-  drawFace(portrait.ctx, 0, 0, into > EACH - 0.9 ? 'taunting' : 'normal', 1, form);
+  drawFace(portrait.ctx, 0, 0, into > EACH - 0.9 ? 'taunting' : 'normal', 1, form, true);
   const late = into < 0.16 ? Math.round((0.16 - into) * 90) : 0; // slides in with a little glitch
   for (let row = 0; row < 36; row++) ctx.drawImage(portrait.canvas, 0, row, 36, 1, 287 + (late ? (row % 3 - 1) * late : 0), 16 + row * 4 + Math.round(Math.sin(t * 1.6) * 1.5), 144, 4);
 
@@ -59,7 +59,7 @@ export function drawStageCard(ctx, b, hover) {
   rect(ctx, b.x + 1, y + 1, b.w - 2, b.h - 2, hover ? '#ffffff' : light);
   rect(ctx, b.x + 2, y + 2, b.w - 4, b.h - 4, glow);
   card.ctx.clearRect(0, 0, 36, 36);
-  drawFace(card.ctx, 0, 0, hover ? 'taunting' : 'normal', 1, b.stage);
+  drawFace(card.ctx, 0, 0, hover ? 'taunting' : 'normal', 1, b.stage, true);
   ctx.drawImage(card.canvas, b.x + Math.floor((b.w - 36) / 2), y + 2);
   rect(ctx, b.x + 2, y + 38, b.w - 4, b.h - 40, OUTLINE);
   drawText(ctx, b.text, b.x + b.w / 2, y + 41, hover ? '#ffffff' : light, { align: 'center' });
