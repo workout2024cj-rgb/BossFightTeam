@@ -27,6 +27,7 @@ const LAST_CALL = 0.1; // seconds before the hit in which the edge turns white
 function partOf(s, progress) {
   if (s.kind === 'lane') return { ...s, length: s.length * progress };
   if (s.kind === 'arc') return { ...s, range: s.range * progress };
+  if (s.kind === 'box') return { ...s, halfWidth: s.halfWidth * progress, halfHeight: s.halfHeight * progress };
   return { ...s, radius: s.radius * progress };
 }
 

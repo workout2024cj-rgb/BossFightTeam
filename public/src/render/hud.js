@@ -1,4 +1,5 @@
 import { CONFIG, TICK } from '../config.js';
+import { camHint, createCamBars } from './cam-hud.js';
 import { SCRIPTS } from '../scripts.js';
 import { isGuest } from './kj-scenery.js';
 import { drawChristianPortrait } from './christian-head.js';
@@ -12,7 +13,7 @@ import { playerColor } from './player-view.js';
 import { OUTLINE, rect } from './pixels.js';
 import { createRankBadge } from './rank-badge.js';
 
-function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail = 0 } = {}) {
+export function bar(ctx, x, y, w, h, fraction, color, shine, { back = '#2a2438', trail = 0 } = {}) {
   rect(ctx, x - 1, y - 1, w + 2, h + 2, '#0b0a12');
   rect(ctx, x, y, w, h, back);
   rect(ctx, x, y, Math.round(w * trail), h, '#f3e3b0');
@@ -61,6 +62,7 @@ export function createHud(localId, fight) {
   let banner = null; // { text, time, life, color }
   const bubbles = createBubbles(fight);
   const badge = createRankBadge(localId);
+  const his = CONFIG.fights[fight].cam ? createCamBars(fight) : null; // Cameron brings his own
 
   return {
     handle(event, talking) {
@@ -70,6 +72,8 @@ export function createHud(localId, fight) {
       if (event.type === 'bossHit') ouch = event.critical || event.heavy ? 0.3 : 0.14;
       if (event.type === 'swordBounces' && event.player === localId) hinted = 1.2;
       if (event.type === 'wallHit') ouch = 0.2;
+      if (event.type === 'absBlock' && event.player === localId) hinted = 1.2;
+      his?.handle(event);
       if (BANNERS[event.type]) banner = { ...BANNERS[event.type], time: 0 };
       if (event.type === 'ovation') banner.text = words.ovation;
       if (event.type === 'enraged') banner.text = words.acts[1];
@@ -90,7 +94,8 @@ export function createHud(localId, fight) {
       badge.step();
       const player = world.players.find((p) => p.id === localId);
       if (player) playerTrail.step(player.hp / CONFIG.player.maxHp);
-      if (world.boss) bossTrail.step(world.boss.hp / world.boss.maxHp);
+      his?.step(world);
+      if (world.boss) bossTrail.step(his ? his.share : world.boss.hp / world.boss.maxHp);
     },
 
     // `camera` says where in the picture he is
@@ -103,7 +108,9 @@ export function createHud(localId, fight) {
       else drawText(ctx, 'You join in the next fight', 8, 254, '#ffd36b');
       if (names) drawFriends(ctx, world, names);
       if (world.boss) drawBossBars(ctx, world.boss, world.kj);
-      if (world.kj || world.mi) drawHint(ctx, world, player);
+      if (his && player) his.drawMine(ctx, world, player, critGlow);
+      if (his) his.draw(ctx, world, camera, critGlow);
+      if (world.kj || world.mi || world.cam) drawHint(ctx, world, player);
       if (line) {
         bubbles.hush();
         drawSubtitle(ctx, line);
@@ -175,7 +182,8 @@ export function createHud(localId, fight) {
   }
 
   // What to do while a sword can't reach him
-  function hintFor({ boss, kj, mi }, player) {
+  function hintFor({ boss, kj, mi, cam }, player) {
+    if (cam) return camHint(fight, boss, cam, hinted > 0, his?.learned);
     if (boss.attack?.name === 'sit' && mi.carrot) return 'He blocks the front. Get behind him, or walk over the carrot!';
     if (boss.attack?.name === 'phrase' && boss.attack.phase === 'show') return 'Remember the steps. Orange is parry, red is dodge!';
     if (boss.state === 'argue') return 'They are busy. Free hits!';
@@ -209,8 +217,9 @@ export function createHud(localId, fight) {
     const { name } = CONFIG.fights[fight];
     drawText(ctx, name, x + 1, 4, OUTLINE);
     drawText(ctx, name, x, 3, '#ffffff');
-    drawText(ctx, words.acts[act - 1], x + w, 3, '#ff6b76', { align: 'right' });
-    bar(ctx, x, 12, w, 8, boss.hp / boss.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail.value });
+    if (his?.acts) his.drawActs(ctx, x, w, critGlow);
+    else drawText(ctx, words.acts[act - 1], x + w, 3, '#ff6b76', { align: 'right' });
+    if (!his?.drawHealth(ctx, x, 12, w, 8, bossTrail.value, critGlow)) bar(ctx, x, 12, w, 8, boss.hp / boss.maxHp, '#c2374a', '#ee6f78', { trail: bossTrail.value });
     const critical = boss.criticalReady;
     const blink = critical && Math.floor(critGlow * 8) % 2 === 0;
     const wall = boss.perched && kj?.wall;

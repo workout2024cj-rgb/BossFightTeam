@@ -3,6 +3,7 @@ import { CONFIG } from '../public/src/config.js';
 import { bossSpeed } from '../public/src/sim/boss.js';
 import { beamLane, digSpot, flexSpot, lagSpot, micArc, pounceSpot, teaStreams } from '../public/src/sim/attacks.js';
 import { angleDiff, angleTo, distance, touches } from '../public/src/sim/geometry.js';
+import { playCameron } from './cameron-bot.js';
 import { playLark } from './kj-bot.js';
 import { playMicah } from './micah-bot.js';
 
@@ -83,6 +84,7 @@ export function createBot(skill, rand, { pacifist = false, id = 'p1' } = {}) {
 
     if (world.kj) return playLark(world, p, { input, go, act, reacts, once, wayOut, sidestep, pacifist, holdHeavy: (ticks) => { holdHeavy = ticks; } });
     if (world.mi) return playMicah(world, p, { input, go, act, reacts, once, wayOut, sidestep, pacifist, holdHeavy: (ticks) => { holdHeavy = ticks; } });
+    if (world.cam) return playCameron(world, p, { input, go, act, reacts, once, wayOut, sidestep, pacifist, holdHeavy: (ticks) => { holdHeavy = ticks; } });
 
     // Bullet time: straight back in, one cut after the other
     if (!pacifist && world.slowTicks && p.rush && reacts(b.usedAt, `rush${b.attackCount}`)) return p.state === 'rush' && p.stateTicks < p.swing.cancelTicks || p.buffer ? input : act('light');

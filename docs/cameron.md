@@ -66,3 +66,57 @@ behind one of the boys. At zero health comes the group photo: the whole group po
 `boyHit {boy,damage}`, `boyLaunched {boy}`, `boyCrash {boy}` (into Cameron), `boyDown {boy}`, `boyUp {boy}`, `flexCount {left}`, `fullFlex`, `posesStart`, `pose {step,index}`, `poseGo {step,index}`,
 `finalBow`, `cancelStamp`, `cancelled {player,move}`, `uncancelled {player,move}`, `heCancelled`, `camThrow {kind}`, `camReflect {kind}`, `camShotHit {kind}`, `camShotLand {kind}`, `cupLand`,
 `slip {player}`, `wallStart`, `arrow {side}`, `halfBoom {side}`, `megaphoneCount {left}`, `megaphoneShout`, `commentDrop`, `commentLand`, `deadliftSlam`, `auraOn`, `auraTurn`, `eightPack`, `boyThrown {boy}`.
+
+More fields: `world.cam.abs` is `null | 'front' | 'all'`: what his abs block at this moment (`boss.facing` is the front, half angle `CONFIG.cam.abs.guard`).
+`world.cam.fizzle` is true while HE is cancelled: his next attack goes wrong (event `fizzle`).
+
+### Fields of `world.boss.attack`, next to `name`, `phase` (`windup | active` unless noted), `time` and `windup`
+| Attack | Fields |
+|---|---|
+| `twirl` | `index` (which kick), `hits`, `held` (this one is the late one) |
+| `signs`, `plates` | `angle` (where the next one goes), `thrown`, `count`; signs also `reach` (length of its flight) |
+| `cancel` | `x`, `y` (the stamp's spot), `index`, `stamps` |
+| `latte`, `comments` | `thrown` / `wave` |
+| `hottake` | `thrown`, `count` |
+| `left` | `phase` `show` (then `shown` = the arrow on show, -1 before the first, `arrows.length` after the last), `windup`, `active`; `arrows` (`left right up down`), `index` |
+| `megaphone` | `angle`, `count` (3, 2, 1, 0) |
+| `reps` | `angle`, `index`, `hits`, `late` (one more rep) |
+| `deadlift` | `index`, `slams` |
+| `charge` | `angle`, `left` (pixels), `locked`, `index`, `runs` |
+| `aura` | `beam` (angle of the first beam), `arms`, `spin` (1 or -1), `turning` (seconds until it changes direction, or null) |
+| `flexline` | `angle`, `half` (0, 1, 2), `halves` |
+| `spotme` | `boy` (id), `angle`, `left` |
+| `fullflex` | `phase` `windup` (gathering and counting, `left` beats to go: 3, 2, 1) then `active` |
+| `photo` | `phase` `gather`, `show`, `ready`, `windup`, `active`. The poses are in `world.cam.poses` |
+
+`boss.state` of his own: `ascend` (between two acts, `boss.wait` seconds long) and `bow` (after the photo: one heavy ends it).
+
+Boys: `move` is `mic | cannon | ride`, `time` seconds in this state, `angle` where he aims or flies, `left` how far the ride goes, `prey` a player id.
+
+## Shapes: `sim/cameron/shapes.js`
+All pure. A shape is one of those in `sim/geometry.js`; new there: `{ kind: 'box', x, y, halfWidth, halfHeight }`, x and y are its middle.
+
+**`dangers(world)`** is the easy way: a list of everything that has to be marked right now,
+`{ id, name, shape, color: 'orange' | 'red', left, total, by, thrown }`. `left` is real seconds until it hurts (0 while it does), `total` how long
+that was at first, so the fill is `1 - left / total`. `by` is `cameron`, a boy's id, `cup` or `comment`. `thrown: true`: a preview of where something will fly.
+Shots, speech bubbles and rings are already moving and are not in it.
+
+| Function | Shape |
+|---|---|
+| `twirlSpot(boss)` | circle |
+| `stampSpot(boss)` | circle |
+| `signLane(from, angle, length)` | lane |
+| `cupSpot(cup)`, `commentSpot(comment)` | circle |
+| `wallParts(wall)` | array of boxes, either side of the gap (`gap.from`, `gap.to` in room coordinates: y for `axis: 'x'`, x for `axis: 'y'`; `x, y` is the wall's top left corner) |
+| `halfBox(side)` | box: `left right up down` half of the room |
+| `shoutCone(boss)` | arc |
+| `repArc(boss)` | arc |
+| `plateLanes(from, angle)` | `[lane, lane]`: to the wall and on after the bounce |
+| `chargeLane(boss)` | lane |
+| `auraBeams(boss)` | array of lanes |
+| `flexLanes(boss, half)` | array of 4 lanes |
+| `spotLane(world)` | lane, from him or from the boy who is flying |
+| `shadowOf(boss, boy)`, `shadows(world)`, `inShadow(world, point)` | the safe lanes during `fullflex`; feet decide |
+| `isStanding(boy)` | does he cast one |
+| `boyArc(boy)`, `boyLane(boy)`, `ballLane(boy)` | `mic`, `ride`, `cannon` |
+| `roomBox()` | the whole floor: `fullflex` and the photo |
