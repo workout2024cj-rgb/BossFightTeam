@@ -2,6 +2,7 @@ import { CONFIG, TICK, toTicks } from '../config.js';
 import { addDrama, isBeaten, offend, outOfReach, swordHits } from './combat.js';
 import { addHype } from './crowd.js';
 import { angleTo, distance, keepInArena } from './geometry.js';
+import { inSlick, isCancelled } from './cameron/hazards.js';
 import { useItem } from './items.js';
 import { isArmed, pullTrigger, stepTrigger } from './kj/gel.js';
 import { canRush, finishRush, holdSlow, rushPath } from './rush.js';
@@ -63,6 +64,10 @@ export function bufferPresses(p, input) {
 export function stepPlayer(world, p, input) {
   finishState(world, p, input);
   bufferPresses(p, input);
+  if (p.buffer && isCancelled(world, p, p.buffer.action) && !(p.buffer.action === 'light' && canCounter(world, p)) && !canRush(world, p)) {
+    world.events.push({ type: 'noMove', player: p.id, move: p.buffer.action, x: p.x, y: p.y });
+    p.buffer = null;
+  }
   if (p.buffer && canStart(world, p, p.buffer.action)) tryAction(world, p, input);
 
   const aiming = p.state === 'move' || p.state === 'charge' || p.state === 'heal';
@@ -346,13 +351,14 @@ const STILL = { x: 0, y: 0 };
 function move(world, p, input) {
   const pace = (p.boost > 0 ? CONFIG.items.preworkout.walk : 1) *
     (inPuddle(world, p) ? CONFIG.boss.attacks.cans.puddle.slow : 1) * (p.burst ? CONFIG.kj.gel.walk : 1);
+  const slick = inSlick(world, p); // wheee
   switch (p.state) {
     case 'roll': moveRoll(p); break;
-    case 'move': walk(p, input.move, pace); break;
-    case 'charge': walk(p, input.move, C.heavy.chargeWalk * pace); break;
-    case 'heal': walk(p, input.move, C.heal.walk * pace); break;
+    case 'move': walk(p, input.move, pace, slick); break;
+    case 'charge': walk(p, input.move, C.heavy.chargeWalk * pace, slick); break;
+    case 'heal': walk(p, input.move, C.heal.walk * pace, slick); break;
     case 'hurt':
-    case 'dead': walk(p, STILL, 1, 700); break;
+    case 'dead': walk(p, STILL, 1, slick, 700); break;
     case 'rush': {
       const flying = p.stateTicks < p.swing.windupTicks;
       p.vx = flying ? p.swing.vx : 0;
@@ -368,7 +374,7 @@ function move(world, p, input) {
       p.vy = Math.sin(p.facing) * speed;
       break;
     }
-    default: walk(p, STILL, 1);
+    default: walk(p, STILL, 1, slick);
   }
   p.x += p.vx * TICK;
   p.y += p.vy * TICK;
@@ -385,11 +391,12 @@ function moveRoll(p) {
   p.vy = p.rollDir.y * speed;
 }
 
-function walk(p, dir, speedFactor, deceleration = C.deceleration) {
+function walk(p, dir, speedFactor, slick, deceleration = C.deceleration) {
   const dx = dir.x * C.walkSpeed * speedFactor - p.vx;
   const dy = dir.y * C.walkSpeed * speedFactor - p.vy;
   const gap = Math.hypot(dx, dy);
-  const rate = dir.x || dir.y ? C.acceleration : deceleration;
+  const { grip, brake } = CONFIG.cam.slick;
+  const rate = dir.x || dir.y ? C.acceleration * (slick ? grip : 1) : deceleration * (slick ? brake : 1);
   const change = gap > 0 ? Math.min(1, (rate * TICK) / gap) : 0;
   p.vx += dx * change;
   p.vy += dy * change;

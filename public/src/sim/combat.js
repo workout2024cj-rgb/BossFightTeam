@@ -3,6 +3,8 @@
 import { CONFIG, toTicks } from '../config.js';
 import { addHype } from './crowd.js';
 import { angleTo, clamp, touches } from './geometry.js';
+import { absBlock } from './cameron/abs.js';
+import { swordHitsBoys } from './cameron/boys.js';
 import { swordHitsProps } from './kj/sword.js';
 import { blocks, swordHitsMi } from './micah/sword.js';
 import { startSlow } from './rush.js';
@@ -34,7 +36,7 @@ export const isParrying = (p) => p.state === 'parry' && p.stateTicks <= toTicks(
 
 // Can a sword get at him? Not while he digs, nor (KJ) up on his balcony, in the air, in armour or in the middle of a grand entrance.
 export const outOfReach = (boss) =>
-  Boolean(boss.under || boss.perched || boss.armored || boss.air > 0 || boss.encore) || boss.state === 'santa' || boss.state === 'mount';
+  Boolean(boss.under || boss.perched || boss.armored || boss.air > 0 || boss.encore) || boss.state === 'santa' || boss.state === 'mount' || boss.state === 'ascend';
 
 // Not while he is dead or being yelled at, either.
 const canBeHit = (boss) => !isBeaten(boss) && boss.state !== 'mom' && !outOfReach(boss) && boss.hp > 0;
@@ -59,7 +61,7 @@ export function addDrama(world, amount) {
 }
 
 // No use staggering him now
-const HELPLESS = ['kneel', 'mom', 'santa', 'fall', 'downed', 'climb', 'mount', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake'];
+const HELPLESS = ['kneel', 'mom', 'santa', 'fall', 'downed', 'climb', 'mount', 'crashed', 'backflip', 'tangled', 'argue', 'bow', 'wake', 'ascend'];
 
 export function addStagger(world, amount) {
   const boss = world.boss;
@@ -184,14 +186,18 @@ export function swordHits(world, p, swing, shape) {
   }
   if (world.kj) swordHitsProps(world, p, swing, shape);
   if (world.mi) swordHitsMi(world, p, swing, shape);
+  if (world.cam && swordHitsBoys(world, p, swing, shape)) { freeze(world, CONFIG.hitStop[swing.heavy ? 'heavy' : 'light']); addStyle(world, p, S.light); }
   if (!boss || !canBeHit(boss) || swing.done.includes('boss')) return;
   if (!touches(shape, boss.x, boss.y, B.hurtRadius)) return;
   swing.done.push('boss');
   if (world.mi && blocks(world, p, swing)) return;
+  if (world.cam && absBlock(world, p, swing)) return;
 
   const critical = swing.heavy && ['kneel', 'downed', 'crashed', 'tangled', 'bow'].includes(boss.state) && boss.criticalReady;
   if (critical) boss.criticalReady = false;
-  const damage = Math.round((critical ? B.stagger.criticalDamage : swing.damage) * styleDamage(p));
+  let damage = Math.round((critical ? B.stagger.criticalDamage : swing.damage) * styleDamage(p));
+  // Cameron's last bow: only a heavy ends it, and it always does.
+  if (world.cam && boss.state === 'bow') damage = critical ? Math.ceil(boss.hp) : Math.max(0, Math.min(damage, Math.ceil(boss.hp) - 1));
   boss.hp = Math.max(0, boss.hp - damage);
   addStagger(world, swing.stagger * (boss.stilts ? CONFIG.kj.wobble : 1));
   offend(world, p, damage);

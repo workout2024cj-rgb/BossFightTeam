@@ -451,11 +451,11 @@ export const CONFIG = {
     },
     liberal: {
       name: 'Liberal Femboy Cameron', cam: true, maxHp: 2100, healthPerExtra: 0.75, damagePerExtra: 0.15,
-      weights: { close: { twirl: 5, cancel: 2, left: 1.5 }, far: { signs: 4, cancel: 2, latte: 2.5, hottake: 2, left: 1.5, megaphone: 2 } },
+      weights: { close: { twirl: 5, cancel: 2.5, left: 2, comments: 3, latte: 1 }, far: { signs: 4, cancel: 2, latte: 2.5, hottake: 2.5, left: 2, megaphone: 2.5, comments: 3 } }, // the comments are off until he is angry
     },
     daddy: {
-      name: 'Daddy Cameron', cam: true, maxHp: 1700, healthPerExtra: 0.75, damagePerExtra: 0.15, // for his first act, see CONFIG.cam.acts
-      weights: { close: { reps: 5, deadlift: 2, plates: 1 }, far: { plates: 4, charge: 3, deadlift: 2, aura: 2 } },
+      name: 'Daddy Cameron', cam: true, maxHp: 1500, healthPerExtra: 0.75, damagePerExtra: 0.15, // for his first act. Each act has its own in CONFIG.cam.acts
+      weights: { close: { reps: 5, deadlift: 2, aura: 2, plates: 1 }, far: { plates: 4, charge: 3, flexline: 2, spotme: 2, fullflex: 2 } },
     },
   },
   story: ['chud', 'alpha', 'wolf', 'bestie'], // Christian's stages, in order
