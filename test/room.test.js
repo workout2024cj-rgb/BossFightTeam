@@ -131,6 +131,38 @@ test('mi, online: after a wipe the stage starts again at once, and the time of t
   assert.ok(a.session.world.tick < 30, 'a new fight');
 }));
 
+test('cam, online: after a wipe Daddy Cameron goes on at the act they reached, and a late friend sees the same', async () => {
+  const before = [CONFIG.fights.daddy.maxHp, ...CONFIG.cam.acts.map((act) => act.maxHp)];
+  CONFIG.fights.daddy.maxHp = 80;
+  for (const act of CONFIG.cam.acts) act.maxHp = 80;
+  try {
+    const g = gameRoom();
+    const a = await g.join('Ann');
+    a.session.send({ t: 'start', stage: 'daddy' });
+    if (g.screen().phase === 'scene') g.skip(a); // he has none yet
+    assert.equal(a.session.world.cam.act, 1);
+    for (let i = 0; i < 60 * 60 && a.session.world.cam.act === 1; i++) g.run(1);
+    a.plays = false;
+    g.run(60);
+    assert.ok(a.session.world.cam.act === 2 && a.seen.filter((t) => t === 'actOver').length === 1);
+    const b = await g.join('Bo');
+    g.run(20);
+    assert.deepEqual([b.session.world.cam.act, b.session.world.cam.boys.length], [2, 3]);
+    g.until('lost');
+    g.run(toTicks(CONFIG.screens.deathDelay) + 2);
+    a.session.send({ t: 'again' });
+    for (const p of [a, b]) {
+      const { world, room } = p.session;
+      assert.deepEqual([room.phase, room.fight, room.stats.attempts], ['fight', 'daddy', 2]);
+      assert.ok(world.tick < 30 && world.players.length === 2, 'a new fight, for both');
+      assert.deepEqual([world.cam.act, world.cam.boys.length], [2, 3]);
+    }
+  } finally {
+    [CONFIG.fights.daddy.maxHp] = before;
+    CONFIG.cam.acts.forEach((act, i) => { act.maxHp = before[i + 1]; });
+  }
+});
+
 test('mi, online: whoever comes during a scene has a vote and plays the next fight, later ones watch', async () => {
   const g = gameRoom();
   const a = await g.join('Ann');

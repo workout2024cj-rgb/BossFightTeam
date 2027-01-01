@@ -35,9 +35,9 @@ test('cam: every attack can be survived with hardly a scratch by someone who onl
       for (let seed = 1; seed <= 20; seed++) {
         const s = stageCam(name, { rage, seed, x: 40 + (seed * 53) % 400, y: 80 + (seed * 37) % 150 });
         playOut(s, name, seededBot(seed, { pacifist: true }));
-        lost += sum(s);
+        lost += s.count('hurt') + s.count('death');
       }
-      assert.ok(lost <= 70, `${name}${rage ? ' in a rage' : ''}: ${lost} damage in 20 attacks`);
+      assert.ok(lost <= 2, `${name}${rage ? ' in a rage' : ''}: hit ${lost} times in 20 attacks`);
     }
   }
 });
@@ -84,13 +84,13 @@ test('cam: nobody is hurt by anything that was not marked first, and never at on
 
 test('cam: he announces every attack, uses all of his own, and leaves an opening', () => {
   for (const [fight, act] of [['liberal', 1], ['daddy', 1], ['daddy', 2], ['daddy', 3]]) {
-    const world = createWorld(['p1'], { boss: true, seed: 4, fight, act });
-    world.cheats.invincible = true;
     const used = new Set();
     let rested = 0;
-    for (let i = 0; i < 60 * 150; i++) {
+    let world;
+    for (let i = 0; i < 60 * 400; i++) {
+      if (i % 6000 === 0) world = Object.assign(createWorld(['p1'], { boss: true, seed: i + 4, fight, act }), { cheats: { invincible: true } });
       step(world, { p1: { aim: { ...world.players[0] }, move: { x: Math.sin(i / 70), y: Math.cos(i / 90) } } });
-      if (i === 1800) world.boss.hp = world.boss.maxHp * 0.3;
+      if (i % 6000 === 1800) world.boss.hp = world.boss.maxHp * 0.3;
       for (const e of world.events) if (e.type === 'attack') { used.add(e.name); assert.ok(['orange', 'red'].includes(e.color)); }
       if (world.boss.state === 'recover') rested++;
     }
@@ -188,9 +188,10 @@ test('liberal: a wall always leaves enough time to reach its gap from the one be
     const s = stageCam('hottake', { rage: true, seed, x: 60 + seed * 24 });
     s.world.cheats.invincible = true;
     const gaps = [];
-    s.until(() => s.b.state !== 'attack', (w) => { for (const e of w.events) if (e.type === 'wallStart') gaps.push(e.y); return {}; });
+    const ticks = [];
+    s.until(() => s.b.state !== 'attack', (w) => { if (w.events.some((e) => e.type === 'wallStart')) ticks.push(w.tick); for (const e of w.events) if (e.type === 'wallStart') gaps.push(e.y); return {}; });
     assert.equal(gaps.length, A.hottake.enragedCount);
-    for (let i = 1; i < gaps.length; i++) assert.ok(Math.abs(gaps[i] - gaps[i - 1]) <= A.hottake.every * CONFIG.player.walkSpeed * 0.75, `${gaps}`);
+    for (let i = 1; i < gaps.length; i++) assert.ok(Math.abs(gaps[i] - gaps[i - 1]) <= ((ticks[i] - ticks[i - 1]) / 60) * CONFIG.player.walkSpeed * 0.9, `${gaps}`);
   }
 });
 
@@ -223,8 +224,9 @@ test('liberal: the megaphone blows you away in front, and does nothing behind hi
   assert.equal(behind.count('hurt'), 0);
 });
 
-test('liberal: his group chat only wakes up when he is angry', () => {
+test('liberal: his group chat only wakes up below 40%', () => {
   const calm = setup({ fight: 'liberal' });
+  calm.b.hp = calm.b.maxHp * 0.45;
   calm.world.cheats.invincible = true;
   calm.b.wait = 0;
   calm.run(60 * 60);

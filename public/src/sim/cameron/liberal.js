@@ -23,7 +23,7 @@ export const liberal = {
 
   weights(world, boss, target) {
     const weights = byDistance(world, boss, target);
-    if (!boss.enraged) delete weights.comments;
+    if (boss.hp > boss.maxHp * A.comments.below) delete weights.comments;
     if (world.cam.comments.length) return {};
     // Speech bubbles are still crossing the room: only something short, and only in between two of them
     if (world.cam.walls.length) for (const name of Object.keys(weights)) if (!['twirl', 'cancel'].includes(name)) delete weights[name];

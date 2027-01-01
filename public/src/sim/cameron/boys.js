@@ -211,6 +211,7 @@ function mayAttack(world, boy, prey) {
   const pace = boy.move === 'cannon' ? C.shots.ball.speed : speed;
   const lands = windup + (pace ? distance(boy, prey) / pace : 0);
   if (boy.move === 'mic' && distance(boy, prey) > 135) return false;
+  if (boy.move === 'ride' && boss.attack?.name === 'aura') return false; // one red thing to walk out of is enough
   return calm && !clash(world, prey, lands, lands);
 }
 
