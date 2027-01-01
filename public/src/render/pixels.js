@@ -92,3 +92,58 @@ export function drawTwinkle(ctx, x, y, size, color) {
   rect(ctx, x - size, y, size * 2 + 1, 1, color);
   rect(ctx, x, y - size, 1, size * 2 + 1, color);
 }
+
+const ends = []; // left and right of every row of a stretch, used again each time
+// A stretch that gets thicker or thinner on its way, as one piece. Cheap enough for whole bodies.
+export function capsule(ctx, x1, y1, x2, y2, r1, r2, color) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1)));
+  const top = Math.floor(Math.min(y1 - r1, y2 - r2)) - 1;
+  const rows = Math.ceil(Math.max(y1 + r1, y2 + r2)) + 2 - top;
+  for (let i = 0; i < rows; i++) { ends[i * 2] = Infinity; ends[i * 2 + 1] = -Infinity; }
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [cx, cy, r] = [Math.round(x1 + (x2 - x1) * t), Math.round(y1 + (y2 - y1) * t), r1 + (r2 - r1) * t];
+    for (let dy = -Math.floor(r + 0.3); dy <= r + 0.3; dy++) {
+      const half = Math.floor(Math.sqrt(Math.max(0, (r + 0.3) ** 2 - dy * dy)));
+      const row = (cy + dy - top) * 2;
+      if (cx - half < ends[row]) ends[row] = cx - half;
+      if (cx + half > ends[row + 1]) ends[row + 1] = cx + half;
+    }
+  }
+  ctx.fillStyle = color;
+  for (let i = 0; i < rows; i++) if (ends[i * 2] <= ends[i * 2 + 1]) ctx.fillRect(ends[i * 2], top + i, ends[i * 2 + 1] - ends[i * 2] + 1, 1);
+}
+
+// Stretches [from, to, r1, r2, [shade, base, light]] with one outline around all, lit from the upper left
+export function bones(ctx, parts, edge = OUTLINE) {
+  for (const [[ax, ay], [bx, by], r1, r2] of parts) capsule(ctx, ax, ay, bx, by, r1 + 1, r2 + 1, edge);
+  for (const [[ax, ay], [bx, by], r1, r2, tones] of parts) capsule(ctx, ax, ay, bx, by, r1, r2, tones[0]);
+  for (const [[ax, ay], [bx, by], r1, r2, tones] of parts) {
+    capsule(ctx, ax - 0.7, ay - 0.7, bx - 0.7, by - 0.7, Math.max(0, r1 - 0.9), Math.max(0, r2 - 0.9), tones[1]);
+    if (tones[2]) capsule(ctx, ax - r1 * 0.45, ay - r1 * 0.45, bx - r2 * 0.45, by - r2 * 0.45, Math.max(0, r1 - 2.6), Math.max(0, r2 - 2.6), tones[2]);
+  }
+}
+
+// Where the elbow or knee goes between two joints, given the length of both halves. `bend` 1 or -1 is the side it points to.
+export function joint([ax, ay], [bx, by], upper, lower, bend) {
+  const gap = Math.hypot(bx - ax, by - ay);
+  const d = Math.max(Math.abs(upper - lower) + 0.01, Math.min(upper + lower, gap)) || 0.01;
+  const along = (upper * upper - lower * lower + d * d) / (2 * d);
+  const off = Math.sqrt(Math.max(0, upper * upper - along * along)) * bend;
+  const [ux, uy] = gap > 0.01 ? [(bx - ax) / gap, (by - ay) / gap] : [0, 1];
+  const share = gap > upper + lower ? (gap * upper) / (upper + lower) : along; // too far away: the arm gets a little longer
+  return [ax + ux * share - uy * off, ay + uy * share + ux * off];
+}
+
+// Turns a finished drawing round (0, pivot) without smearing its pixels
+let turning;
+export function turned(ctx, angle, pivot, paint) {
+  turning ??= makeCanvas(260, 240);
+  const own = turning.ctx;
+  own.setTransform(1, 0, 0, 1, 0, 0); own.clearRect(0, 0, 260, 240); own.translate(130, 160);
+  paint(own);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(0, pivot); ctx.rotate(angle); ctx.drawImage(turning.canvas, -130, -160 - pivot);
+  ctx.restore();
+}
